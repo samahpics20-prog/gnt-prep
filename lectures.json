@@ -1,0 +1,34 @@
+[
+ {
+  "slug": "microbiology-l6-cholera",
+  "subject": "Microbiology",
+  "lecture": "L.6 Cholera",
+  "mcq": 56,
+  "cards": 12,
+  "gift": 18
+ },
+ {
+  "slug": "pathology-l1-l2-gerd-peptic-ulcer",
+  "subject": "Pathology",
+  "lecture": "L.1 & L.2 GERD; Pathology of Peptic Ulcer",
+  "mcq": 90,
+  "cards": 15,
+  "gift": 46
+ },
+ {
+  "slug": "pathology-midterm-revision",
+  "subject": "Pathology",
+  "lecture": "Pathology Midterm Revision",
+  "mcq": 149,
+  "cards": 21,
+  "gift": 101
+ },
+ {
+  "slug": "physiology-l9-bilirubin",
+  "subject": "Physiology",
+  "lecture": "L.9 Bilirubin metabolism",
+  "mcq": 63,
+  "cards": 22,
+  "gift": 31
+ }
+]
