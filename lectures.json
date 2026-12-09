@@ -312,6 +312,14 @@
   "gift": 19
  },
  {
+  "slug": "pharmacology-l4",
+  "subject": "Pharmacology",
+  "lecture": "L.4 Drugs used in IBD and biological and immune therapy of IBD",
+  "mcq": 63,
+  "cards": 15,
+  "gift": 17
+ },
+ {
   "slug": "physiology-l1",
   "subject": "Physiology",
   "lecture": "L.1 General principles of GIT physiology (1)",
