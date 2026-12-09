@@ -23,7 +23,7 @@ def clean(s):
 
 def split_tags(s):
     tags = [m.group(1) for m in TAG_RE.finditer(s)]
-    body = clean(TAG_RE.sub("", s))
+    body = re.sub(r"^[\s.:;,]+", "", clean(TAG_RE.sub("", s)))
     gift = next((t for t in tags if t.upper().startswith("GIFT") and not t.lower().startswith("gift only") and not t.lower().startswith("gift key")), None)
     info = {"gift": None, "stressed": any(t.lower() == "he stressed it" for t in tags),
             "giftonly": any(t.lower().startswith("gift only") for t in tags),
@@ -61,8 +61,22 @@ while i < len(els):
             stem, info = split_tags((("(" + lab_paren + ") ") if lab_paren else "") + after)
             if kind == "MCQ":
                 opts, ans, expl, nts = [], None, "", ""
+                # Options may also sit in the label <p> itself, after <br> (stem<br>A. ...<br>B. ...).
+                segs = re.split(r"<br\s*/?>", e.decode_contents())
+                if len(segs) > 1:
+                    t0 = clean(BeautifulSoup(segs[0], "html.parser").get_text(" "))
+                    m0 = LABEL_RE.match(t0)
+                    if m0:
+                        stem, info = split_tags((("(" + lab_paren + ") ") if lab_paren else "") + t0[m0.end():])
+                    for ln in [clean(BeautifulSoup(x, "html.parser").get_text(" ")) for x in segs[1:]]:
+                        mo = re.match(r"^([A-H])[.)]\s+(.*)", ln)
+                        ma = re.match(r"^Answer:\s*([A-H](?:\s*(?:and|&|,)\s*[A-H])*)\.?\s*(.*)", ln)
+                        if ma:
+                            ans = ma.group(1); nts, expl = notes_of(ma.group(2))
+                        elif mo:
+                            opts.append(mo.group(2))
                 j = i + 1
-                while j < len(els) and els[j].name == "p" and not LABEL_RE.match(text(els[j])):
+                while ans is None and j < len(els) and els[j].name == "p" and not LABEL_RE.match(text(els[j])):
                     pt = els[j]
                     raw = pt.decode_contents()
                     lines = [clean(BeautifulSoup(x, "html.parser").get_text(" ")) for x in re.split(r"<br\s*/?>", raw)]
