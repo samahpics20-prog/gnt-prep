@@ -1,0 +1,243 @@
+/* GNT Prep mock midterm. Separate from the lecture quiz engine (engine.js), so lecture quizzes are untouched.
+   60 MCQs from the midterm lectures (mock.json), spread by lecture size, unseen questions first (tracked on
+   this phone), pathology drawn from the revision first, 90-minute timer, answers shown only after submitting. */
+window.GNTMock = (function () {
+  const L = "ABCDEFGH";
+  const K_CUR = 'gntp_mock_cur', K_SEEN = 'gntp_mock_seen', K_HIST = 'gntp_mock_hist';
+  const ls = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  const norm = s => String(s).toLowerCase().replace(/\W+/g, '');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function h(tag, attrs, kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === 'on') for (const ev in attrs.on) e.addEventListener(ev, attrs.on[ev]);
+      else if (k === 'cls') e.className = attrs.cls; else if (k === 'html') e.innerHTML = attrs.html; else if (k === 'style') e.style.cssText = attrs.style; else e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(c => { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  const btn = (label, fn, extra) => h('button', Object.assign({ type: 'button', on: { click: fn } }, extra || {}), [label]);
+  const rand = arr => { for (let k = arr.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [arr[k], arr[j]] = [arr[j], arr[k]]; } return arr; };
+
+  async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); }
+
+  // ---- building a mock -------------------------------------------------------------
+  async function loadPool(cfg) {
+    const lecs = await getJSON('lectures.json');
+    const isMid = l => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()));
+    const path = cfg.pathology;
+    const want = lecs.filter(l => isMid(l) || l.slug === path.primary || path.fallback.includes(l.slug));
+    const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
+    const units = {}; // unit name -> {weight, tiers:[[items]...]}
+    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
+      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p,
+        slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
+    let prim = [], fall = [], pathWeight = 0;
+    data.filter(Boolean).forEach(([l, d]) => {
+      const it = usable(l, d);
+      if (l.slug === path.primary) prim = it;
+      else if (path.fallback.includes(l.slug)) { fall = fall.concat(it); pathWeight += it.length; }
+      else if (isMid(l) && it.length) units[l.slug] = { weight: it.length, tiers: [it] };
+    });
+    const primStems = new Set(prim.map(x => norm(x.q)));
+    fall = fall.filter(x => !primStems.has(norm(x.q)));
+    if (prim.length || fall.length) units['_pathology'] = { weight: pathWeight || prim.length, tiers: [prim, fall] };
+    return units;
+  }
+  function allocate(units, n) {
+    const names = Object.keys(units), W = names.reduce((s, k) => s + units[k].weight, 0);
+    const raw = names.map(k => [k, n * units[k].weight / W]);
+    const out = {}; let used = 0;
+    raw.forEach(([k, v]) => { out[k] = Math.floor(v); used += out[k]; });
+    raw.sort((a, b) => (b[1] % 1) - (a[1] % 1) || Math.random() - .5).slice(0, n - used).forEach(([k]) => out[k]++);
+    return out;
+  }
+  let turn = 0; // alternates Gift/Priority-1 and other questions across the whole mock (about half each)
+  function pickFrom(unit, k, seen, taken) {
+    // unseen first, tier by tier (pathology: revision, then the lecture sets); then least-seen of everything.
+    const res = [];
+    const ok = x => !taken.has(norm(x.q));
+    for (const tier of unit.tiers) {
+      if (res.length >= k) break;
+      const fresh = tier.filter(x => !seen[x.id] && ok(x));
+      // about half from Gift / Priority 1: interleave the likely-to-come and the rest
+      const hi = rand(fresh.filter(x => x.gift || x.p === 1)), lo = rand(fresh.filter(x => !(x.gift || x.p === 1)));
+      while (res.length < k && (hi.length || lo.length)) {
+        const x = (turn++ % 2 === 0 ? (hi.shift() || lo.shift()) : (lo.shift() || hi.shift()));
+        res.push(x); taken.add(norm(x.q));
+      }
+    }
+    if (res.length < k) {
+      const all = unit.tiers.flat().filter(ok).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0) || Math.random() - .5);
+      for (const x of all) { if (res.length >= k) break; res.push(x); taken.add(norm(x.q)); }
+    }
+    return res;
+  }
+  async function build() {
+    const cfg = await getJSON('mock.json');
+    const units = await loadPool(cfg);
+    const seen = ls(K_SEEN, {}), taken = new Set(); turn = Math.floor(Math.random() * 2);
+    const alloc = allocate(units, cfg.questions);
+    let qs = [];
+    Object.keys(alloc).forEach(k => { qs = qs.concat(pickFrom(units[k], alloc[k], seen, taken)); });
+    qs = rand(qs).map(x => {
+      const idx = rand(x.o.map((_, i) => i));
+      return Object.assign({}, x, { o: idx.map(i => x.o[i]), a: idx.indexOf(x.a), pick: null, flag: false });
+    });
+    const now = Date.now();
+    return { v: 1, title: cfg.title, minutes: cfg.minutes, startedAt: now, deadline: now + cfg.minutes * 60000, items: qs, i: 0, phase: 'run', grid: false };
+  }
+  async function poolStats() {
+    const cfg = await getJSON('mock.json'); const units = await loadPool(cfg); const seen = ls(K_SEEN, {});
+    const ids = Object.values(units).flatMap(u => u.tiers.flat().map(x => x.id));
+    return { total: ids.length, seen: ids.filter(i => seen[i]).length, n: cfg.questions, minutes: cfg.minutes };
+  }
+
+  // ---- running ---------------------------------------------------------------------
+  let st, root, hooks, tick;
+  const save = () => { if (st && st.phase !== 'done') lsSet(K_CUR, st); };
+  const fmt = ms => { ms = Math.max(0, ms); const s = Math.round(ms / 1000), m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+  function draw(top) {
+    const y = window.scrollY; root.innerHTML = '';
+    if (st.phase === 'done') drawResult(); else if (st.phase === 'check') drawCheck(); else drawRun();
+    save(); window.scrollTo(0, top ? 0 : y);
+  }
+  function go(k) { if (k < 0 || k >= st.items.length) return; st.i = k; st.grid = false; st.phase = 'run'; draw(true); }
+  function timerEl() {
+    const left = st.deadline - Date.now();
+    return h('span', { cls: 'mtimer' + (left < 5 * 60000 ? ' low' : ''), id: 'mtimer' }, ['⏱ ' + fmt(left)]);
+  }
+  function startTick() {
+    clearInterval(tick);
+    tick = setInterval(() => {
+      if (!st || st.phase === 'done' || !document.body.contains(root)) { clearInterval(tick); return; }
+      const left = st.deadline - Date.now(), el = document.getElementById('mtimer');
+      if (el) { el.textContent = '⏱ ' + fmt(left); el.className = 'mtimer' + (left < 5 * 60000 ? ' low' : ''); }
+      if (left <= 0) { clearInterval(tick); submit(true); }
+    }, 1000);
+  }
+  function bar() {
+    const n = st.items.length, done = st.items.filter(x => x.pick !== null).length, fl = st.items.filter(x => x.flag).length;
+    const b = h('div', { cls: 'qbar' }, [timerEl(),
+      btn((st.i + 1) + ' / ' + n + (st.grid ? '  ▴' : '  ▾'), () => { st.grid = !st.grid; draw(false); }, { cls: 'counter' }),
+      h('span', { cls: 'score mflag' }, ['🚩 ' + fl])]);
+    return [b, h('div', { cls: 'prog' }, [h('div', { style: 'width:' + Math.round(100 * done / n) + '%' })])];
+  }
+  function grid() {
+    const g = h('div', { cls: 'grid' });
+    st.items.forEach((q, k) => g.appendChild(btn(String(k + 1), () => go(k), { cls: 'dot' + (q.pick !== null ? ' ans' : '') + (q.flag ? ' flg' : '') + (k === st.i ? ' cur' : '') })));
+    return h('div', { cls: 'gridbox' }, [g, h('div', { cls: 'legend' }, [h('span', { cls: 'dot ans sm' }), ' answered ', h('span', { cls: 'dot sm' }), ' not yet ', h('span', { cls: 'dot flg sm' }), ' flagged'])]);
+  }
+  function drawRun() {
+    const n = st.items.length, x = st.items[st.i];
+    bar().forEach(e => root.appendChild(e));
+    if (st.grid) root.appendChild(grid());
+    const c = h('div', { cls: 'qcard' });
+    const chips = h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [x.subject])]);
+    if (x.gift) chips.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n]));
+    c.appendChild(chips);
+    c.appendChild(h('div', { cls: 'stem' }, [x.q]));
+    const ol = h('div', { cls: 'opts' });
+    x.o.forEach((o, k) => {
+      const b = btn('', () => { x.pick = x.pick === k ? null : k; draw(false); }, { cls: 'opt' + (x.pick === k ? ' sel' : ''), html: '<span class="ltr">' + L[k] + '</span><span class="otx"></span>' });
+      b.querySelector('.otx').textContent = o; ol.appendChild(b);
+    });
+    c.appendChild(ol);
+    c.appendChild(btn(x.flag ? '🚩 Flagged (tap to unflag)' : '⚐ Flag to come back to', () => { x.flag = !x.flag; draw(false); }, { cls: 'flagbtn' + (x.flag ? ' on' : '') }));
+    let sx = 0, sy = 0;
+    c.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    c.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) dx < 0 ? (st.i < n - 1 ? go(st.i + 1) : 0) : go(st.i - 1); }, { passive: true });
+    root.appendChild(c);
+    const bk = btn('‹ Back', () => go(st.i - 1), { cls: 'navb' }); bk.disabled = st.i === 0;
+    const last = st.i === n - 1;
+    root.appendChild(h('div', { cls: 'nav' }, [bk, btn(last ? 'Review & submit' : 'Next ›', () => last ? (st.phase = 'check', draw(true)) : go(st.i + 1), { cls: 'navb primary' })]));
+  }
+  function drawCheck() {
+    const un = st.items.map((q, k) => [q, k]).filter(([q]) => q.pick === null), fl = st.items.map((q, k) => [q, k]).filter(([q]) => q.flag);
+    bar().forEach(e => root.appendChild(e));
+    const box = h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, ['Ready to submit?']),
+      h('div', { cls: 'mets' }, [
+        h('div', { cls: 'met' }, [h('b', null, [String(st.items.length - un.length)]), h('span', null, ['answered'])]),
+        h('div', { cls: 'met' }, [h('b', null, [String(un.length)]), h('span', null, ['not answered'])]),
+        h('div', { cls: 'met' }, [h('b', null, [String(fl.length)]), h('span', null, ['flagged'])])]),
+      h('div', { cls: 'muted', style: 'margin-top:12px' }, ['Tap a number to go back to it. Unanswered questions count as wrong.'])]);
+    root.appendChild(box);
+    root.appendChild(grid());
+    root.appendChild(h('div', { cls: 'sumbtns' }, [btn('Submit the mock', () => submit(false), { cls: 'primary wide' }), btn('Keep working', () => go(un.length ? un[0][1] : st.i), { cls: 'wide ghost' })]));
+  }
+  function submit(timeUp) {
+    clearInterval(tick);
+    const used = Math.min(Date.now(), st.deadline) - st.startedAt;
+    const right = st.items.filter(q => q.pick === q.a).length, n = st.items.length;
+    st.result = { right, n, pct: Math.round(100 * right / n), used, timeUp: !!timeUp, at: Date.now() };
+    st.phase = 'done'; st.filter = 'wrong';
+    const seen = ls(K_SEEN, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(K_SEEN, seen);
+    const hist = ls(K_HIST, []); hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000) }); lsSet(K_HIST, hist.slice(0, 50));
+    if (hooks.onMistakes) {
+      const by = {}; st.items.forEach(q => { if (q.pick === null) return; (by[q.slug] = by[q.slug] || { wrong: [], right: [] })[q.pick === q.a ? 'right' : 'wrong'].push(q.id); });
+      hooks.onMistakes(by);
+    }
+    try { localStorage.removeItem(K_CUR); } catch (e) { }
+    lsSet('gntp_mock_last', st);
+    draw(true);
+  }
+  function ring(p) {
+    const r = 46, c = 2 * Math.PI * r, off = c * (1 - p / 100);
+    return h('div', { cls: 'ring', html: '<svg viewBox="0 0 110 110" width="128" height="128"><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="10"/><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 55 55)"/></svg><div class="rv">' + p + '%</div>' });
+  }
+  function drawResult() {
+    const R = st.result;
+    const msg = R.pct >= 85 ? 'Excellent. Exam-ready on these.' : R.pct >= 70 ? 'Good. Review the ones you missed.' : R.pct >= 50 ? 'Getting there. The review below will help.' : 'Keep going. Use the review and the notes links.';
+    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + 'Mock midterm · finished']), ring(R.pct), h('div', { cls: 'summsg' }, [msg]),
+      h('div', { cls: 'mets' }, [h('div', { cls: 'met' }, [h('b', null, [R.right + ' / ' + R.n]), h('span', null, ['correct'])]),
+        h('div', { cls: 'met' }, [h('b', null, [fmt(R.used)]), h('span', null, ['time used'])])])]));
+    // by subject
+    const by = {}; st.items.forEach(q => { const s = by[q.subject] = by[q.subject] || [0, 0]; s[1]++; if (q.pick === q.a) s[0]++; });
+    const sb = h('div', { cls: 'subjbox' }, [h('div', { cls: 'revh', style: 'margin-top:0' }, ['By subject'])]);
+    Object.keys(by).sort((a, b) => by[a][0] / by[a][1] - by[b][0] / by[b][1]).forEach(s => {
+      const [r, n] = by[s], p = Math.round(100 * r / n);
+      sb.appendChild(h('div', { cls: 'srow' }, [h('span', { cls: 'sn' }, [s]), h('span', { cls: 'sbar' }, [h('i', { style: 'width:' + p + '%' })]), h('span', { cls: 'sv' }, [r + '/' + n])]));
+    });
+    root.appendChild(sb);
+    root.appendChild(h('div', { cls: 'sumbtns' }, [btn('📝 Start another mock', () => hooks.onNew && hooks.onNew(), { cls: 'primary wide' }), btn('Back to home', () => hooks.onHome && hooks.onHome(), { cls: 'wide ghost' })]));
+    // review
+    const wrong = st.items.filter(q => q.pick !== q.a).length;
+    const tabs = h('div', { cls: 'tabs' }, [btn('Wrong (' + wrong + ')', () => { st.filter = 'wrong'; draw(false); }, { cls: st.filter === 'wrong' ? 'on' : '' }), btn('All (' + st.items.length + ')', () => { st.filter = 'all'; draw(false); }, { cls: st.filter === 'all' ? 'on' : '' })]);
+    root.appendChild(h('div', { cls: 'revh' }, ['Review · wrong answers are saved to each lecture’s “My mistakes”']));
+    root.appendChild(tabs);
+    st.items.forEach((q, k) => {
+      if (st.filter === 'wrong' && q.pick === q.a) return;
+      const ok = q.pick === q.a;
+      const c = h('div', { cls: 'qcard rq' });
+      c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : null]));
+      c.appendChild(h('div', { cls: 'stem' }, [q.q]));
+      q.o.forEach((o, i) => {
+        const cls = 'opt' + (i === q.a ? ' ok' : i === q.pick ? ' bad' : ' dim');
+        const b = h('div', { cls, html: '<span class="ltr">' + (i === q.a ? '✓' : i === q.pick ? '✕' : L[i]) + '</span><span class="otx"></span>' });
+        b.querySelector('.otx').textContent = o; c.appendChild(b);
+      });
+      const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? 'Correct' : q.pick === null ? 'Not answered. The answer is ' + L[q.a] + '.' : 'The answer is ' + L[q.a] + '.'])]);
+      if (q.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
+      fb.appendChild(h('div', { cls: 'exp' }, [q.e]));
+      if (q.notes && q.n && !/not covered/i.test(q.n)) fb.appendChild(h('a', { cls: 'notes', href: q.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + q.n + ' ↗']));
+      c.appendChild(fb); root.appendChild(c);
+    });
+  }
+
+  return {
+    stats: poolStats,
+    current: () => { const c = ls(K_CUR, null); return c && c.v === 1 && c.phase !== 'done' ? c : null; },
+    history: () => ls(K_HIST, []),
+    last: () => ls('gntp_mock_last', null),
+    async start(r, hk, fresh) {
+      root = r; hooks = hk || {};
+      st = fresh ? null : this.current();
+      if (!st) { root.innerHTML = '<div class="empty">Building your mock…</div>'; st = await build(); }
+      if (Date.now() >= st.deadline) { submit(true); return; }
+      draw(true); startTick();
+    },
+    review(r, hk) { root = r; hooks = hk || {}; st = this.last(); if (!st) return false; draw(true); return true; },
+    abandon() { try { localStorage.removeItem(K_CUR); } catch (e) { } }
+  };
+})();

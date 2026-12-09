@@ -1,0 +1,71 @@
+{
+ "title": "Mock midterm",
+ "questions": 60,
+ "minutes": 90,
+ "midterm": [
+  "anatomy-l1",
+  "anatomy-l2",
+  "anatomy-l3",
+  "anatomy-l4",
+  "anatomy-l5",
+  "anatomy-l6",
+  "anatomy-l7",
+  "anatomy-l8",
+  "biochemistry-l1",
+  "biochemistry-l2",
+  "biochemistry-l3",
+  "biochemistry-l4",
+  "biochemistry-l5",
+  "biochemistry-l6",
+  "biochemistry-l7",
+  "biochemistry-l8",
+  "embryology-l1",
+  "family-medicine-l1",
+  "haematology-l1",
+  "haematology-l2",
+  "histology-l1",
+  "histology-l2",
+  "histology-l3",
+  "histology-l4",
+  "histology-l5",
+  "microbiology-l1",
+  "microbiology-l2",
+  "microbiology-l3",
+  "microbiology-l4",
+  "microbiology-l5",
+  "microbiology-l6",
+  "pharmacology-l1-l2",
+  "pharmacology-l3",
+  "physiology-l1",
+  "physiology-l2",
+  "physiology-l3",
+  "physiology-l4",
+  "physiology-l5",
+  "physiology-l6",
+  "physiology-l7",
+  "physiology-l8",
+  "physiology-l9",
+  "physiology-l10"
+ ],
+ "match": [
+  {
+   "subject": "Pharmacology",
+   "title": "platelet"
+  },
+  {
+   "subject": "Pharmacology",
+   "title": "IBD"
+  }
+ ],
+ "pathology": {
+  "primary": "pathology-midterm-revision",
+  "fallback": [
+   "pathology-l1-l2",
+   "pathology-l3",
+   "pathology-l4-l5",
+   "pathology-l6-l7",
+   "pathology-l8-l9"
+  ]
+ },
+ "source": "GNT Block Tracking Sheet (Anki), 'in mid' column"
+}
