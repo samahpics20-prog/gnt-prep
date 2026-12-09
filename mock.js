@@ -31,7 +31,7 @@ window.GNTMock = (function () {
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
     const units = {}; // unit name -> {weight, tiers:[[items]...]}
     const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
-      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p,
+      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed,
         slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
     let prim = [], fall = [], pathWeight = 0;
     data.filter(Boolean).forEach(([l, d]) => {
@@ -53,31 +53,33 @@ window.GNTMock = (function () {
     raw.sort((a, b) => (b[1] % 1) - (a[1] % 1) || Math.random() - .5).slice(0, n - used).forEach(([k]) => out[k]++);
     return out;
   }
-  let turn = 0; // alternates Gift/Priority-1 and other questions across the whole mock (about half each)
+  // Order of use (his rule): 0 Gift questions he also stressed, 1 what he highlighted that is not from the Gift,
+  // 2 the other Gift questions, then 3 Priority 2, 4 Priority 3, 5 Priority 4. Lower ones appear only once every
+  // higher one of that lecture has been seen in a mock. Within the Gift ranks, the most-repeated come first.
+  const rank = x => x.p === 1 ? (x.gift ? (x.stressed ? 0 : 2) : 1) : x.p === 2 ? 3 : x.p === 3 ? 4 : 5;
+  const order = arr => arr.map(x => [rank(x), -(x.gift ? x.gift.n : 0), Math.random(), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(a => a[3]);
   function pickFrom(unit, k, seen, taken) {
-    // unseen first, tier by tier (pathology: revision, then the lecture sets); then least-seen of everything.
+    // unseen first, tier by tier (pathology: the revision, then the lecture sets), best rank first;
+    // once everything has been seen, the least-seen come back, still best rank first.
     const res = [];
     const ok = x => !taken.has(norm(x.q));
     for (const tier of unit.tiers) {
-      if (res.length >= k) break;
-      const fresh = tier.filter(x => !seen[x.id] && ok(x));
-      // about half from Gift / Priority 1: interleave the likely-to-come and the rest
-      const hi = rand(fresh.filter(x => x.gift || x.p === 1)), lo = rand(fresh.filter(x => !(x.gift || x.p === 1)));
-      while (res.length < k && (hi.length || lo.length)) {
-        const x = (turn++ % 2 === 0 ? (hi.shift() || lo.shift()) : (lo.shift() || hi.shift()));
+      for (const x of order(tier.filter(x => !seen[x.id] && ok(x)))) {
+        if (res.length >= k) break;
+        if (!ok(x)) continue;
         res.push(x); taken.add(norm(x.q));
       }
     }
     if (res.length < k) {
-      const all = unit.tiers.flat().filter(ok).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0) || Math.random() - .5);
-      for (const x of all) { if (res.length >= k) break; res.push(x); taken.add(norm(x.q)); }
+      const all = order(unit.tiers.flat().filter(ok)).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0));
+      for (const x of all) { if (res.length >= k) break; if (!ok(x)) continue; res.push(x); taken.add(norm(x.q)); }
     }
     return res;
   }
   async function build() {
     const cfg = await getJSON('mock.json');
     const units = await loadPool(cfg);
-    const seen = ls(K_SEEN, {}), taken = new Set(); turn = Math.floor(Math.random() * 2);
+    const seen = ls(K_SEEN, {}), taken = new Set();
     const alloc = allocate(units, cfg.questions);
     let qs = [];
     Object.keys(alloc).forEach(k => { qs = qs.concat(pickFrom(units[k], alloc[k], seen, taken)); });
