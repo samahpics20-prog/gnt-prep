@@ -1,6 +1,246 @@
 [
  {
-  "slug": "microbiology-l6-cholera",
+  "slug": "anatomy-l1",
+  "subject": "Anatomy",
+  "lecture": "L.1 Anatomy of salivary glands",
+  "mcq": 58,
+  "cards": 13,
+  "gift": 18
+ },
+ {
+  "slug": "anatomy-l2",
+  "subject": "Anatomy",
+  "lecture": "L.2 Oesophagus and stomach",
+  "mcq": 57,
+  "cards": 13,
+  "gift": 19
+ },
+ {
+  "slug": "anatomy-l3",
+  "subject": "Anatomy",
+  "lecture": "L.3 Oral cavity, palate and tongue",
+  "mcq": 60,
+  "cards": 12,
+  "gift": 12
+ },
+ {
+  "slug": "anatomy-l4",
+  "subject": "Anatomy",
+  "lecture": "L.4 Anatomy of pancreas and biliary system",
+  "mcq": 51,
+  "cards": 19,
+  "gift": 19
+ },
+ {
+  "slug": "anatomy-l5",
+  "subject": "Anatomy",
+  "lecture": "L.5 Anatomy of the omentum",
+  "mcq": 48,
+  "cards": 15,
+  "gift": 20
+ },
+ {
+  "slug": "anatomy-l6",
+  "subject": "Anatomy",
+  "lecture": "L.6 Introduction to Pleuripotent stem cell",
+  "mcq": 55,
+  "cards": 14,
+  "gift": 7
+ },
+ {
+  "slug": "anatomy-l7",
+  "subject": "Anatomy",
+  "lecture": "L.7 Anatomy of the small intestine",
+  "mcq": 53,
+  "cards": 13,
+  "gift": 14
+ },
+ {
+  "slug": "anatomy-l8",
+  "subject": "Anatomy",
+  "lecture": "L.8 Anatomy of the large intestine",
+  "mcq": 60,
+  "cards": 16,
+  "gift": 16
+ },
+ {
+  "slug": "biochemistry-l1",
+  "subject": "Biochemistry",
+  "lecture": "L.1 Role of salivary gland and stomach in digestion",
+  "mcq": 44,
+  "cards": 12,
+  "gift": 8
+ },
+ {
+  "slug": "biochemistry-l2",
+  "subject": "Biochemistry",
+  "lecture": "L.2 Biochemistry of vitamin K",
+  "mcq": 52,
+  "cards": 11,
+  "gift": 14
+ },
+ {
+  "slug": "biochemistry-l3",
+  "subject": "Biochemistry",
+  "lecture": "L.3 Nutritional requirements",
+  "mcq": 64,
+  "cards": 13,
+  "gift": 22
+ },
+ {
+  "slug": "biochemistry-l4",
+  "subject": "Biochemistry",
+  "lecture": "L.4 Structure and function of haemoglobin",
+  "mcq": 48,
+  "cards": 13,
+  "gift": 18
+ },
+ {
+  "slug": "biochemistry-l5",
+  "subject": "Biochemistry",
+  "lecture": "L.5 Biochemical aspects of digestion of proteins and carbohydrates",
+  "mcq": 49,
+  "cards": 12,
+  "gift": 14
+ },
+ {
+  "slug": "biochemistry-l6",
+  "subject": "Biochemistry",
+  "lecture": "L.6 Biochemical aspects of digestion of lipids",
+  "mcq": 59,
+  "cards": 18,
+  "gift": 27
+ },
+ {
+  "slug": "biochemistry-l7",
+  "subject": "Biochemistry",
+  "lecture": "L.7 Plasma proteins",
+  "mcq": 67,
+  "cards": 12,
+  "gift": 18
+ },
+ {
+  "slug": "biochemistry-l8",
+  "subject": "Biochemistry",
+  "lecture": "L.8 Macro and micronutrients",
+  "mcq": 61,
+  "cards": 15,
+  "gift": 12
+ },
+ {
+  "slug": "embryology-l1",
+  "subject": "Embryology",
+  "lecture": "L.1 Embryology of the pancreas and small intestine",
+  "mcq": 56,
+  "cards": 13,
+  "gift": 15
+ },
+ {
+  "slug": "family-medicine-l1",
+  "subject": "Family Medicine",
+  "lecture": "L.1 Nutrition Education",
+  "mcq": 58,
+  "cards": 12,
+  "gift": 10
+ },
+ {
+  "slug": "haematology-l1",
+  "subject": "Haematology",
+  "lecture": "L.1 Anaemia",
+  "mcq": 74,
+  "cards": 14,
+  "gift": 25
+ },
+ {
+  "slug": "haematology-l2",
+  "subject": "Haematology",
+  "lecture": "L.2 Megaloblastic anaemia",
+  "mcq": 60,
+  "cards": 12,
+  "gift": 13
+ },
+ {
+  "slug": "histology-l1",
+  "subject": "Histology",
+  "lecture": "L.1 Histology of salivary glands",
+  "mcq": 46,
+  "cards": 12,
+  "gift": 8
+ },
+ {
+  "slug": "histology-l2",
+  "subject": "Histology",
+  "lecture": "L.2 Histology of oesophagus and stomach",
+  "mcq": 56,
+  "cards": 13,
+  "gift": 12
+ },
+ {
+  "slug": "histology-l3",
+  "subject": "Histology",
+  "lecture": "L.3 Histology of pancreas and biliary system",
+  "mcq": 62,
+  "cards": 12,
+  "gift": 8
+ },
+ {
+  "slug": "histology-l4",
+  "subject": "Histology",
+  "lecture": "L.4 Histology of the small intestine",
+  "mcq": 53,
+  "cards": 12,
+  "gift": 7
+ },
+ {
+  "slug": "histology-l5",
+  "subject": "Histology",
+  "lecture": "L.5 Histology of the large intestine",
+  "mcq": 42,
+  "cards": 10,
+  "gift": 3
+ },
+ {
+  "slug": "microbiology-l1",
+  "subject": "Microbiology",
+  "lecture": "L.1 H pylori and drugs used in treatment",
+  "mcq": 63,
+  "cards": 12,
+  "gift": 16
+ },
+ {
+  "slug": "microbiology-l2",
+  "subject": "Microbiology",
+  "lecture": "L.2 Microbiota of the GIT and introduction to infectious diarrhea",
+  "mcq": 60,
+  "cards": 19,
+  "gift": 24
+ },
+ {
+  "slug": "microbiology-l3",
+  "subject": "Microbiology",
+  "lecture": "L.3 Shigella and salmonella",
+  "mcq": 64,
+  "cards": 20,
+  "gift": 28
+ },
+ {
+  "slug": "microbiology-l4",
+  "subject": "Microbiology",
+  "lecture": "L.4 Intestinal protozoa",
+  "mcq": 51,
+  "cards": 12,
+  "gift": 8
+ },
+ {
+  "slug": "microbiology-l5",
+  "subject": "Microbiology",
+  "lecture": "L.5 viral gastroenteritis",
+  "mcq": 52,
+  "cards": 12,
+  "gift": 10
+ },
+ {
+  "slug": "microbiology-l6",
   "subject": "Microbiology",
   "lecture": "L.6 Cholera",
   "mcq": 56,
@@ -8,12 +248,44 @@
   "gift": 18
  },
  {
-  "slug": "pathology-l1-l2-gerd-peptic-ulcer",
+  "slug": "pathology-l1-l2",
   "subject": "Pathology",
   "lecture": "L.1 & L.2 GERD; Pathology of Peptic Ulcer",
   "mcq": 90,
   "cards": 15,
   "gift": 46
+ },
+ {
+  "slug": "pathology-l3",
+  "subject": "Pathology",
+  "lecture": "L.3 Pathology and pathogenesis of acute and chronic pancreatitis",
+  "mcq": 65,
+  "cards": 12,
+  "gift": 20
+ },
+ {
+  "slug": "pathology-l4-l5",
+  "subject": "Pathology",
+  "lecture": "L.4 & L.5 Pathophysiology and mechanisms of diarrhea; Pathology and the mechanisms of malabsorption",
+  "mcq": 70,
+  "cards": 13,
+  "gift": 27
+ },
+ {
+  "slug": "pathology-l6-l7",
+  "subject": "Pathology",
+  "lecture": "L.6 & L.7 Introduction to inflammatory bowel disease - Crohn's disease; Inflammatory bowel disease and ulcerative colitis",
+  "mcq": 69,
+  "cards": 11,
+  "gift": 21
+ },
+ {
+  "slug": "pathology-l8-l9",
+  "subject": "Pathology",
+  "lecture": "L.8 & L.9 Colonic tumours and polyps 1; Colonic tumours and polyps 2",
+  "mcq": 70,
+  "cards": 13,
+  "gift": 21
  },
  {
   "slug": "pathology-midterm-revision",
@@ -24,11 +296,115 @@
   "gift": 101
  },
  {
-  "slug": "physiology-l9-bilirubin",
+  "slug": "pharmacology-l1-l2",
+  "subject": "Pharmacology",
+  "lecture": "L.1 & L.2 Antiemetic drugs; H2 blockers and proton pump inhibitors",
+  "mcq": 64,
+  "cards": 18,
+  "gift": 38
+ },
+ {
+  "slug": "pharmacology-l3",
+  "subject": "Pharmacology",
+  "lecture": "L.3 Cytochrome system and drug metabolism",
+  "mcq": 56,
+  "cards": 12,
+  "gift": 19
+ },
+ {
+  "slug": "physiology-l1",
+  "subject": "Physiology",
+  "lecture": "L.1 General principles of GIT physiology (1)",
+  "mcq": 55,
+  "cards": 14,
+  "gift": 0
+ },
+ {
+  "slug": "physiology-l2",
+  "subject": "Physiology",
+  "lecture": "L.2 General principles of GIT physiology (2)",
+  "mcq": 72,
+  "cards": 13,
+  "gift": 25
+ },
+ {
+  "slug": "physiology-l3",
+  "subject": "Physiology",
+  "lecture": "L.3 Oesophageal motility and pathophysiology of reflux disease",
+  "mcq": 56,
+  "cards": 15,
+  "gift": 14
+ },
+ {
+  "slug": "physiology-l4",
+  "subject": "Physiology",
+  "lecture": "L.4 Physiology of the stomach and regulation of gastric secretions",
+  "mcq": 72,
+  "cards": 16,
+  "gift": 35
+ },
+ {
+  "slug": "physiology-l5",
+  "subject": "Physiology",
+  "lecture": "L.5 Physiology of pancreas",
+  "mcq": 59,
+  "cards": 17,
+  "gift": 27
+ },
+ {
+  "slug": "physiology-l6",
+  "subject": "Physiology",
+  "lecture": "L.6 Physiology of the small intestine: motility, secretion and absorption",
+  "mcq": 65,
+  "cards": 14,
+  "gift": 17
+ },
+ {
+  "slug": "physiology-l7",
+  "subject": "Physiology",
+  "lecture": "L.7 Physiology of bile salts and enterohepatic circulation",
+  "mcq": 57,
+  "cards": 14,
+  "gift": 21
+ },
+ {
+  "slug": "physiology-l8",
+  "subject": "Physiology",
+  "lecture": "L.8 Coagulation mechanisms",
+  "mcq": 64,
+  "cards": 23,
+  "gift": 23
+ },
+ {
+  "slug": "physiology-l9",
   "subject": "Physiology",
   "lecture": "L.9 Bilirubin metabolism",
   "mcq": 63,
   "cards": 22,
   "gift": 31
+ },
+ {
+  "slug": "physiology-l10",
+  "subject": "Physiology",
+  "lecture": "L.10 Physiology of the colon: motility",
+  "mcq": 61,
+  "cards": 15,
+  "gift": 18
+ },
+ {
+  "slug": "radiology-l1",
+  "subject": "Radiology",
+  "lecture": "L.1 Radiology of the abdomen",
+  "mcq": 77,
+  "cards": 12,
+  "gift": 18
+ },
+ {
+  "slug": "radiology-l2",
+  "subject": "Radiology",
+  "lecture": "L.2 Ultrasound of the liver and gallstones",
+  "mcq": 61,
+  "cards": 13,
+  "gift": 10
  }
 ]
