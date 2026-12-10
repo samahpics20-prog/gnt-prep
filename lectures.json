@@ -328,6 +328,14 @@
   "gift": 17
  },
  {
+  "slug": "pharmacology-l5",
+  "subject": "Pharmacology",
+  "lecture": "L.5 Anti-Platelet Drugs",
+  "mcq": 54,
+  "cards": 15,
+  "gift": 17
+ },
+ {
   "slug": "physiology-l1",
   "subject": "Physiology",
   "lecture": "L.1 General principles of GIT physiology (1)",
