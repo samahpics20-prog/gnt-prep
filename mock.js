@@ -147,9 +147,9 @@ window.GNTMock = (function () {
     });
     c.appendChild(ol);
     c.appendChild(btn(x.flag ? '🚩 Flagged (tap to unflag)' : '⚐ Flag to come back to', () => { x.flag = !x.flag; draw(false); }, { cls: 'flagbtn' + (x.flag ? ' on' : '') }));
-    let sx = 0, sy = 0;
-    c.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    c.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) dx < 0 ? (st.i < n - 1 ? go(st.i + 1) : 0) : go(st.i - 1); }, { passive: true });
+    let sx = 0, sy = 0, sw = true;
+    c.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; /* no question change when the finger starts on a table or anything that scrolls sideways */ let el = e.target; sw = true; while (el && el !== c) { if (el.classList && el.classList.contains('tblwrap') || el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX !== 'visible') { sw = false; break; } el = el.parentElement; } }, { passive: true });
+    c.addEventListener('touchend', e => { if (!sw) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) dx < 0 ? (st.i < n - 1 ? go(st.i + 1) : 0) : go(st.i - 1); }, { passive: true });
     root.appendChild(c);
     const bk = btn('‹ Back', () => go(st.i - 1), { cls: 'navb' }); bk.disabled = st.i === 0;
     const last = st.i === n - 1;

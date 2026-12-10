@@ -168,9 +168,9 @@ window.runQuiz = function (D, root, hooks) {
       }
     }
     // swipe left/right on the card to move
-    let sx = 0, sy = 0;
-    c.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    c.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { restored = false; dx < 0 ? next() : back(); } }, { passive: true });
+    let sx = 0, sy = 0, sw = true;
+    c.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; /* no question change when the finger starts on a table or anything that scrolls sideways */ let el = e.target; sw = true; while (el && el !== c) { if (el.classList && el.classList.contains('tblwrap') || el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX !== 'visible') { sw = false; break; } el = el.parentElement; } }, { passive: true });
+    c.addEventListener('touchend', e => { if (!sw) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { restored = false; dx < 0 ? next() : back(); } }, { passive: true });
     root.appendChild(c);
 
     const last = st.i === n - 1, isDone = answered(x);
