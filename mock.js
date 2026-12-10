@@ -31,7 +31,7 @@ window.GNTMock = (function () {
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
     const units = {}; // unit name -> {weight, tiers:[[items]...]}
     const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
-      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed,
+      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
         slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
     let prim = [], fall = [], pathWeight = 0;
     data.filter(Boolean).forEach(([l, d]) => {
@@ -56,7 +56,8 @@ window.GNTMock = (function () {
   // Order of use (his rule): 0 Gift questions he also stressed, 1 what he highlighted that is not from the Gift,
   // 2 the other Gift questions, then 3 Priority 2, 4 Priority 3, 5 Priority 4. Lower ones appear only once every
   // higher one of that lecture has been seen in a mock. Within the Gift ranks, the most-repeated come first.
-  const rank = x => x.p === 1 ? (x.gift ? (x.stressed ? 0 : 2) : 1) : x.p === 2 ? 3 : x.p === 3 ? 4 : 5;
+  // -1 comes before all: the questions in a lecture's "For the midterm" section (what he said to focus on for the midterm).
+  const rank = x => x.mid ? -1 : x.p === 1 ? (x.gift ? (x.stressed ? 0 : 2) : 1) : x.p === 2 ? 3 : x.p === 3 ? 4 : 5;
   const order = arr => arr.map(x => [rank(x), -(x.gift ? x.gift.n : 0), Math.random(), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(a => a[3]);
   function pickFrom(unit, k, seen, taken) {
     // unseen first, tier by tier (pathology: the revision, then the lecture sets), best rank first;
