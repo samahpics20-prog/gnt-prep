@@ -27,6 +27,11 @@ window.runQuiz = function (D, root, hooks) {
       const r = load(), ids = s => s.items.map(q => q.id).join(',');
       if (r && r.s && r.s.items && ids(r.s) === ids(st)) {
         st = r.s; st.retry = false; st.grid = false; st.t0 = Date.now() - (r.el || 0);
+        // keep the saved answers, but always show the latest question content (fixes and format updates)
+        const fresh = {}; mcq.concat(cards).forEach(x => { fresh[x.id] = x; });
+        st.items.forEach(x => { const f = fresh[x.id]; if (!f) return;
+          ['q', 'n', 'e', 'gift', 'giftonly', 'own', 'keydiff'].forEach(k => { if (k in f) x[k] = f[k]; });
+          if (x.k === 'card') x.b = f.b; });
         restored = st.phase === 'run' && (st.i > 0 || st.items.some(answered));
       }
     }
