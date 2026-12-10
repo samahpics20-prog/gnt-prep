@@ -104,9 +104,10 @@ while i < len(els):
                     if els[j].name in ("ul", "ol"):
                         bullets += [clean(li.get_text(" ")) for li in els[j].find_all("li")]
                     elif els[j].name == "table":
-                        for tr in els[j].find_all("tr"):
-                            cells = [clean(c.get_text(" ")) for c in tr.find_all(["td", "th"])]
-                            bullets.append(" | ".join(cells))
+                        # kept as a table (the site draws it as a table, or as stacked rows when it is wide)
+                        trs = [[clean(c.get_text(" ")) for c in tr.find_all(["td", "th"])] for tr in els[j].find_all("tr")]
+                        trs = [r for r in trs if any(r)]
+                        if trs: bullets.append({"head": trs[0], "rows": trs[1:]})
                     elif els[j].name == "p":
                         n2, rest = notes_of(text(els[j]))
                         if n2: nts = n2
