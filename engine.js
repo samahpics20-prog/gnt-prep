@@ -74,6 +74,32 @@ window.runQuiz = function (D, root, hooks) {
     return h('a', { cls: 'notes', href: D.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + x.n + ' ↗']);
   }
 
+  // model answer: bullets and tables, in their order. Tables with up to 3 columns are drawn as tables;
+  // wider ones as stacked rows (row name, then one line per column), which read better on a phone.
+  function answerInto(box, parts) {
+    let ul = null;
+    (parts || []).forEach(p => {
+      if (typeof p === 'string') { if (!ul) { ul = h('ul'); box.appendChild(ul); } ul.appendChild(h('li', null, [p])); return; }
+      ul = null;
+      const head = p.head || [], rows = p.rows || [], n = Math.max(head.length, ...rows.map(r => r.length), 0);
+      if (n <= 3) {
+        const t = h('table', { cls: 'atbl' });
+        if (head.length) t.appendChild(h('thead', null, [h('tr', null, head.map(c => h('th', null, [c])))]));
+        const tb = h('tbody'); rows.forEach(r => tb.appendChild(h('tr', null, r.map((c, i) => h(i === 0 ? 'th' : 'td', i === 0 ? { scope: 'row' } : null, [c])))));
+        t.appendChild(tb); box.appendChild(h('div', { cls: 'tblwrap' }, [t]));
+      } else {
+        const st = h('div', { cls: 'stack' });
+        rows.forEach(r => {
+          const b = h('div', { cls: 'srow2' }, [h('div', { cls: 'sl' }, [r[0] || ''])]);
+          r.slice(1).forEach((c, i) => b.appendChild(h('div', { cls: 'sc' }, [h('span', { cls: 'sk' }, [(head[i + 1] || '') + (head[i + 1] ? ': ' : '')]), c])));
+          st.appendChild(b);
+        });
+        if (head[0]) st.insertBefore(h('div', { cls: 'shead' }, [head[0]]), st.firstChild);
+        box.appendChild(st);
+      }
+    });
+  }
+
   function drawRun() {
     const n = st.items.length, x = st.items[st.i];
     const done = st.items.filter(answered).length, sc = st.items.filter(right).length;
@@ -127,7 +153,7 @@ window.runQuiz = function (D, root, hooks) {
         c.appendChild(btn('Show model answer', () => { x.shown = true; draw(false); }, { cls: 'primary wide', style: 'margin-top:14px' }));
       } else {
         const fb = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, ['Model answer'])]);
-        const ul = h('ul'); x.b.forEach(p => ul.appendChild(h('li', null, [p]))); fb.appendChild(ul);
+        answerInto(fb, x.b);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
         const r = h('div', { cls: 'rate' }, [h('div', { cls: 'muted' }, ['How did you do?'])]);
