@@ -100,6 +100,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .qz .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary)}
 .qz .chip.gift{background:var(--gift-bg);color:var(--gift-fg)}
 .qz .chip.own{background:var(--accent-soft);color:var(--accent)}
+.qz .chip.star{background:#FFE4E6;color:#9F1239}
+@media (prefers-color-scheme:dark){.qz .chip.star{background:#3B0A14;color:#FDA4AF}}
 .qz .stem{font-size:17.5px;font-weight:600;line-height:1.5;margin-bottom:14px}
 .qz .opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;margin:9px 0;padding:12px 14px;line-height:1.45;font-weight:500;border-radius:14px;border:1.5px solid var(--border);transition:border-color .15s,background .15s}
 .qz .opt:active{transform:scale(.99)}
@@ -181,8 +183,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261210d"></script>
-<script src="mock.js?v=20261210d"></script>
+<script src="engine.js?v=20261210e"></script>
+<script src="mock.js?v=20261210e"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;

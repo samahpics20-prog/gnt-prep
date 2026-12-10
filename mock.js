@@ -139,6 +139,7 @@ window.GNTMock = (function () {
     const c = h('div', { cls: 'qcard' });
     const chips = h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [x.subject])]);
     if (x.gift) chips.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n]));
+    else if (x.p === 1) chips.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it']));
     c.appendChild(chips);
     c.appendChild(h('div', { cls: 'stem' }, [x.q]));
     const ol = h('div', { cls: 'opts' });
@@ -213,7 +214,7 @@ window.GNTMock = (function () {
       if (st.filter === 'wrong' && q.pick === q.a) return;
       const ok = q.pick === q.a;
       const c = h('div', { cls: 'qcard rq' });
-      c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : null]));
+      c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : q.p === 1 ? h('span', { cls: 'chip star' }, ['📌 He stressed it']) : null]));
       c.appendChild(h('div', { cls: 'stem' }, [q.q]));
       q.o.forEach((o, i) => {
         const cls = 'opt' + (i === q.a ? ' ok' : i === q.pick ? ' bad' : ' dim');

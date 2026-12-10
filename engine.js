@@ -69,6 +69,7 @@ window.runQuiz = function (D, root, hooks) {
     const r = h('div', { cls: 'chips' });
     if (x.k === 'card') r.appendChild(h('span', { cls: 'chip' }, ['✍️ Written question']));
     if (x.gift) r.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n + (x.gift.where ? ' · ' + x.gift.where : '')]));
+    if (!x.gift && x.p === 1) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it · not in the Gift']));
     if (x.giftonly) r.appendChild(h('span', { cls: 'chip' }, ['Gift only · not in this year’s lectures']));
     if (x.own) r.appendChild(h('span', { cls: 'chip own' }, ['⭐ The doctor’s own question']));
     return r.childNodes.length ? r : null;
