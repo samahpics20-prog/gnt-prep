@@ -248,6 +248,14 @@
   "gift": 18
  },
  {
+  "slug": "microbiology-l7",
+  "subject": "Microbiology",
+  "lecture": "L.7 Viral hepatitis A, E and others",
+  "mcq": 75,
+  "cards": 19,
+  "gift": 23
+ },
+ {
   "slug": "pathology-l1-l2",
   "subject": "Pathology",
   "lecture": "L.1 & L.2 GERD; Pathology of Peptic Ulcer",
