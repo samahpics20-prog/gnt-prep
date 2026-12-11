@@ -162,6 +162,15 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .hist{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:6px 14px;margin:10px 0}
 .hist div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}.hist div:last-child{border-bottom:0}
 .how2{font-size:13.5px;color:var(--text-secondary);padding-left:18px;line-height:1.7}
+.subjgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+.sbtn{display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);box-shadow:var(--shadow);text-decoration:none;color:var(--text-primary);min-width:0}
+.sbtn .se{font-size:22px;flex:none}.sbtn .tx{min-width:0}.sbtn b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbtn span.m{display:block;font-size:12px;color:var(--text-secondary)}
+.shero{background:linear-gradient(135deg,#0F766E,#0E7490);color:#fff;border-radius:22px;padding:22px 20px;box-shadow:var(--shadow)}
+.shero h1{margin:4px 0 6px;font-size:24px;font-weight:800}.shero p{margin:0;font-size:14px;opacity:.92}
+.scope{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.scope h2{margin:0 0 2px;font-size:18px;font-weight:800}.scope .muted{font-size:13px}
+.scope .seenbar i{background:linear-gradient(90deg,#14B8A6,#0F766E)}
+.scope button{margin-top:8px}
 .qz .mtimer{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 11px}
 .qz .mtimer.low{background:var(--bg-danger);color:var(--text-danger)}
 .qz .mflag{background:var(--gift-bg);color:var(--gift-fg)}
@@ -183,8 +192,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261210f"></script>
-<script src="mock.js?v=20261210f"></script>
+<script src="engine.js?v=20261211a"></script>
+<script src="mock.js?v=20261211a"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -223,6 +232,7 @@ async function home(){
   if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="ic">▶️</span><span class="tx"><b>Continue where you left off</b><span>'+esc(r.lecture||'')+' · '+esc(r.title||'')+' · question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
   const mc = window.GNTMock && GNTMock.current();
   h += '<a class="mockcard" href="#/mock"><span class="ic">📝</span><span class="tx"><b>Mock midterm</b><span>'+(mc?'▶ Resume: question '+(mc.i+1)+' of '+mc.items.length:'60 MCQs from all midterm lectures · 1 h 30 min')+'</span></span><span class="chev">›</span></a>';
+  h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
   Object.keys(by).sort().forEach(s=>{
@@ -307,10 +317,71 @@ function mockLast(){
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   if(!GNTMock.review(root, mockHooks)) location.hash='#/mock';
 }
+const SET_N = 30, SCOPE = {midterm:['🎯','Midterm','Only the midterm lectures'], all:['📚','All lectures','Every lecture of this subject on the site']};
+const subjKey = s => 'subject/'+s;
+function subjMarkSeenFromRun(s, scope){ const r = run(subjKey(s), scope); if(r && r.s && r.s.items) GNTMock.subject.seen(r.s.items.filter(x=>x.done).map(x=>x.id)); }
+async function subjectHome(s){
+  const S = await GNTMock.subject.lectures(s);
+  if(!S.all.length){ location.hash = '#/'; return; }
+  const scopes = S.midterm.length ? ['midterm','all'] : ['all'];
+  let h = '<a class="back" href="#/">‹ All lectures</a><div class="shero"><div>'+(ICON[S.subject]||'📘')+' Subject practice</div><h1>'+esc(S.subject)+'</h1><p>Sets of '+SET_N+' MCQs from across the subject, spread by lecture size. Instant answers, no timer. Each set brings questions you haven’t seen yet, most important first.</p></div>';
+  scopes.forEach(sc => { h += '<div class="scope" id="sc-'+sc+'"><h2>'+SCOPE[sc][0]+' '+SCOPE[sc][1]+'</h2><div class="muted">'+SCOPE[sc][2]+' · '+(sc==='midterm'?S.midterm:S.all).length+' lectures</div><div class="st muted" style="margin-top:8px">Counting questions…</div><div class="bt"></div></div>'; });
+  // mistakes across the subject's lectures
+  const ids = new Set(); S.all.forEach(l=>misses(l.slug).forEach(i=>ids.add(i)));
+  h += '<div id="mist"></div>';
+  h += '<div class="sech">How it works</div><ul class="how2"><li>Order inside each lecture: the doctor’s midterm focus first, then Gift questions he stressed, then what he stressed that isn’t in the Gift, then the other Gift questions, then the rest.</li><li>Questions you’ve answered here don’t come back until you’ve been through the whole subject. This is tracked apart from the mock, so your mocks stay fresh.</li><li>Pathology uses the doctor’s midterm revision first.</li><li>Wrong answers go to “My mistakes” here and in each lecture.</li></ul>';
+  app.innerHTML = h;
+  for(const sc of scopes){
+    const box = document.getElementById('sc-'+sc); if(!box) continue;
+    try{
+      const st = await GNTMock.subject.stats(s, sc), p = Math.round(100*st.seen/Math.max(1,st.total)), r = run(subjKey(s), sc);
+      box.querySelector('.st').outerHTML = '<div style="margin-top:8px"><b>'+st.seen+' of '+st.total+'</b> MCQs seen<div class="seenbar"><i style="width:'+p+'%"></i></div></div>';
+      box.querySelector('.bt').innerHTML = r ? '<button class="primary wide" onclick="location.hash=\'#/subject/'+s+'/'+sc+'\'">▶ Resume set · question '+(r.pos+1)+' of '+r.total+'</button><button class="wide ghost" onclick="location.hash=\'#/subject/'+s+'/'+sc+'/new\'">Start a new set instead</button>'
+        : '<button class="primary wide" onclick="location.hash=\'#/subject/'+s+'/'+sc+'/new\'">'+(st.seen>=st.total?'Go round again ('+SET_N+' MCQs)':'Start '+Math.min(SET_N, st.total-st.seen)+' new MCQs')+'</button>';
+    }catch(e){ box.querySelector('.st').textContent = 'Couldn’t count the questions.'; }
+  }
+  if(ids.size){
+    const its = await subjMistakes(s);
+    if(its.length) document.getElementById('mist').innerHTML = '<button class="mode" onclick="location.hash=\'#/subject/'+s+'/mistakes\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>Every MCQ you got wrong in '+esc(S.subject)+' · '+its.length+' MCQ'+(its.length===1?'':'s')+'</span></span><span class="chev">›</span></button>';
+  }
+}
+async function subjMistakes(s){
+  const S = await GNTMock.subject.lectures(s); let out = [];
+  for(const l of S.all){ const m = new Set(misses(l.slug)); if(!m.size) continue; const d = await data(l.slug);
+    out = out.concat(d.items.filter(x=>x.k==='mcq' && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
+  return out;
+}
+async function subjectRun(s, scope, fresh){
+  app.innerHTML = '<a class="back" href="#/subject/'+s+'">‹ Back</a>';
+  const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
+  root.innerHTML = '<div class="empty">Building your set…</div>';
+  const S = await GNTMock.subject.lectures(s);
+  app.querySelector('.back').textContent = '‹ '+S.subject;
+  let items;
+  if(scope==='mistakes'){ items = await subjMistakes(s); }
+  else {
+    const r = fresh ? null : run(subjKey(s), scope);
+    if(r && r.s && r.s.items){ items = await GNTMock.subject.items(s, scope, r.s.items.map(x=>x.id)); if(items.length !== r.s.items.length) items = null; }
+    if(!items){ subjMarkSeenFromRun(s, scope); try{ localStorage.removeItem('gntp_run_'+subjKey(s)+'_'+scope); }catch(e){} items = (await GNTMock.subject.pick(s, scope, SET_N)).items; }
+    if(fresh) history.replaceState(null,'','#/subject/'+s+'/'+scope);
+  }
+  if(!items.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
+  const bySlug = {}; items.forEach(x=>{ bySlug[x.id] = x.slug; });
+  runQuiz({ slug: subjKey(s), mode: scope, title: scope==='mistakes' ? 'My mistakes' : SCOPE[scope][1]+' set', lecture: S.subject, notes: '', mcq: items, cards: [] }, root, {
+    onFinish(wrong, right){
+      if(scope!=='mistakes') GNTMock.subject.seen(wrong.concat(right));
+      const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); });
+    },
+    onBack(){ location.hash = '#/subject/'+s; }, backLabel: 'Back to '+S.subject,
+    onNext: scope==='mistakes' ? null : () => { location.hash = '#/subject/'+s+'/'+scope+'/new'; }, nextLabel: 'Next '+SET_N+' questions ›'
+  });
+}
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   window.scrollTo(0,0);
-  const job = parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : mockHome())
+  const job = parts[0]==='subject' ? (parts.length===2 ? subjectHome(parts[1]) : subjectRun(parts[1], parts[2], parts[3]==='new'))
+    : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : mockHome())
     : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : quiz(parts[0], parts[1]);
   job
     .catch(()=>{ app.innerHTML='<div class="empty">Couldn’t load this. Check your connection and try again.<br><br><a class="back" href="#/">‹ All lectures</a></div>'; });

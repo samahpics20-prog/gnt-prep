@@ -23,6 +23,58 @@ window.GNTMock = (function () {
   async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); }
 
   // ---- building a mock -------------------------------------------------------------
+  // ---- practise one subject (untimed sets with instant answers; run by the lecture engine) ----
+  const K_SSEEN = 'gntp_subj_seen';
+  const slugify = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const isMidL = (cfg, l) => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()))
+    || l.slug === cfg.pathology.primary || cfg.pathology.fallback.includes(l.slug);
+  const shortLec = l => l.lecture.replace(/\s+/g, ' ').trim();
+  async function subjectLectures(sslug) {
+    const cfg = await getJSON('mock.json'), lecs = await getJSON('lectures.json');
+    const mine = lecs.filter(l => slugify(l.subject) === sslug);
+    return { cfg, subject: mine.length ? mine[0].subject : '', all: mine, midterm: mine.filter(l => isMidL(cfg, l)) };
+  }
+  async function subjectUnits(sslug, scope) {
+    const S = await subjectLectures(sslug), cfg = S.cfg, want = scope === 'midterm' ? S.midterm : S.all;
+    const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
+    const units = {}; let prim = [], fall = [], fallW = 0;
+    data.filter(Boolean).forEach(([l, d]) => {
+      const it = d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
+        .map(i => Object.assign({}, i, { k: 'mcq', mid: /^for the midterm/i.test(i.part || ''), slug: l.slug, lec: shortLec(l), notes: d.notes }));
+      if (!it.length) return;
+      if (l.slug === cfg.pathology.primary) prim = it;
+      else if (l.subject === 'Pathology' && want.some(x => x.slug === cfg.pathology.primary)) { fall = fall.concat(it); fallW += it.length; }
+      else units[l.slug] = { weight: it.length, tiers: [it] };
+    });
+    // pathology: the doctor's midterm revision first, then the lecture sets (repeats of revision questions removed)
+    const ps = new Set(prim.map(x => norm(x.q)));
+    fall = fall.filter(x => !ps.has(norm(x.q)));
+    if (prim.length || fall.length) units['_pathology'] = { weight: fallW || prim.length, tiers: [prim, fall] };
+    return { units, subject: S.subject, lectures: want };
+  }
+  async function subjectPick(sslug, scope, n) {
+    const P = await subjectUnits(sslug, scope), seen = ls(K_SSEEN, {}), taken = new Set();
+    const unseenW = {}; let left = 0;
+    Object.keys(P.units).forEach(k => { const c = P.units[k].tiers.flat().filter(x => !seen[x.id]).length; if (c) { unseenW[k] = { weight: c }; left += c; } });
+    let alloc;
+    if (left) alloc = allocate(unseenW, Math.min(n, left));          // spread the unseen ones by what each lecture has left
+    else alloc = allocate(P.units, Math.min(n, Object.values(P.units).reduce((s, u) => s + u.tiers.flat().length, 0))); // all seen: least-seen come back
+    let qs = [];
+    Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(P.units[k], alloc[k], seen, taken)); });
+    return { items: rand(qs), subject: P.subject };
+  }
+  async function subjectStats(sslug, scope) {
+    const P = await subjectUnits(sslug, scope), seen = ls(K_SSEEN, {});
+    const ids = Object.values(P.units).flatMap(u => u.tiers.flat().map(x => x.id));
+    return { total: ids.length, seen: ids.filter(i => seen[i]).length, lectures: P.lectures.length, subject: P.subject };
+  }
+  async function subjectItems(sslug, scope, ids) {   // rebuild a saved set (fresh content) from its ids
+    const P = await subjectUnits(sslug, scope), by = {};
+    Object.values(P.units).forEach(u => u.tiers.flat().forEach(x => { by[x.id] = x; }));
+    return ids.map(i => by[i]).filter(Boolean);
+  }
+  function subjectSeen(ids) { const s = ls(K_SSEEN, {}); ids.forEach(i => { s[i] = (s[i] || 0) + 1; }); lsSet(K_SSEEN, s); }
+
   async function loadPool(cfg) {
     const lecs = await getJSON('lectures.json');
     const isMid = l => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()));
@@ -232,6 +284,7 @@ window.GNTMock = (function () {
 
   return {
     stats: poolStats,
+    subject: { slugify, lectures: subjectLectures, pick: subjectPick, stats: subjectStats, items: subjectItems, seen: subjectSeen, units: subjectUnits },
     current: () => { const c = ls(K_CUR, null); return c && c.v === 1 && c.phase !== 'done' ? c : null; },
     history: () => ls(K_HIST, []),
     last: () => ls('gntp_mock_last', null),

@@ -67,6 +67,7 @@ window.runQuiz = function (D, root, hooks) {
 
   function tags(x) {
     const r = h('div', { cls: 'chips' });
+    if (x.lec) r.appendChild(h('span', { cls: 'chip' }, [x.lec]));
     if (x.k === 'card') r.appendChild(h('span', { cls: 'chip' }, ['✍️ Written question']));
     if (x.gift) r.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n + (x.gift.where ? ' · ' + x.gift.where : '')]));
     if (x.gift && x.stressed) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it too']));
@@ -77,8 +78,9 @@ window.runQuiz = function (D, root, hooks) {
   }
   function notesLink(x) {
     if (x.n && /not covered/i.test(x.n)) return h('div', { cls: 'muted', style: 'margin-top:10px' }, ['Not in this year’s notes.']);
-    if (!D.notes || !x.n) return null;
-    return h('a', { cls: 'notes', href: D.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + x.n + ' ↗']);
+    const nu = x.notes || D.notes;
+    if (!nu || !x.n) return null;
+    return h('a', { cls: 'notes', href: nu, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + x.n + ' ↗']);
   }
 
   // model answer: bullets and tables, in their order. Tables with up to 3 columns are drawn as tables;
@@ -212,7 +214,8 @@ window.runQuiz = function (D, root, hooks) {
         wrongs.filter(([q]) => q.k === 'card').map(([q]) => { const o = Object.assign({}, q); delete o.shown; delete o.rate; return o; }), true);
     }, { cls: 'primary wide' }));
     if (skipped.length) r.appendChild(btn('Answer the skipped ones (' + skipped.length + ')', () => { st.phase = 'run'; go(skipped[0][1]); }, { cls: 'wide' }));
-    r.appendChild(btn('Back to the lecture', () => { forget(); if (hooks.onBack) hooks.onBack(); }, { cls: 'wide ghost' }));
+    if (hooks.onNext) r.appendChild(btn(hooks.nextLabel || 'Next set ›', () => { forget(); hooks.onNext(); }, { cls: (wrongs.length ? '' : 'primary ') + 'wide' }));
+    r.appendChild(btn(hooks.backLabel || 'Back to the lecture', () => { forget(); if (hooks.onBack) hooks.onBack(); }, { cls: 'wide ghost' }));
     root.appendChild(r);
 
     if (wrongs.length) {
