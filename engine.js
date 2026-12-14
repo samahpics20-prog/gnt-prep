@@ -235,11 +235,14 @@ window.runQuiz = function (D, root, hooks) {
     forget();
   }
 
+  // keys: A-D or 1-4 pick an option; Space/Enter shows a written question's answer, or goes on once answered; arrows move
   document.onkeydown = e => {
-    if (!st || st.phase !== 'run' || e.target.tagName === 'INPUT') return;
-    const x = st.items[st.i], k = e.key.toLowerCase(), idx = L.toLowerCase().indexOf(k);
-    if (x.k === 'mcq' && k.length === 1 && idx >= 0 && idx < x.o.length && !x.done) { x.pick = idx; x.done = true; draw(false); }
-    else if (k === 'arrowright' || (k === 'enter' && answered(x))) { restored = false; next(); }
+    if (!st || st.phase !== 'run' || !root.isConnected || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const x = st.items[st.i], k = e.key.toLowerCase();
+    let idx = L.toLowerCase().indexOf(k); if (/^[1-9]$/.test(k)) idx = +k - 1;
+    if (x.k === 'mcq' && k.length === 1 && idx >= 0 && idx < x.o.length && !x.done) { e.preventDefault(); x.pick = idx; x.done = true; draw(false); }
+    else if (x.k !== 'mcq' && !x.shown && (k === ' ' || k === 'enter')) { e.preventDefault(); x.shown = true; draw(false); }
+    else if (k === 'arrowright' || ((k === 'enter' || k === ' ') && answered(x))) { e.preventDefault(); restored = false; next(); }
     else if (k === 'arrowleft') { restored = false; back(); }
   };
   init(D.mcq, D.cards, false);

@@ -103,6 +103,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .fcard .pb,.ss .pb{height:8px;border-radius:9px;background:#CCFBF1;overflow:hidden}.fcard .pb i,.ss .pb i{display:block;height:100%;background:#14B8A6;border-radius:9px}
 .fcard .ps{font-size:12.5px;color:#3F6B67;margin-top:6px}
 @media (prefers-color-scheme:dark){.fcard{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.fcard .s,.fcard p,.fcard .ps{color:#99D5CF}.fcard .ic{background:#134E4A}.fcard .row a,.fcard .row button{color:#5EEAD4}}
+.rv .keys{display:none;margin-top:14px;text-align:center;font-size:12.5px;color:var(--text-secondary)}
+@media (hover:hover) and (pointer:fine){.rv .keys{display:block}}
 .rv .rbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rv .rbar .undo{border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;font-size:14px;border-radius:12px;padding:8px 14px;min-height:40px}.rv .rbar b{font-size:16px;font-weight:800}.rv .rbar .cnt{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--text-secondary)}
 .rv .prog{height:7px;background:var(--track);border-radius:9px;overflow:hidden;margin-bottom:14px}.rv .prog i{display:block;height:100%;background:linear-gradient(90deg,#5EEAD4,#14B8A6)}
 .rv .card{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:18px 16px;box-shadow:var(--shadow)}
@@ -300,7 +302,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261215a"></script>
+<script src="engine.js?v=20261215b"></script>
 <script src="mock.js?v=20261215a"></script>
 <script src="sync.js?v=20261215a"></script>
 <script src="review.js?v=20261215c"></script>
@@ -727,6 +729,7 @@ async function reviewRun(){
       h += '<div class="grades">'+[['g1','Forgot'],['g2','Hard'],['g3','Good'],['g4','Easy']].map((g,k)=>'<button class="'+g[0]+'" data-g="'+(k+1)+'">'+g[1]+'<i>'+iv[k]+'</i></button>').join('')+'</div>'
         + '<button class="hide" id="hideb">I know this · hide it</button>';
     }
+    h += '<div class="keys">Keys: <b>Space</b> show answer, then Good · <b>1</b> Forgot · <b>2</b> Hard · <b>3</b> Good · <b>4</b> Easy · <b>Ctrl+Z</b> undo</div>';
     root.innerHTML = h;
     const ub = document.getElementById('undob'); if(ub) ub.onclick = doUndo;
     if(!shown) document.getElementById('showb').onclick = () => draw(true);
@@ -744,6 +747,18 @@ async function reviewRun(){
     }
     window.scrollTo(0,0);
   };
+  // Anki's keys: Space shows the answer, then Space = Good; 1-4 = Forgot, Hard, Good, Easy; Ctrl/Cmd+Z = undo
+  const onKey = e => {
+    if (!root.isConnected){ document.removeEventListener('keydown', onKey); return; }
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.altKey) return;
+    const k = e.key.toLowerCase(), click = el => { if(el && !el.disabled){ e.preventDefault(); el.click(); } };
+    if ((e.ctrlKey || e.metaKey) && k === 'z') return click(document.getElementById('undob'));
+    if (e.ctrlKey || e.metaKey) return;
+    const sb = document.getElementById('showb');
+    if (k === ' ' || k === 'enter') return sb ? click(sb) : click(root.querySelector('.grades button[data-g="3"]'));
+    if (/^[1-4]$/.test(k) && !sb) return click(root.querySelector('.grades button[data-g="'+k+'"]'));
+  };
+  document.addEventListener('keydown', onKey);
   next();
 }
 async function statsPage(){
