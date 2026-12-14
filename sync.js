@@ -51,6 +51,12 @@ window.GNTSync = (function () {
       if (ra !== rb) return ra > rb ? a : b; // one side was reset ("start over"): the newer reset wins
       const o = Object.assign({}, b); for (const i in a) o[i] = Math.max(a[i] || 0, b[i] || 0); return o;
     }
+    if (/^gntp_fc_(st|add|hide)$/.test(k) && obj(a) && obj(b)) { // flashcards: per card / per lecture, the newer change wins
+      const o = Object.assign({}, b); for (const i in a) if (!(i in b) || ((a[i] && a[i].at) || 0) > ((b[i] && b[i].at) || 0)) o[i] = a[i]; return o;
+    }
+    if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
+      const o = Object.assign({}, b); for (const d in a) { const x = a[d] || {}, y = b[d] || {}; o[d] = { n: Math.max(x.n || 0, y.n || 0), r: Math.max(x.r || 0, y.r || 0), ok: Math.max(x.ok || 0, y.ok || 0) }; } return o;
+    }
     if (k === 'gntp_mock_hist' && Array.isArray(a) && Array.isArray(b)) {
       const m = new Map(); a.concat(b).forEach(x => { if (x && x.at) m.set(x.at, x); });
       return Array.from(m.values()).sort((x, y) => y.at - x.at).slice(0, 50);

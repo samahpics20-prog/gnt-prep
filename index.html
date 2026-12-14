@@ -7,6 +7,10 @@
 <title>GNT Prep – by Hamad Almuzaini 446</title>
 <meta name="description" content="Practice questions for every GNT lecture: what the doctors stressed, plus real past-exam questions from the Gift.">
 <meta name="theme-color" content="#0F766E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GNT Prep"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230F766E'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>G</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -75,6 +79,65 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .mode.gift .mi{background:#FDE68A}
 .mode .tx .rec{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gift-fg);background:#FDE68A;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 @media (prefers-color-scheme:dark){.mode.gift .mi,.mode .tx .rec{background:#78350F}}
+/* flashcards: home row, lecture box, review, stats */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.duo>a{border-radius:18px;padding:14px 13px;box-shadow:var(--shadow);text-decoration:none;display:flex;flex-direction:column;min-width:0}
+.duo .ic{font-size:22px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px}
+.duo b{font-size:15.5px;font-weight:800;line-height:1.2}.duo .ln{font-size:12.5px;line-height:1.45;margin-top:4px}
+.duo .go{margin-top:auto;padding-top:12px}.duo .go span{display:block;text-align:center;border-radius:12px;padding:10px 6px;font-weight:800;font-size:14px}
+.rvw{background:linear-gradient(160deg,#F0FDFA,#E0F2FE);border:1px solid #99F6E4;color:#134E4A}
+.rvw .ic{background:#CCFBF1}.rvw .ln{color:#3F6B67}.rvw .st{font-size:11.5px;color:#0F766E;font-weight:700;margin-top:6px}.rvw .go span{background:#5EEAD4;color:#134E4A}
+.mck{background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff}.mck .ic{background:rgba(255,255,255,.18)}.mck .ln{opacity:.88}.mck .go span{background:rgba(255,255,255,.2);color:#fff}
+@media (prefers-color-scheme:dark){.rvw{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.rvw .ln{color:#99D5CF}.rvw .st{color:#5EEAD4}.rvw .ic{background:#134E4A}}
+.lec .rb{font-size:11.5px;font-weight:700;color:#0F766E;background:#CCFBF1;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.fcard{margin:14px 0 0;border-radius:18px;padding:14px;border:1px solid #99F6E4;background:linear-gradient(160deg,#F0FDFA,#E0F2FE);color:#134E4A;box-shadow:var(--shadow)}
+.fcard .t{display:flex;gap:10px;align-items:center}.fcard .ic{width:40px;height:40px;border-radius:12px;background:#CCFBF1;display:grid;place-items:center;font-size:20px;flex:none}
+.fcard b{font-size:16px;font-weight:800;display:block}.fcard .s{font-size:12.5px;color:#3F6B67}
+.fcard p{font-size:13.5px;line-height:1.45;margin:10px 0 12px;color:#245a55}
+.fcard .add{display:block;width:100%;border:0;border-radius:12px;padding:11px;background:#5EEAD4;color:#134E4A;font-weight:800;font-size:15px}
+.fcard .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px}
+.fcard .row a,.fcard .row button{color:#0F766E;font-weight:700;text-decoration:none;background:none;border:0;padding:4px 0;min-height:0;font-size:13px}
+.fcard .row .rm{color:#64748B;font-weight:600}
+.fcard .done{font-weight:800;font-size:14px;margin:10px 0 6px}
+.fcard .pb,.ss .pb{height:8px;border-radius:9px;background:#CCFBF1;overflow:hidden}.fcard .pb i,.ss .pb i{display:block;height:100%;background:#14B8A6;border-radius:9px}
+.fcard .ps{font-size:12.5px;color:#3F6B67;margin-top:6px}
+@media (prefers-color-scheme:dark){.fcard{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.fcard .s,.fcard p,.fcard .ps{color:#99D5CF}.fcard .ic{background:#134E4A}.fcard .row a,.fcard .row button{color:#5EEAD4}}
+.rv .rbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rv .rbar b{font-size:16px;font-weight:800}.rv .rbar .cnt{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--text-secondary)}
+.rv .prog{height:7px;background:var(--track);border-radius:9px;overflow:hidden;margin-bottom:14px}.rv .prog i{display:block;height:100%;background:linear-gradient(90deg,#5EEAD4,#14B8A6)}
+.rv .card{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:18px 16px;box-shadow:var(--shadow)}
+.rv .chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary);margin:0 6px 10px 0}
+.rv .chip.new{background:#CCFBF1;color:#0F766E}.rv .chip.g{background:var(--gift-bg);color:var(--gift-fg)}
+.rv .front{font-size:18px;line-height:1.45;font-weight:600}.rv .front .blank{display:inline-block;min-width:60px;border-bottom:2.5px solid #14B8A6;margin:0 2px}
+.rv .ans{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.rv .ans .a{font-size:17px;font-weight:800;color:#0F766E;line-height:1.45}.rv .ans ul{margin:0;padding-left:20px}.rv .ans li{margin:3px 0}
+.rv .ans .w{font-size:14px;color:var(--text-secondary);margin-top:10px;line-height:1.45}.rv .ans .k{font-size:13px;color:#B45309;margin-top:6px}
+@media (prefers-color-scheme:dark){.rv .ans .a{color:#5EEAD4}}
+.rv .show{margin-top:16px}
+.rv .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.rv .grades button{min-height:58px;padding:6px 2px;border-radius:14px;font-weight:800;font-size:13.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-width:2px}
+.rv .grades button i{font-style:normal;font-size:11px;font-weight:600;opacity:.8}
+.rv .g1{background:#FEE2E2;border-color:#F87171;color:#B91C1C}.rv .g2{background:#FEF9C3;border-color:#FACC15;color:#854D0E}
+.rv .g3{background:#DCFCE7;border-color:#86EFAC;color:#15803D}.rv .g4{background:#22C55E;border-color:#16A34A;color:#fff}
+.rv .hide{display:block;margin:14px auto 0;background:none;border:0;color:var(--text-secondary);font-size:13px;font-weight:600;min-height:0;padding:6px}
+.rv .fin{text-align:center;padding:26px 12px}.rv .fin .big{font-size:42px}.rv .fin h2{margin:8px 0 6px;font-size:22px}
+.ss h1{font-size:24px;font-weight:800;margin:0 0 4px}.ss .sub{color:var(--text-secondary);font-size:14px;margin-bottom:14px}
+.ss .hello{border-radius:20px;padding:18px;background:linear-gradient(160deg,#F0FDFA,#E0F2FE);border:1px solid #99F6E4;color:#134E4A}
+.ss .hello .big{font-size:20px;font-weight:800;line-height:1.3}.ss .hello .sm{font-size:14px;margin-top:6px;color:#3F6B67;line-height:1.45}
+@media (prefers-color-scheme:dark){.ss .hello{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.ss .hello .sm{color:#99D5CF}}
+.ss .box{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.ss .q{font-size:15px;font-weight:800;margin-bottom:4px}.ss .a{font-size:14px;color:var(--text-secondary);line-height:1.45}
+.ss .wk{display:flex;justify-content:space-between;margin-top:12px}.ss .wk div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary)}
+.ss .wk i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;background:var(--track)}
+.ss .wk .y{background:#5EEAD4;color:#134E4A}.ss .wk .t{outline:2.5px solid #14B8A6;outline-offset:2px}
+.ss .slx{margin-top:12px;display:block;color:inherit;text-decoration:none}.ss .slx .n{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700}.ss .slx .n span{font-weight:600;color:var(--text-secondary);font-size:12.5px;white-space:nowrap}
+.ss .slx .pb{background:var(--track);margin-top:6px}
+.ss .tip{font-size:12.5px;color:var(--text-secondary);margin-top:10px}
+.ss .lim{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+.ss .lim .stp{display:flex;align-items:center;gap:6px}.ss .lim .stp button{min-height:36px;width:36px;padding:0;border-radius:10px;font-size:18px}.ss .lim .stp b{min-width:34px;text-align:center}
+.cl .row{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0}
+.cl .f{font-weight:600;line-height:1.45}.cl .b{margin-top:6px;color:#0F766E;font-weight:700;line-height:1.45}.cl .b ul{margin:0;padding-left:18px}
+.cl.hidea .b{filter:blur(6px);cursor:pointer}.cl .w{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.inst{font-size:13px;margin-top:14px;text-align:center}.inst button{min-height:0;padding:8px 14px;border-radius:999px;font-size:13px}
 /* subject chips (home) */
 .schips{position:sticky;top:var(--toph,52px);z-index:4;display:flex;gap:7px;overflow-x:auto;margin:-16px -16px 14px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .schips::-webkit-scrollbar{display:none}
@@ -233,9 +296,10 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261214e"></script>
-<script src="mock.js?v=20261214e"></script>
-<script src="sync.js?v=20261214e"></script>
+<script src="engine.js?v=20261215a"></script>
+<script src="mock.js?v=20261215a"></script>
+<script src="sync.js?v=20261215a"></script>
+<script src="review.js?v=20261215a"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -330,16 +394,17 @@ async function home(){
   if(window.GNTSync && !GNTSync.user() && !GNTSync.promptHidden())
     h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
   const mc = window.GNTMock && GNTMock.current();
-  h += '<a class="mockcard" href="#/mock"><span class="ic">📝</span><span class="tx"><b>Mock midterm</b><span>'+(mc?'▶ Resume: question '+(mc.i+1)+' of '+mc.items.length:'60 MCQs from all midterm lectures · 1 h 30 min')+'</span></span><span class="chev">›</span></a>';
+  const MOCKC = '<a class="mck" href="#/mock"><span class="ic">📝</span><b>Mock midterm</b>'+(mc?'<span class="ln">▶ Resume: question '+(mc.i+1)+' of '+mc.items.length+'</span><span class="go"><span>Resume mock</span></span>':'<span class="ln">60 MCQs from all midterm lectures</span><span class="ln">1 h 30 min</span><span class="go"><span>Start mock</span></span>')+'</a>';
+  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div>';
   h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
   Object.keys(by).sort().forEach(s=>{
     h += '<div class="sgrp" id="g-'+slugS(s)+'"><div class="subj"><span class="se">'+(ICON[s]||'📘')+'</span><b>'+esc(s)+'</b><span class="cn">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></div>';
     by[s].forEach(l=>{
-      const top = bestOf(best(l.slug));
+      const top = bestOf(best(l.slug)), inRev = window.GNTCards && GNTCards.isAdded(l.slug);
       h += '<a class="lec" data-s="'+esc((l.lecture+' '+s).toLowerCase())+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' SAQs'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div></span>'
-        + (top!==null ? '<span class="pill">Best '+top+'%</span>' : '') + '<span class="chev">›</span></a>';
+        + (inRev ? '<span class="rb">🧠 In review</span>' : '') + (top!==null ? '<span class="pill">Best '+top+'%</span>' : '') + '<span class="chev">›</span></a>';
     });
     h += '</div>';
   });
@@ -349,8 +414,9 @@ async function home(){
       : GNTSync.promptHidden() ? '<div class="synccard"><button class="lnk" id="acctopen" style="margin:0">☁️ Create an account or log in to back up your progress</button><div id="acctbot" style="display:none">'+acctForm('bot')+'</div></div>' : ''; }
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
+  h += '<div class="inst" id="inst"></div>';
   app.innerHTML = h;
-  syncWire();
+  syncWire(); fillReviewCard(); installHint();
   const q = document.getElementById('q');
   document.querySelectorAll('.schips button').forEach(b => b.onclick = () => {
     if(q && q.value){ q.value = ''; q.oninput(); }
@@ -369,6 +435,7 @@ async function lecture(slug, tab){
   const pl = n => n+' '+word+(n===1?'':'s');
   let h = '<a class="back" href="#/">‹ All lectures</a><div class="lhero"><span class="sp">'+(ICON[d.subject]||'📘')+' '+esc(d.subject)+'</span><h1>'+esc(d.lecture)+'</h1>'
     + '<div class="nums"><div><b>'+nM+'</b><span>MCQs</span></div><div><b>'+nS+'</b><span>SAQs</span></div><div><b>'+giftAll+'</b><span>from the Gift</span></div></div></div>'
+    + '<div id="fcbox"></div>'
     + '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!saq+'" class="'+(saq?'':'on')+'" onclick="location.replace(\'#/'+slug+'\')">MCQs<span class="tc">'+nM+'</span></button>'
     + '<button type="button" role="tab" aria-selected="'+saq+'" class="'+(saq?'on':'')+'" onclick="location.replace(\'#/'+slug+'/saq\')">SAQs<span class="tc">'+nS+'</span></button></div>'
     + '<div class="sech">Choose how to practise</div>';
@@ -386,6 +453,7 @@ async function lecture(slug, tab){
   if(mis) h += card('mistakes', '', 'My mistakes', 'The ones you got wrong. Get them right to clear them · '+pl(mis));
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h;
+  fcBox(slug);
 }
 
 async function quiz(slug, mode){
@@ -397,6 +465,7 @@ async function quiz(slug, mode){
   runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: p.mcq, cards: p.cards }, root, {
     onFinish(wrong, right, info){
       const s = new Set(misses(slug)); wrong.forEach(i=>s.add(i)); right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug, [...s]);
+      if(window.GNTCards) GNTCards.bump(slug, wrong);
       if(info && !info.retry && info.complete && baseMode(mode)!=='mistakes'){ const b = best(slug); b._split = 1; if(b[mode]===undefined || info.pct>b[mode]) b[mode]=info.pct; lsSet('gntp_best_'+slug, b); }
     },
     onBack(){ location.hash = home; }
@@ -404,7 +473,7 @@ async function quiz(slug, mode){
 }
 function fmtDate(t){ const d=new Date(t); return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
 const mockHooks = {
-  onMistakes(by){ Object.keys(by).forEach(slug=>{ const s=new Set(misses(slug)); by[slug].wrong.forEach(i=>s.add(i)); by[slug].right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug,[...s]); }); },
+  onMistakes(by){ Object.keys(by).forEach(slug=>{ if(window.GNTCards) GNTCards.bump(slug, by[slug].wrong); const s=new Set(misses(slug)); by[slug].wrong.forEach(i=>s.add(i)); by[slug].right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug,[...s]); }); },
   onNew(){ location.hash = '#/mock/new'; }, onHome(){ location.hash = '#/'; }
 };
 const K_INST='gntp_mock_instant';
@@ -515,11 +584,147 @@ async function subjectRun(s, scope, fresh){
     onFinish(wrong, right){
       if(base!=='mistakes') GNTMock.subject.seen(wrong.concat(right));
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
-      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); });
     },
     onBack(){ location.hash = home; }, backLabel: 'Back to '+S.subject,
     onNext: base==='mistakes' ? null : () => { location.hash = '#/subject/'+s+'/'+scope+'/new'; }, nextLabel: 'Next '+N+' questions ›'
   });
+}
+// ---- flashcards: home card, lecture box, review, stats, card list ----
+const fcEsc = t => esc(t||'');
+function fcBack(c){ return c.l ? '<ul>'+c.b.split('\n').map(x=>'<li>'+fcEsc(x)+'</li>').join('')+'</ul>' : c.b.split('\n').map(fcEsc).join('<br>'); }
+function fcFront(t){ return fcEsc(t).replace(/_{3,}/g,'<span class="blank"></span>'); }
+async function fillReviewCard(){
+  const el = document.getElementById('revcard'); if(!el || !window.GNTCards) return;
+  let s; try{ s = await GNTCards.summary(); }catch(e){ el.querySelector('.ln').textContent = 'Couldn’t load your cards.'; return; }
+  if(s.empty){ el.href = '#/review/help';
+    el.innerHTML = '<span class="ic">🧠</span><b>Today’s review</b><span class="ln">No cards yet.</span><span class="ln">Open a lecture and tap “Add to my daily review”.</span><span class="go"><span>How it works</span></span>'; return; }
+  if(!s.n){ el.href = '#/stats';
+    el.innerHTML = '<span class="ic">🧠</span><b>Today’s review</b><span class="ln">✓ Done for today</span><span class="st">📊 See how you’re doing</span><span class="go"><span>Your progress</span></span>'; return; }
+  el.innerHTML = '<span class="ic">🧠</span><b>Today’s review</b><span class="ln">'+s.n+' card'+(s.n===1?'':'s')+' · about '+s.minutes+' min</span>'
+    + '<span class="st" onclick="event.preventDefault();location.hash=\'#/stats\'">📊 '+(s.behind?'A bit behind: catching up gently':'You’re keeping up')+'</span><span class="go"><span>Start review</span></span>';
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; installHint(); });
+function installHint(){
+  const el = document.getElementById('inst'); if(!el) return;
+  const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if(standalone){ el.innerHTML=''; return; }
+  if(deferredInstall){ el.innerHTML = '<button type="button" id="instb">📲 Add GNT Prep to your home screen</button>';
+    document.getElementById('instb').onclick = async () => { deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; installHint(); }; return; }
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) el.innerHTML = '<span class="muted">📲 To use GNT Prep like an app: tap Share, then “Add to Home Screen”.</span>';
+  else el.innerHTML = '';
+}
+async function fcBox(slug){
+  const box = document.getElementById('fcbox'); if(!box || !window.GNTCards) return;
+  const L = await lectures(), me = L.find(l=>l.slug===slug); if(!me || !me.fc) return;
+  let info; try{ info = await GNTCards.lectureInfo(slug); }catch(e){ return; }
+  const links = '<a href="#/'+slug+'/cards">👀 See the cards</a>';
+  if(!info.added){
+    box.innerHTML = '<div class="fcard"><div class="t"><span class="ic">🧠</span><span><b>Flashcards</b><span class="s">'+info.total+' cards · only the high-yield points</span></span></div>'
+      + '<p>Add them once. The site shows you a few new cards a day and brings each one back right before you’d forget it.</p>'
+      + '<button class="add" id="fcadd">＋ Add to my daily review</button><div class="row">'+links+'<button type="button" id="fcanki">⬇ Download for Anki</button></div></div>';
+    document.getElementById('fcadd').onclick = () => { GNTCards.setAdded(slug, true); fcBox(slug); };
+  } else {
+    const p = Math.round(100*info.learned/Math.max(1,info.total)), n = GNTCards.cfg().n;
+    box.innerHTML = '<div class="fcard"><div class="t"><span class="ic">🧠</span><span><b>Flashcards</b><span class="s">'+info.total+' cards · in your daily review</span></span></div>'
+      + '<div class="done">✓ Added. '+(info.toCome ? n+' new cards come in each day.' : 'All its cards are in your review.')+'</div>'
+      + '<div class="pb"><i style="width:'+p+'%"></i></div><div class="ps">'+info.learned+' of '+info.total+' learned'+(info.toCome?' · '+info.toCome+' still to come':'')+(info.hidden?' · '+info.hidden+' hidden':'')+'</div>'
+      + '<div class="row">'+links+'<button type="button" id="fcanki">⬇ Anki</button><button type="button" class="rm" id="fcrm">Remove</button></div></div>';
+    const rm = document.getElementById('fcrm');
+    rm.onclick = () => { if(!rm.dataset.sure){ rm.dataset.sure=1; rm.textContent='Tap again to remove'; return; } GNTCards.setAdded(slug, false); fcBox(slug); };
+  }
+  document.getElementById('fcanki').onclick = async () => { GNTCards.anki(await GNTCards.load(slug)); };
+}
+function reviewHelp(){
+  app.innerHTML = '<a class="back" href="#/">‹ Home</a><div class="ss"><h1>How today’s review works</h1><div class="sub">Flashcards that come back right before you’d forget them</div>'
+    + '<div class="box"><div class="q">1. Add a lecture</div><div class="a">Open any lecture and tap “Add to my daily review”. Each lecture has only its high-yield cards: what the doctor stressed and the past-exam points.</div></div>'
+    + '<div class="box"><div class="q">2. Do a few minutes a day</div><div class="a">You get a few new cards a day, plus the ones that are due. Read the card, answer in your head, tap “Show answer”, then say how it went.</div></div>'
+    + '<div class="box"><div class="q">3. Be honest with the buttons</div><div class="a"><b>Forgot</b> brings it back soon. <b>Hard</b>, <b>Good</b> and <b>Easy</b> push it further away. The site works out the best day for each card (the same method as Anki).</div></div>'
+    + '<div class="box"><div class="q">Missed a few days?</div><div class="a">No pile-up. You have a daily limit, and no new cards come in until you’ve caught up.</div></div>'
+    + '<a class="notesbtn" href="#/">Pick a lecture to start ›</a></div>';
+}
+async function reviewRun(){
+  app.innerHTML = '<a class="back" href="#/">‹ Home</a><div class="rv" id="rv"><div class="empty">Getting your cards…</div></div>';
+  const root = document.getElementById('rv');
+  if(!GNTCards.added().length){ location.replace('#/review/help'); return; }
+  let q; try{ q = await GNTCards.queue(); await GNTCards.fsrs(); }catch(e){ root.innerHTML = '<div class="empty">Couldn’t load your cards. Check your connection and try again.</div>'; return; }
+  const S0 = GNTCards.states(), list = q.learn.concat(q.reviews, q.news).map(c => Object.assign({}, c, { isNew: !S0[c.id] }));
+  let i = 0, done = 0; const total = () => list.length;
+  const finish = async () => {
+    const t = await GNTCards.tomorrow();
+    root.innerHTML = '<div class="fin"><div class="big">✅</div><h2>Done for today</h2><div class="muted">'+(done? 'You went through '+done+' card'+(done===1?'':'s')+'. ' : '')+'Tomorrow: about '+t+' card'+(t===1?'':'s')+'.</div>'
+      + '<button class="primary wide" onclick="location.hash=\'#/stats\'">📊 See how you’re doing</button><button class="wide ghost" onclick="location.hash=\'#/\'">Back home</button></div>';
+  };
+  const draw = async (shown) => {
+    if(i >= list.length) return finish();
+    const c = list[i];
+    let h = '<div class="rbar"><b>Today’s review</b><span class="cnt">'+(i+1)+' / '+total()+'</span></div><div class="prog"><i style="width:'+Math.round(100*i/Math.max(1,total()))+'%"></i></div>'
+      + '<div class="card"><span class="chip">'+fcEsc(c.subj)+' · '+fcEsc(c.lec.split(' ')[0])+'</span>'+(c.isNew?'<span class="chip new">New</span>':'')+(c.g?'<span class="chip g">🎁 Past exam</span>':'')
+      + '<div class="front">'+fcFront(c.f)+'</div>';
+    if(!shown) h += '<button class="primary wide show" id="showb">Show answer</button></div>';
+    else {
+      h += '<div class="ans"><div class="a">'+fcBack(c)+'</div>'+(c.w?'<div class="w">'+fcEsc(c.w)+'</div>':'')+(c.k?'<div class="k">'+fcEsc(c.k)+'</div>':'')+'</div></div>';
+      let iv = ['','','','']; try{ iv = await GNTCards.preview(c); }catch(e){}
+      h += '<div class="grades">'+[['g1','Forgot'],['g2','Hard'],['g3','Good'],['g4','Easy']].map((g,k)=>'<button class="'+g[0]+'" data-g="'+(k+1)+'">'+g[1]+'<i>'+iv[k]+'</i></button>').join('')+'</div>'
+        + '<button class="hide" id="hideb">I know this · hide it</button>';
+    }
+    root.innerHTML = h;
+    if(!shown) document.getElementById('showb').onclick = () => draw(true);
+    else {
+      root.querySelectorAll('.grades button').forEach(b => b.onclick = async () => {
+        root.querySelectorAll('.grades button').forEach(x=>x.disabled=true);
+        const st = await GNTCards.rate(c, +b.dataset.g); done++;
+        if(st.due - Date.now() < 30*60e3){ const again = Object.assign({}, c, { isNew:false }); list.splice(Math.min(list.length, i+1+Math.min(4, list.length-i-1)), 0, again); }
+        i++; draw(false);
+      });
+      const hb = document.getElementById('hideb');
+      hb.onclick = () => { if(!hb.dataset.sure){ hb.dataset.sure=1; hb.textContent='Tap again: it won’t come back (undo on the progress page)'; return; } GNTCards.hide(c.id); list.splice(i,1); draw(false); };
+    }
+    window.scrollTo(0,0);
+  };
+  if(!list.length) return finish();
+  draw(false);
+}
+async function statsPage(){
+  app.innerHTML = '<a class="back" href="#/">‹ Home</a><div class="ss"><h1>How you’re doing</h1><div class="sub">Your flashcard review, in plain words</div><div id="sst" class="muted">Loading…</div></div>';
+  const el = document.getElementById('sst');
+  const ad = GNTCards.added();
+  if(!ad.length){ el.outerHTML = '<div class="box"><div class="q">No cards in your review yet</div><div class="a">Open a lecture and tap “Add to my daily review”.</div><a class="notesbtn" href="#/review/help">How it works ›</a></div>'; return; }
+  const [s, t] = await Promise.all([GNTCards.summary(), GNTCards.tomorrow()]), st = GNTCards.stats(), c = GNTCards.cfg();
+  let h = '<div class="hello"><div class="big">'+(s.behind?'A bit behind, that’s fine 🙂':s.n?'You’re keeping up 👍':'All done for today ✅')+'</div><div class="sm">'
+    + (s.n?'Today: '+s.n+' card'+(s.n===1?'':'s')+', about '+s.minutes+' minute'+(s.minutes===1?'':'s')+'.<br>':'Nothing left today.<br>')+'Tomorrow: about '+t+' card'+(t===1?'':'s')+'.'
+    + (s.behind?'<br>New cards pause until you catch up, so it never piles up.':'')+'</div>'+(s.n?'<button class="primary wide" style="margin-top:12px" onclick="location.hash=\'#/review\'">Start review</button>':'')+'</div>';
+  const nd = st.days.filter(d=>d.did).length;
+  h += '<div class="box"><div class="q">This week</div><div class="a">You reviewed on '+nd+' of the last 7 days.</div><div class="wk">'
+    + st.days.map(d=>{ const dd = new Date(d.k+'T12:00:00'); return '<div><i class="'+(d.did?'y':'')+(d.today?' t':'')+'">'+(d.did?'✓':'–')+'</i>'+(d.today?'Today':dd.toLocaleDateString(undefined,{weekday:'short'}))+'</div>'; }).join('')+'</div></div>';
+  const ten = st.reviewed >= 20 ? Math.round(10*st.remembered/st.reviewed) : null;
+  h += '<div class="box"><div class="q">How much you remember</div><div class="a">'+(ten===null?'After a few days of reviews, this shows how many cards you remember when they come back.'
+    : 'You got <b>'+ten+' out of 10</b> cards right when they came back. '+(ten>=8?'That’s right where it should be.':'Lots of “Forgot”? That’s normal early on; it settles as cards sink in.'))+'</div></div>';
+  const L = await lectures();
+  let rows = '';
+  for(const slug of ad){ const l = L.find(x=>x.slug===slug); if(!l) continue; let inf; try{ inf = await GNTCards.lectureInfo(slug); }catch(e){ continue; }
+    rows += '<a class="slx" href="#/'+slug+'"><div class="n">'+esc(l.subject)+' · '+esc(l.lecture.replace(/^L\.\d+(\s*&\s*L\.\d+)?\s*/,''))+'<span>'+inf.learned+' of '+inf.total+' learned</span></div><div class="pb"><i style="width:'+Math.round(100*inf.learned/Math.max(1,inf.total))+'%"></i></div></a>'; }
+  h += '<div class="box"><div class="q">Your lectures</div>'+rows+'<div class="tip">“Learned” = you’ve seen the card and remembered it at least once.</div></div>';
+  h += '<div class="box"><div class="q">Daily limits</div><div class="lim"><span>New cards a day</span><span class="stp"><button data-k="n" data-d="-5">−</button><b id="lim-n">'+c.n+'</b><button data-k="n" data-d="5">＋</button></span></div>'
+    + '<div class="lim"><span>Most reviews a day</span><span class="stp"><button data-k="c" data-d="-10">−</button><b id="lim-c">'+c.c+'</b><button data-k="c" data-d="10">＋</button></span></div>'
+    + '<div class="tip">No new cards come in on a day your reviews reach the limit, so you never fall far behind.</div>'
+    + (GNTCards.hiddenCount()?'<div class="lim"><span>'+GNTCards.hiddenCount()+' hidden card'+(GNTCards.hiddenCount()===1?'':'s')+'</span><button class="link" id="unhide">Bring them back</button></div>':'')+'</div>';
+  el.outerHTML = h;
+  document.querySelectorAll('.lim .stp button').forEach(b => b.onclick = () => { const c2 = GNTCards.cfg(); c2[b.dataset.k] = Math.max(b.dataset.k==='n'?0:10, c2[b.dataset.k] + (+b.dataset.d)); GNTCards.setCfg(c2.n, c2.c);
+    const c3 = GNTCards.cfg(); document.getElementById('lim-n').textContent = c3.n; document.getElementById('lim-c').textContent = c3.c; });
+  const u = document.getElementById('unhide'); if(u) u.onclick = () => { GNTCards.unhideAll(); statsPage(); };
+}
+async function cardsPage(slug){
+  app.innerHTML = '<a class="back" href="#/'+slug+'">‹ Back to the lecture</a><div id="cl" class="cl">Loading…</div>';
+  let d; try{ d = await GNTCards.load(slug); }catch(e){ document.getElementById('cl').textContent = 'No flashcards for this lecture yet.'; return; }
+  const el = document.getElementById('cl');
+  el.innerHTML = '<div class="ss"><h1 style="font-size:20px">'+esc(d.lecture)+'</h1><div class="sub">'+d.cards.length+' high-yield flashcards</div></div>'
+    + '<button class="wide" id="hidea">🙈 Hide the answers</button>'
+    + d.cards.map(c=>'<div class="row"><div class="f">'+fcFront(c.f)+(c.g?' <span class="chip" style="font-size:11px">🎁</span>':'')+'</div><div class="b">'+fcBack(c)+'</div>'+(c.w?'<div class="w">'+fcEsc(c.w)+'</div>':'')+'</div>').join('');
+  const b = document.getElementById('hidea');
+  b.onclick = () => { el.classList.toggle('hidea'); b.textContent = el.classList.contains('hidea') ? '👀 Show the answers' : '🙈 Hide the answers'; };
+  el.addEventListener('click', e => { const t = e.target.closest('.b'); if(t && el.classList.contains('hidea')) t.style.filter = t.style.filter ? '' : 'none'; });
 }
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
@@ -527,7 +732,9 @@ function route(){
   splitOldProgress();
   const job = parts[0]==='subject' ? (parts.length===2 || parts.length===3 && parts[2]==='saq' ? subjectHome(parts[1], parts[2]) : subjectRun(parts[1], parts[2], parts[3]==='new'))
     : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : parts[1]==='redo' ? mockRun(!GNTMock.current(), +parts[2]) : mockHome())
-    : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : quiz(parts[0], parts[1]);
+    : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun())
+    : parts[0]==='stats' ? statsPage()
+    : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? cardsPage(parts[0]) : quiz(parts[0], parts[1]);
   job
     .catch(()=>{ app.innerHTML='<div class="empty">Couldn’t load this. Check your connection and try again.<br><br><a class="back" href="#/">‹ All lectures</a></div>'; });
 }
@@ -539,7 +746,7 @@ if(window.GNTSync){
   setInterval(syncStatus, 30000);
   GNTSync.start(() => { // progress came in from another device: refresh pages that show it (never a quiz in progress)
     const p = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
-    const idle = p.length===0 || (p.length===1 && p[0]!=='mock') || p.length===2 && p[1]==='saq' && p[0]!=='subject' || p[0]==='mock' && p.length===1 || p[0]==='subject' && (p.length===2 || p.length===3 && p[2]==='saq');
+    const idle = p[0]==='stats' || p.length===2 && p[1]==='cards' || p.length===0 || (p.length===1 && p[0]!=='mock' && p[0]!=='review') || p.length===2 && p[1]==='saq' && p[0]!=='subject' || p[0]==='mock' && p.length===1 || p[0]==='subject' && (p.length===2 || p.length===3 && p[2]==='saq');
     if(idle && window.scrollY < 150) route();
   });
 }

@@ -5,7 +5,8 @@
   "lecture": "L.1 Anatomy of salivary glands",
   "mcq": 58,
   "cards": 13,
-  "gift": 18
+  "gift": 18,
+  "fc": 39
  },
  {
   "slug": "anatomy-l2",
@@ -13,7 +14,8 @@
   "lecture": "L.2 Oesophagus and stomach",
   "mcq": 57,
   "cards": 13,
-  "gift": 19
+  "gift": 19,
+  "fc": 45
  },
  {
   "slug": "anatomy-l3",
@@ -21,7 +23,8 @@
   "lecture": "L.3 Oral cavity, palate and tongue",
   "mcq": 60,
   "cards": 12,
-  "gift": 12
+  "gift": 12,
+  "fc": 30
  },
  {
   "slug": "anatomy-l4",
@@ -29,7 +32,8 @@
   "lecture": "L.4 Anatomy of pancreas and biliary system",
   "mcq": 51,
   "cards": 19,
-  "gift": 19
+  "gift": 19,
+  "fc": 36
  },
  {
   "slug": "anatomy-l5",
@@ -37,7 +41,8 @@
   "lecture": "L.5 Anatomy of the omentum",
   "mcq": 48,
   "cards": 15,
-  "gift": 20
+  "gift": 20,
+  "fc": 38
  },
  {
   "slug": "anatomy-l6",
@@ -45,7 +50,8 @@
   "lecture": "L.6 Introduction to Pleuripotent stem cell",
   "mcq": 55,
   "cards": 14,
-  "gift": 7
+  "gift": 7,
+  "fc": 39
  },
  {
   "slug": "anatomy-l7",
@@ -53,7 +59,8 @@
   "lecture": "L.7 Anatomy of the small intestine",
   "mcq": 53,
   "cards": 13,
-  "gift": 14
+  "gift": 14,
+  "fc": 32
  },
  {
   "slug": "anatomy-l8",
@@ -61,7 +68,8 @@
   "lecture": "L.8 Anatomy of the large intestine",
   "mcq": 60,
   "cards": 16,
-  "gift": 16
+  "gift": 16,
+  "fc": 47
  },
  {
   "slug": "biochemistry-l1",
@@ -69,7 +77,8 @@
   "lecture": "L.1 Role of salivary gland and stomach in digestion",
   "mcq": 44,
   "cards": 12,
-  "gift": 8
+  "gift": 8,
+  "fc": 25
  },
  {
   "slug": "biochemistry-l2",
@@ -77,7 +86,8 @@
   "lecture": "L.2 Biochemistry of vitamin K",
   "mcq": 52,
   "cards": 11,
-  "gift": 14
+  "gift": 14,
+  "fc": 19
  },
  {
   "slug": "biochemistry-l3",
@@ -85,7 +95,8 @@
   "lecture": "L.3 Nutritional requirements",
   "mcq": 64,
   "cards": 13,
-  "gift": 22
+  "gift": 22,
+  "fc": 37
  },
  {
   "slug": "biochemistry-l4",
@@ -93,7 +104,8 @@
   "lecture": "L.4 Structure and function of haemoglobin",
   "mcq": 48,
   "cards": 13,
-  "gift": 18
+  "gift": 18,
+  "fc": 35
  },
  {
   "slug": "biochemistry-l5",
@@ -101,7 +113,8 @@
   "lecture": "L.5 Biochemical aspects of digestion of proteins and carbohydrates",
   "mcq": 49,
   "cards": 12,
-  "gift": 14
+  "gift": 14,
+  "fc": 33
  },
  {
   "slug": "biochemistry-l6",
@@ -109,7 +122,8 @@
   "lecture": "L.6 Biochemical aspects of digestion of lipids",
   "mcq": 59,
   "cards": 18,
-  "gift": 27
+  "gift": 27,
+  "fc": 33
  },
  {
   "slug": "biochemistry-l7",
@@ -117,7 +131,8 @@
   "lecture": "L.7 Plasma proteins",
   "mcq": 67,
   "cards": 12,
-  "gift": 18
+  "gift": 18,
+  "fc": 41
  },
  {
   "slug": "biochemistry-l8",
@@ -125,7 +140,8 @@
   "lecture": "L.8 Macro and micronutrients",
   "mcq": 61,
   "cards": 15,
-  "gift": 12
+  "gift": 12,
+  "fc": 47
  },
  {
   "slug": "embryology-l1",
@@ -133,7 +149,8 @@
   "lecture": "L.1 Embryology of the pancreas and small intestine",
   "mcq": 56,
   "cards": 13,
-  "gift": 15
+  "gift": 15,
+  "fc": 31
  },
  {
   "slug": "family-medicine-l1",
@@ -141,7 +158,8 @@
   "lecture": "L.1 Nutrition Education",
   "mcq": 58,
   "cards": 12,
-  "gift": 10
+  "gift": 10,
+  "fc": 38
  },
  {
   "slug": "haematology-l1",
@@ -149,7 +167,8 @@
   "lecture": "L.1 Anaemia",
   "mcq": 74,
   "cards": 14,
-  "gift": 25
+  "gift": 25,
+  "fc": 48
  },
  {
   "slug": "haematology-l2",
@@ -157,7 +176,8 @@
   "lecture": "L.2 Megaloblastic anaemia",
   "mcq": 60,
   "cards": 12,
-  "gift": 13
+  "gift": 13,
+  "fc": 36
  },
  {
   "slug": "histology-l1",
@@ -165,7 +185,8 @@
   "lecture": "L.1 Histology of salivary glands",
   "mcq": 46,
   "cards": 12,
-  "gift": 8
+  "gift": 8,
+  "fc": 26
  },
  {
   "slug": "histology-l2",
@@ -173,7 +194,8 @@
   "lecture": "L.2 Histology of oesophagus and stomach",
   "mcq": 56,
   "cards": 13,
-  "gift": 12
+  "gift": 12,
+  "fc": 35
  },
  {
   "slug": "histology-l3",
@@ -181,7 +203,8 @@
   "lecture": "L.3 Histology of pancreas and biliary system",
   "mcq": 62,
   "cards": 12,
-  "gift": 8
+  "gift": 8,
+  "fc": 29
  },
  {
   "slug": "histology-l4",
@@ -189,7 +212,8 @@
   "lecture": "L.4 Histology of the small intestine",
   "mcq": 53,
   "cards": 12,
-  "gift": 7
+  "gift": 7,
+  "fc": 36
  },
  {
   "slug": "histology-l5",
@@ -197,7 +221,8 @@
   "lecture": "L.5 Histology of the large intestine",
   "mcq": 42,
   "cards": 10,
-  "gift": 3
+  "gift": 3,
+  "fc": 24
  },
  {
   "slug": "microbiology-l1",
@@ -205,7 +230,8 @@
   "lecture": "L.1 H pylori and drugs used in treatment",
   "mcq": 63,
   "cards": 12,
-  "gift": 16
+  "gift": 16,
+  "fc": 32
  },
  {
   "slug": "microbiology-l2",
@@ -213,7 +239,8 @@
   "lecture": "L.2 Microbiota of the GIT and introduction to infectious diarrhea",
   "mcq": 60,
   "cards": 19,
-  "gift": 24
+  "gift": 24,
+  "fc": 48
  },
  {
   "slug": "microbiology-l3",
@@ -221,7 +248,8 @@
   "lecture": "L.3 Shigella and salmonella",
   "mcq": 64,
   "cards": 20,
-  "gift": 28
+  "gift": 28,
+  "fc": 30
  },
  {
   "slug": "microbiology-l4",
@@ -229,7 +257,8 @@
   "lecture": "L.4 Intestinal protozoa",
   "mcq": 51,
   "cards": 12,
-  "gift": 8
+  "gift": 8,
+  "fc": 41
  },
  {
   "slug": "microbiology-l5",
@@ -237,7 +266,8 @@
   "lecture": "L.5 viral gastroenteritis",
   "mcq": 52,
   "cards": 12,
-  "gift": 10
+  "gift": 10,
+  "fc": 24
  },
  {
   "slug": "microbiology-l6",
@@ -245,7 +275,8 @@
   "lecture": "L.6 Cholera",
   "mcq": 56,
   "cards": 12,
-  "gift": 18
+  "gift": 18,
+  "fc": 26
  },
  {
   "slug": "microbiology-l7",
@@ -253,7 +284,8 @@
   "lecture": "L.7 Viral hepatitis A, E and others",
   "mcq": 75,
   "cards": 19,
-  "gift": 23
+  "gift": 23,
+  "fc": 45
  },
  {
   "slug": "microbiology-l8",
@@ -261,7 +293,8 @@
   "lecture": "L.8 Malaria",
   "mcq": 48,
   "cards": 15,
-  "gift": 15
+  "gift": 15,
+  "fc": 38
  },
  {
   "slug": "microbiology-l9",
@@ -269,7 +302,8 @@
   "lecture": "L.9 Leishmaniasis",
   "mcq": 38,
   "cards": 14,
-  "gift": 16
+  "gift": 16,
+  "fc": 23
  },
  {
   "slug": "microbiology-l10",
@@ -277,7 +311,8 @@
   "lecture": "L.10 Trypanosomiasis",
   "mcq": 45,
   "cards": 14,
-  "gift": 15
+  "gift": 15,
+  "fc": 30
  },
  {
   "slug": "pathology-l1-l2",
@@ -285,7 +320,8 @@
   "lecture": "L.1 & L.2 GERD; Pathology of Peptic Ulcer",
   "mcq": 90,
   "cards": 15,
-  "gift": 46
+  "gift": 46,
+  "fc": 46
  },
  {
   "slug": "pathology-l3",
@@ -293,7 +329,8 @@
   "lecture": "L.3 Pathology and pathogenesis of acute and chronic pancreatitis",
   "mcq": 65,
   "cards": 12,
-  "gift": 20
+  "gift": 20,
+  "fc": 34
  },
  {
   "slug": "pathology-l4-l5",
@@ -301,7 +338,8 @@
   "lecture": "L.4 & L.5 Pathophysiology and mechanisms of diarrhea; Pathology and the mechanisms of malabsorption",
   "mcq": 70,
   "cards": 13,
-  "gift": 27
+  "gift": 27,
+  "fc": 43
  },
  {
   "slug": "pathology-l6-l7",
@@ -309,7 +347,8 @@
   "lecture": "L.6 & L.7 Introduction to inflammatory bowel disease - Crohn's disease; Inflammatory bowel disease and ulcerative colitis",
   "mcq": 69,
   "cards": 11,
-  "gift": 21
+  "gift": 21,
+  "fc": 26
  },
  {
   "slug": "pathology-l8-l9",
@@ -317,7 +356,8 @@
   "lecture": "L.8 & L.9 Colonic tumours and polyps 1; Colonic tumours and polyps 2",
   "mcq": 70,
   "cards": 13,
-  "gift": 21
+  "gift": 21,
+  "fc": 38
  },
  {
   "slug": "pathology-l10-l11",
@@ -325,7 +365,8 @@
   "lecture": "L.10 & L.11 Pathology and pathogenesis of liver cirrhosis; Complications of liver cirrhosis",
   "mcq": 77,
   "cards": 11,
-  "gift": 31
+  "gift": 31,
+  "fc": 37
  },
  {
   "slug": "pathology-l12",
@@ -333,7 +374,8 @@
   "lecture": "L.12 Pathology and pathogenesis of gallstones and cholecystitis",
   "mcq": 45,
   "cards": 7,
-  "gift": 16
+  "gift": 16,
+  "fc": 29
  },
  {
   "slug": "pathology-l13",
@@ -341,7 +383,8 @@
   "lecture": "L.13 Cancer of the liver and pancreas",
   "mcq": 59,
   "cards": 11,
-  "gift": 19
+  "gift": 19,
+  "fc": 26
  },
  {
   "slug": "pathology-midterm-revision",
@@ -357,7 +400,8 @@
   "lecture": "L.1 & L.2 Antiemetic drugs; H2 blockers and proton pump inhibitors",
   "mcq": 64,
   "cards": 18,
-  "gift": 38
+  "gift": 38,
+  "fc": 47
  },
  {
   "slug": "pharmacology-l3",
@@ -365,7 +409,8 @@
   "lecture": "L.3 Cytochrome system and drug metabolism",
   "mcq": 56,
   "cards": 12,
-  "gift": 19
+  "gift": 19,
+  "fc": 45
  },
  {
   "slug": "pharmacology-l4",
@@ -373,7 +418,8 @@
   "lecture": "L.4 Drugs used in IBD and biological and immune therapy of IBD",
   "mcq": 63,
   "cards": 15,
-  "gift": 17
+  "gift": 17,
+  "fc": 41
  },
  {
   "slug": "pharmacology-l5",
@@ -381,7 +427,8 @@
   "lecture": "L.5 Anti-Platelet Drugs",
   "mcq": 54,
   "cards": 16,
-  "gift": 17
+  "gift": 17,
+  "fc": 26
  },
  {
   "slug": "pharmacology-rev1-l1-l2",
@@ -397,7 +444,8 @@
   "lecture": "L.1 General principles of GIT physiology (1)",
   "mcq": 55,
   "cards": 14,
-  "gift": 0
+  "gift": 0,
+  "fc": 28
  },
  {
   "slug": "physiology-l2",
@@ -405,7 +453,8 @@
   "lecture": "L.2 General principles of GIT physiology (2)",
   "mcq": 72,
   "cards": 13,
-  "gift": 25
+  "gift": 25,
+  "fc": 49
  },
  {
   "slug": "physiology-l3",
@@ -413,7 +462,8 @@
   "lecture": "L.3 Oesophageal motility and pathophysiology of reflux disease",
   "mcq": 56,
   "cards": 15,
-  "gift": 14
+  "gift": 14,
+  "fc": 32
  },
  {
   "slug": "physiology-l4",
@@ -421,7 +471,8 @@
   "lecture": "L.4 Physiology of the stomach and regulation of gastric secretions",
   "mcq": 72,
   "cards": 16,
-  "gift": 35
+  "gift": 35,
+  "fc": 34
  },
  {
   "slug": "physiology-l5",
@@ -429,7 +480,8 @@
   "lecture": "L.5 Physiology of pancreas",
   "mcq": 59,
   "cards": 17,
-  "gift": 27
+  "gift": 27,
+  "fc": 40
  },
  {
   "slug": "physiology-l6",
@@ -437,7 +489,8 @@
   "lecture": "L.6 Physiology of the small intestine: motility, secretion and absorption",
   "mcq": 65,
   "cards": 14,
-  "gift": 17
+  "gift": 17,
+  "fc": 38
  },
  {
   "slug": "physiology-l7",
@@ -445,7 +498,8 @@
   "lecture": "L.7 Physiology of bile salts and enterohepatic circulation",
   "mcq": 57,
   "cards": 14,
-  "gift": 21
+  "gift": 21,
+  "fc": 37
  },
  {
   "slug": "physiology-l8",
@@ -453,7 +507,8 @@
   "lecture": "L.8 Coagulation mechanisms",
   "mcq": 64,
   "cards": 23,
-  "gift": 23
+  "gift": 23,
+  "fc": 41
  },
  {
   "slug": "physiology-l9",
@@ -461,7 +516,8 @@
   "lecture": "L.9 Bilirubin metabolism",
   "mcq": 63,
   "cards": 22,
-  "gift": 31
+  "gift": 31,
+  "fc": 38
  },
  {
   "slug": "physiology-l10",
@@ -469,7 +525,8 @@
   "lecture": "L.10 Physiology of the colon: motility",
   "mcq": 61,
   "cards": 15,
-  "gift": 18
+  "gift": 18,
+  "fc": 25
  },
  {
   "slug": "radiology-l1",
@@ -477,7 +534,8 @@
   "lecture": "L.1 Radiology of the abdomen",
   "mcq": 77,
   "cards": 12,
-  "gift": 18
+  "gift": 18,
+  "fc": 38
  },
  {
   "slug": "radiology-l2",
@@ -485,6 +543,7 @@
   "lecture": "L.2 Ultrasound of the liver and gallstones",
   "mcq": 61,
   "cards": 13,
-  "gift": 10
+  "gift": 10,
+  "fc": 31
  }
 ]
