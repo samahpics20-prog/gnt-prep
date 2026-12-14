@@ -5,10 +5,15 @@
    gntp_fc_st   {cardId: {due, s, d, sd, r, l, ls, st, lr, at}}   FSRS memory state of each card seen
    gntp_fc_hide {cardId: {h, at}}                 cards hidden with "I know this"
    gntp_fc_log  {YYYY-MM-DD: {n, r, ok}}           per study day: new cards seen, review cards rated, review cards remembered
-   gntp_fc_cfg  {n, c, at}                         daily new-card limit, daily review cap */
+   gntp_fc_cfg  {n, c, ls, rls, ret, max, mix, sort, at}   the person's settings, named as in Anki's deck options:
+                n New cards/day · c Maximum reviews/day · ls Learning steps · rls Relearning steps · ret Desired retention
+                max Maximum interval (days) · mix New/review order · sort Review sort order */
 window.GNTCards = (function () {
   const K_ADD = 'gntp_fc_add', K_ST = 'gntp_fc_st', K_HIDE = 'gntp_fc_hide', K_LOG = 'gntp_fc_log', K_CFG = 'gntp_fc_cfg';
-  const DEF = { n: 10, c: 60 };
+  const DEF = { n: 10, c: 60, ls: '1m 10m', rls: '10m', ret: 0.9, max: 36500, mix: 'mix', sort: 'due' };   // Anki's defaults (FSRS on)
+  const STEP = /^\d+(\.\d+)?[smhd]$/;
+  const steps = s => String(s || '').trim().split(/[\s,]+/).filter(Boolean);
+  const stepsOk = s => steps(s).every(x => STEP.test(x));
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const cache = {};
@@ -22,7 +27,19 @@ window.GNTCards = (function () {
   const dayKey = t => { const d = new Date((t || Date.now()) - 4 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const dayEnd = () => { const d = new Date(Date.now() - 4 * 3600e3); d.setHours(0, 0, 0, 0); return d.getTime() + 28 * 3600e3; };
   const cfg = () => Object.assign({}, DEF, ls(K_CFG, {}));
-  function setCfg(n, c) { lsSet(K_CFG, { n: Math.max(0, Math.min(100, n | 0)), c: Math.max(5, Math.min(500, c | 0)), at: Date.now() }); }
+  function setCfg(p) {   // p: any of the settings; anything invalid keeps its old value
+    const o = cfg(); p = p || {};
+    if (p.n !== undefined) o.n = Math.max(0, Math.min(500, p.n | 0));
+    if (p.c !== undefined) o.c = Math.max(5, Math.min(9999, p.c | 0));
+    if (p.ls !== undefined && stepsOk(p.ls)) o.ls = steps(p.ls).join(' ');
+    if (p.rls !== undefined && stepsOk(p.rls)) o.rls = steps(p.rls).join(' ');
+    if (p.ret !== undefined && +p.ret >= 0.7 && +p.ret <= 0.99) o.ret = Math.round(+p.ret * 100) / 100;
+    if (p.max !== undefined && (p.max | 0) >= 1) o.max = Math.min(36500, p.max | 0);
+    if (['mix', 'after', 'before'].includes(p.mix)) o.mix = p.mix;
+    if (['due', 'lecture', 'random'].includes(p.sort)) o.sort = p.sort;
+    o.at = Date.now(); lsSet(K_CFG, o); fsrsP = null;
+  }
+  function resetSched() { const o = cfg(); ['ls', 'rls', 'ret', 'max', 'mix', 'sort'].forEach(k => o[k] = DEF[k]); o.at = Date.now(); lsSet(K_CFG, o); fsrsP = null; }
   const addMap = () => ls(K_ADD, {});
   const added = () => Object.entries(addMap()).filter(([, v]) => v && v.on).sort((a, b) => a[1].at - b[1].at).map(([s]) => s);
   const isAdded = slug => !!(addMap()[slug] || {}).on;
@@ -40,13 +57,15 @@ window.GNTCards = (function () {
   }
 
   // ---- FSRS (loaded on demand) ----
-  let fsrsP = null;
+  let fsrsP = null, fsrsKey = '';
   function fsrs() {
+    const c = cfg(), key = [c.ls, c.rls, c.ret, c.max].join('|'); if (key !== fsrsKey) { fsrsP = null; fsrsKey = key; }
     if (!fsrsP) fsrsP = new Promise((res, rej) => {
       if (window.FSRS) return res(window.FSRS);
       const s = document.createElement('script'); s.src = 'fsrs.js?v=6.0.1'; s.onload = () => res(window.FSRS); s.onerror = () => { fsrsP = null; rej(new Error('fsrs')); };
       document.head.appendChild(s);
-    }).then(F => ({ F, f: F.fsrs(F.generatorParameters({ enable_fuzz: true, request_retention: 0.9, enable_short_term: true })) }));
+    }).then(F => ({ F, f: F.fsrs(F.generatorParameters({ enable_fuzz: true, request_retention: c.ret, maximum_interval: c.max, enable_short_term: true,
+      learning_steps: steps(c.ls), relearning_steps: steps(c.rls) })) }));
     return fsrsP;
   }
   const toCard = (F, x, now) => x ? { due: new Date(x.due), stability: x.s, difficulty: x.d, elapsed_days: 0, scheduled_days: x.sd, reps: x.r, lapses: x.l,
@@ -54,8 +73,8 @@ window.GNTCards = (function () {
   const fromCard = c => ({ due: +c.due, s: c.stability, d: c.difficulty, sd: c.scheduled_days, r: c.reps, l: c.lapses, ls: c.learning_steps || 0, st: c.state,
     lr: c.last_review ? +c.last_review : Date.now(), at: Date.now() });
   const fmtIv = ms => { const m = ms / 60000; return m < 60 ? Math.max(1, Math.round(m)) + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 43200 ? Math.round(m / 1440) + 'd' : m < 525600 ? (m / 43200).toFixed(m < 129600 ? 1 : 0).replace('.0', '') + 'mo' : (m / 525600).toFixed(1).replace('.0', '') + 'y'; };
-  async function preview(card) {   // the interval each button would give
-    const { F, f } = await fsrs(), now = new Date(), st = states()[card.id];
+  async function preview(card) {   // the interval each button would give (no card: a brand-new one)
+    const { F, f } = await fsrs(), now = new Date(), st = card ? states()[card.id] : null;
     const r = f.repeat(toCard(F, st, now), now);
     return [1, 2, 3, 4].map(g => fmtIv(r[g].card.due - now));
   }
@@ -83,12 +102,22 @@ window.GNTCards = (function () {
       if (!s) fresh.push(x);
       else if (s.due <= end) (s.st === 2 ? rev : learn).push(x);
     }));
-    const byDue = (a, b) => S[a.id].due - S[b.id].due;
-    learn.sort(byDue); rev.sort(byDue);
+    const byDue = (a, b) => S[a.id].due - S[b.id].due, R = {}, rnd = x => R[x.id] === undefined ? (R[x.id] = Math.random()) : R[x.id];
+    const lecIx = {}; ds.forEach((d, k) => lecIx[d.slug] = k);
+    learn.sort(byDue);
+    if (c.sort === 'random') rev.sort((a, b) => rnd(a) - rnd(b));
+    else if (c.sort === 'lecture') rev.sort((a, b) => lecIx[a.slug] - lecIx[b.slug] || byDue(a, b));
+    else rev.sort((a, b) => dayKey(S[a.id].due).localeCompare(dayKey(S[b.id].due)) || rnd(a) - rnd(b));   // due date, then random (Anki's default)
     const revLeft = Math.max(0, c.c - t.r), reviews = rev.slice(0, revLeft);
     const paused = rev.length + t.r >= c.c;          // keeping up comes first: no new cards on a day the reviews fill the cap
     const news = paused ? [] : fresh.slice(0, Math.max(0, c.n - t.n));
-    return { learn, reviews, news, dueAll: rev.length, behind: rev.length > revLeft, paused, fresh: fresh.length, cfg: c, today: t };
+    let ordered;                                      // New/review order
+    if (c.mix === 'before') ordered = news.concat(reviews);
+    else if (c.mix === 'after') ordered = reviews.concat(news);
+    else { ordered = []; const a = reviews.slice(), b = news.slice(), tot = a.length + b.length;   // mix: spread the new cards evenly
+      for (let k = 0; k < tot; k++) { const placed = news.length - b.length, target = Math.round((k + 1) * news.length / tot);
+        ordered.push(b.length && (placed < target || !a.length) ? b.shift() : a.shift()); } }
+    return { learn, reviews, news, ordered, dueAll: rev.length, behind: rev.length > revLeft, paused, fresh: fresh.length, cfg: c, today: t };
   }
   async function summary() {
     if (!added().length) return { empty: true };
@@ -141,5 +170,11 @@ window.GNTCards = (function () {
     a.download = ('GNT Prep - ' + d.subject + ' - ' + d.lecture).replace(/[^\w .&-]+/g, '').slice(0, 90) + ' (Anki).txt';
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  return { load, cfg, setCfg, added, isAdded, setAdded, states, queue, summary, tomorrow, lectureInfo, rate, undo, preview, hide, hiddenCount, unhideAll, bump, stats, anki, fsrs, dayKey };
+  function settingsText() {   // the settings in Anki's words, to compare with Anki or ask an AI about
+    const c = cfg(), M = { mix: 'Mix with reviews', after: 'Show after reviews', before: 'Show before reviews' }, O = { due: 'Due date, then random', lecture: 'Lecture, then due date', random: 'Random' };
+    return ['GNT Prep flashcard settings (FSRS, like Anki deck options):', 'New cards/day: ' + c.n, 'Maximum reviews/day: ' + c.c, 'Learning steps: ' + (c.ls || '(none)'),
+      'Relearning steps: ' + (c.rls || '(none)'), 'Desired retention: ' + c.ret.toFixed(2), 'Maximum interval: ' + c.max + ' days', 'New/review order: ' + M[c.mix], 'Review sort order: ' + O[c.sort],
+      'FSRS parameters: default (not optimized)'].join('\n');
+  }
+  return { DEF, stepsOk, resetSched, settingsText, load, cfg, setCfg, added, isAdded, setAdded, states, queue, summary, tomorrow, lectureInfo, rate, undo, preview, hide, hiddenCount, unhideAll, bump, stats, anki, fsrs, dayKey };
 })();

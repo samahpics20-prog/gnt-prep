@@ -105,7 +105,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 @media (prefers-color-scheme:dark){.fcard{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.fcard .s,.fcard p,.fcard .ps{color:#99D5CF}.fcard .ic{background:#134E4A}.fcard .row a,.fcard .row button{color:#5EEAD4}}
 .rv .keys{display:none;margin-top:14px;text-align:center;font-size:12.5px;color:var(--text-secondary)}
 @media (hover:hover) and (pointer:fine){.rv .keys{display:block}}
-.rv .rbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rv .rbar .undo{border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;font-size:14px;border-radius:12px;padding:8px 14px;min-height:40px}.rv .rbar b{font-size:16px;font-weight:800}.rv .rbar .cnt{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--text-secondary)}
+.rv .rbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rv .rbar .undo{border:1.5px solid var(--border);background:var(--surface-2);color:var(--text-primary);font-weight:800;font-size:14px;border-radius:12px;padding:8px 14px;min-height:40px}.rv .rbar b{font-size:16px;font-weight:800}.rv .rbar .cnt{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--text-secondary)}
 .rv .prog{height:7px;background:var(--track);border-radius:9px;overflow:hidden;margin-bottom:14px}.rv .prog i{display:block;height:100%;background:linear-gradient(90deg,#5EEAD4,#14B8A6)}
 .rv .card{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:18px 16px;box-shadow:var(--shadow)}
 .rv .chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary);margin:0 6px 10px 0}
@@ -135,6 +135,15 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .ss .slx{margin-top:12px;display:block;color:inherit;text-decoration:none}.ss .slx .n{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700}.ss .slx .n span{font-weight:600;color:var(--text-secondary);font-size:12.5px;white-space:nowrap}
 .ss .slx .pb{background:var(--track);margin-top:6px}
 .ss .tip{font-size:12.5px;color:var(--text-secondary);margin-top:10px}
+.sched summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.sched summary::-webkit-details-marker{display:none}
+.sched summary .q::after{content:' ▾';color:var(--text-secondary)}.sched[open] summary .q::after{content:' ▴'}.sched summary .muted{font-size:12.5px}
+.sched .sprev{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#F0FDFA;border:1px solid #99F6E4;color:#134E4A;font-size:13.5px}
+.sched .sf{display:flex;flex-direction:column;gap:6px;margin-top:14px}.sched .sf span{display:flex;flex-direction:column;gap:2px}.sched .sf b{font-size:14px}
+.sched .sf i{font-style:normal;font-size:12.5px;color:var(--text-secondary);line-height:1.4}
+.sched input,.sched select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-primary);min-height:44px;width:100%;box-sizing:border-box}
+.sched .chipsr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sched .chipsr button{min-height:32px;padding:4px 10px;border-radius:999px;font-size:12.5px}
+.sched .smsg{font-size:13px;margin:12px 0 6px;color:#0F766E;white-space:pre-wrap}.sched .srow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media (prefers-color-scheme:dark){.sched .sprev{background:#0F2E2B;border-color:#134E4A;color:#CCFBF1}}
 .ss .lim{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
 .ss .lim .stp{display:flex;align-items:center;gap:6px}.ss .lim .stp button{min-height:36px;width:36px;padding:0;border-radius:10px;font-size:18px}.ss .lim .stp b{min-width:34px;text-align:center}
 .cl .row{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0}
@@ -305,7 +314,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <script src="engine.js?v=20261215b"></script>
 <script src="mock.js?v=20261215a"></script>
 <script src="sync.js?v=20261215a"></script>
-<script src="review.js?v=20261215c"></script>
+<script src="review.js?v=20261215d"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -687,7 +696,7 @@ async function reviewRun(){
   // a card you're still learning comes back when its time is up (10 min means 10 min), never early by itself;
   // when only those are left, the end screen offers to do them now anyway
   let early = false; const S1 = GNTCards.states(), t0 = Date.now(), pending = [], hist = [];
-  const queue = q.learn.filter(c => S1[c.id].due <= t0).concat(q.reviews, q.news);
+  const queue = q.learn.filter(c => S1[c.id].due <= t0).concat(q.ordered);
   q.learn.forEach(c => { if(S1[c.id].due > t0) pending.push({ c, due: S1[c.id].due }); });
   let cur = null, done = 0;
   const pick = () => {
@@ -785,10 +794,44 @@ async function statsPage(){
     + '<div class="lim"><span>Most reviews a day</span><span class="stp"><button data-k="c" data-d="-10">−</button><b id="lim-c">'+c.c+'</b><button data-k="c" data-d="10">＋</button></span></div>'
     + '<div class="tip">No new cards come in on a day your reviews reach the limit, so you never fall far behind.</div>'
     + (GNTCards.hiddenCount()?'<div class="lim"><span>'+GNTCards.hiddenCount()+' hidden card'+(GNTCards.hiddenCount()===1?'':'s')+'</span><button class="link" id="unhide">Bring them back</button></div>':'')+'</div>';
+  const E = v => esc(String(v)), opt = (v, cur, lab) => '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+lab+'</option>';
+  h += '<details class="box sched" id="sched"><summary><span class="q">Scheduling (optional)</span><span class="muted">Same settings and names as Anki’s deck options</span></summary>'
+    + '<div class="sprev" id="sprev">A new card now: …</div>'
+    + '<label class="sf"><span><b>Learning steps</b><i>When a new card comes back before it moves to days. Anki’s default is 1m 10m. “10m” means one look only if you forget it, and Good goes straight to days. Blank = no steps.</i></span><input id="s-ls" value="'+E(c.ls)+'" placeholder="none" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'
+    + '<div class="chipsr"><button type="button" data-ls="1m 10m">1m 10m · default</button><button type="button" data-ls="10m">10m</button><button type="button" data-ls="">none</button></div>'
+    + '<label class="sf"><span><b>Relearning steps</b><i>When you forget a card you’d already learned. Default 10m.</i></span><input id="s-rls" value="'+E(c.rls)+'" placeholder="none" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'
+    + '<label class="sf"><span><b>Desired retention</b><i>How much you want to remember when a card comes back. Higher = more reviews a day. Default 0.90 (0.70 to 0.99).</i></span><input id="s-ret" type="number" inputmode="decimal" step="0.01" min="0.7" max="0.99" value="'+c.ret.toFixed(2)+'"></label>'
+    + '<label class="sf"><span><b>Maximum interval</b><i>The longest a card can stay away, in days. Default 36500 (no real limit).</i></span><input id="s-max" type="number" inputmode="numeric" min="1" max="36500" value="'+c.max+'"></label>'
+    + '<label class="sf"><span><b>New/review order</b><i>Where new cards go in a session.</i></span><select id="s-mix">'+opt('mix',c.mix,'Mix with reviews (default)')+opt('after',c.mix,'Show after reviews')+opt('before',c.mix,'Show before reviews')+'</select></label>'
+    + '<label class="sf"><span><b>Review sort order</b><i>Lectures mixed together, or one lecture at a time.</i></span><select id="s-sort">'+opt('due',c.sort,'Due date, then random (default)')+opt('lecture',c.sort,'Lecture, then due date')+opt('random',c.sort,'Random')+'</select></label>'
+    + '<div class="smsg" id="smsg"></div><button class="primary wide" id="s-save">Save settings</button>'
+    + '<div class="srow"><button type="button" class="link" id="s-copy">📋 Copy my settings (to compare with Anki or ask an AI)</button><button type="button" class="link" id="s-reset">Reset to defaults</button></div>'
+    + '<div class="tip">Changes apply from your next rating; nothing you’ve done is lost.</div></details>';
   el.outerHTML = h;
-  document.querySelectorAll('.lim .stp button').forEach(b => b.onclick = () => { const c2 = GNTCards.cfg(); c2[b.dataset.k] = Math.max(b.dataset.k==='n'?0:10, c2[b.dataset.k] + (+b.dataset.d)); GNTCards.setCfg(c2.n, c2.c);
+  schedWire();
+  document.querySelectorAll('.lim .stp button').forEach(b => b.onclick = () => { const c2 = GNTCards.cfg(), p = {}; p[b.dataset.k] = Math.max(b.dataset.k==='n'?0:10, c2[b.dataset.k] + (+b.dataset.d)); GNTCards.setCfg(p);
     const c3 = GNTCards.cfg(); document.getElementById('lim-n').textContent = c3.n; document.getElementById('lim-c').textContent = c3.c; });
   const u = document.getElementById('unhide'); if(u) u.onclick = () => { GNTCards.unhideAll(); statsPage(); };
+}
+function schedWire(){
+  const box = document.getElementById('sched'); if(!box) return;
+  const $ = id => document.getElementById(id), msg = t => { $('smsg').textContent = t || ''; };
+  const showPrev = async () => { try{ const iv = await GNTCards.preview(null); $('sprev').innerHTML = 'A new card now: <b>Forgot</b> '+iv[0]+' · <b>Hard</b> '+iv[1]+' · <b>Good</b> '+iv[2]+' · <b>Easy</b> '+iv[3]; }catch(e){ $('sprev').textContent = ''; } };
+  try{ if(sessionStorage.getItem('gntp_sched_open')) box.open = true; }catch(e){}
+  box.addEventListener('toggle', () => { try{ box.open ? sessionStorage.setItem('gntp_sched_open','1') : sessionStorage.removeItem('gntp_sched_open'); }catch(e){} if(box.open) showPrev(); });
+  if(box.open) showPrev();
+  box.querySelectorAll('.chipsr button').forEach(b => b.onclick = () => { $('s-ls').value = b.dataset.ls; });
+  $('s-save').onclick = async () => {
+    const ls = $('s-ls').value, rls = $('s-rls').value, ret = parseFloat($('s-ret').value), max = parseInt($('s-max').value, 10);
+    if(!GNTCards.stepsOk(ls) || !GNTCards.stepsOk(rls)) return msg('Steps are times like 1m 10m 1h 1d (s, m, h or d), separated by spaces.');
+    if(!(ret >= 0.7 && ret <= 0.99)) return msg('Desired retention must be between 0.70 and 0.99.');
+    if(!(max >= 1)) return msg('Maximum interval must be at least 1 day.');
+    GNTCards.setCfg({ ls, rls, ret, max, mix: $('s-mix').value, sort: $('s-sort').value });
+    const c = GNTCards.cfg(); $('s-ls').value = c.ls; $('s-rls').value = c.rls; $('s-ret').value = c.ret.toFixed(2); $('s-max').value = c.max;
+    msg('✓ Saved.'); showPrev();
+  };
+  $('s-reset').onclick = () => { GNTCards.resetSched(); const c = GNTCards.cfg(); $('s-ls').value = c.ls; $('s-rls').value = c.rls; $('s-ret').value = c.ret.toFixed(2); $('s-max').value = c.max; $('s-mix').value = c.mix; $('s-sort').value = c.sort; msg('✓ Back to the defaults.'); showPrev(); };
+  $('s-copy').onclick = async () => { const t = GNTCards.settingsText(); try{ await navigator.clipboard.writeText(t); msg('✓ Copied. Paste it into Anki notes or an AI chat.'); }catch(e){ msg(t); } };
 }
 async function cardsPage(slug){
   app.innerHTML = '<a class="back" href="#/'+slug+'">‹ Back to the lecture</a><div id="cl" class="cl">Loading…</div>';
