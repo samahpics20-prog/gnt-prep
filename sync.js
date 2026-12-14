@@ -2,8 +2,10 @@
    Signing up is optional: just a username and a password, no email and no verification (the username is turned
    into an internal sign-in address, <username>@users.gnt-prep.firebaseapp.com, that nobody ever sees or receives).
    While signed in, everything the site keeps in this browser (the gntp_* keys: unfinished quizzes, mistakes, best
-   scores, mock history, seen questions) is copied to Firestore under users/<username> every 30 seconds and when the
-   page is hidden, and pulled back in when the site opens. Logging in on another phone or browser brings it there,
+   scores, mock history, seen questions, flashcards) is copied to Firestore under users/<username>. To spend few
+   reads and writes: it pulls the account's copy when the site opens, when you come back to it and before each save;
+   it saves at most once a minute while something changed, and at once when the page is hidden or closed; an idle open
+   page only checks every 10 minutes. Logging in on another phone or browser brings it there,
    merged with whatever that device already has. Signed out, the site works exactly as before, on this phone only. */
 window.GNTSync = (function () {
   const P = 'gntp_', K_ACCT = 'gntp_acct', K_META = 'gntp_sync_meta', K_HIDE = 'gntp_sync_hide';
@@ -182,17 +184,19 @@ window.GNTSync = (function () {
     setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
     return merged;
   }
+  let lastSync = 0, lastLocal = '';
+  const localSig = () => { let t = ''; localKeys().forEach(k => { t += k + '\u0001' + (get(k) || '') + '\u0002'; }); return hash(t); };
   async function sync() {
     const a = acct();
     if (busy || !a || !window.fetch) return;
     busy = true;
-    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); }
+    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); lastSync = Date.now(); lastLocal = localSig(); }
     catch (e) { if (acct()) emit(/old browser|format/.test(e.message) ? 'oldbrowser' : navigator.onLine === false ? 'offline' : 'error'); }
     finally { busy = false; }
   }
   async function pushNow() { // page is being hidden or closed: send what we have, quickly
     const a = acct(); if (busy || !a) return;
-    try { await push(snapshot(), a.u, true); } catch (e) { }
+    try { await push(snapshot(), a.u, true); lastLocal = localSig(); } catch (e) { }
   }
   const ERR = {
     EMAIL_EXISTS: 'That username is taken. Try another one.',
@@ -214,7 +218,7 @@ window.GNTSync = (function () {
       if (!r.ok) { const code = ((j.error && j.error.message) || '').split(' ')[0]; return { ok: false, msg: ERR[code] || (code === 'WEAK_PASSWORD' ? 'Passwords need at least 6 characters.' : 'Something went wrong. Try again.') }; }
       setAcct({ u, rt: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 });
       setMeta({}); set(K_HIDE, '1');
-      try { const merged = await pullMerge(u); await push(merged, u); }
+      try { const merged = await pullMerge(u); await push(merged, u); lastSync = Date.now(); lastLocal = localSig(); }
       catch (e) { if (/old browser|format/.test(e.message)) { setAcct(null); return { ok: false, msg: 'This browser is too old to load your saved progress. Try Chrome or update Safari.' }; } emit('error'); }
       return { ok: true, msg: kind === 'signup' ? 'Account created ✓ Your progress is saved to it.' : 'Welcome back, ' + u + ' ✓' };
     } finally { busy = false; }
@@ -234,7 +238,12 @@ window.GNTSync = (function () {
     onChange = changeHook || null;
     del('gntp_sync_code'); // from the short-lived code version
     setTimeout(sync, 1200);
-    setInterval(() => { if (document.visibilityState !== 'hidden') sync(); }, 30000);
+    // while the page is on screen: save at most once a minute when something changed; otherwise just check every 10 minutes
+    setInterval(() => {
+      if (document.visibilityState === 'hidden' || !acct()) return;
+      const since = Date.now() - lastSync;
+      if ((since >= 60000 && localSig() !== lastLocal) || since >= 600000) sync();
+    }, 15000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); else sync(); });
     window.addEventListener('pagehide', pushNow);
     window.addEventListener('online', sync);
