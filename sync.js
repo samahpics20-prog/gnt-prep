@@ -4,8 +4,8 @@
    While signed in, everything the site keeps in this browser (the gntp_* keys: unfinished quizzes, mistakes, best
    scores, mock history, seen questions, flashcards) is copied to Firestore under users/<username>. To spend few
    reads and writes: it pulls the account's copy when the site opens, when you come back to it and before each save;
-   it saves at most once a minute while something changed, and at once when the page is hidden or closed; an idle open
-   page only checks every 10 minutes. Logging in on another phone or browser brings it there,
+   it saves about 15 seconds after you stop changing things (at most every 30 seconds while you keep going), and at
+   once when the page is hidden or closed; an idle open page only checks every 10 minutes. Logging in on another phone or browser brings it there,
    merged with whatever that device already has. Signed out, the site works exactly as before, on this phone only. */
 window.GNTSync = (function () {
   const P = 'gntp_', K_ACCT = 'gntp_acct', K_META = 'gntp_sync_meta', K_HIDE = 'gntp_sync_hide';
@@ -179,24 +179,34 @@ window.GNTSync = (function () {
     if (doc) {
       const cloud = await dec(doc.d); // throws on an old browser: never overwrite what we can't read
       merged = merge(local, cloud);
-      if (apply(merged, local) && onChange) { try { onChange(); } catch (e) { } }
+      applying = true; let ch; try { ch = apply(merged, local); } finally { applying = false; }
+      if (ch && onChange) { try { onChange(); } catch (e) { } }
     }
     setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
     return merged;
   }
-  let lastSync = 0, lastLocal = '';
-  const localSig = () => { let t = ''; localKeys().forEach(k => { t += k + '\u0001' + (get(k) || '') + '\u0002'; }); return hash(t); };
+  // dirtyAt: when the site last changed its saved progress (merging in the account's copy doesn't count)
+  let lastSync = 0, dirtyAt = 0, applying = false;
+  try {
+    const S = Storage.prototype, oSet = S.setItem, oDel = S.removeItem;
+    const mark = (st, k) => { if (st === window.localStorage && !applying && typeof k === 'string' && k.indexOf(P) === 0 && !OWN.has(k)) dirtyAt = Date.now(); };
+    S.setItem = function (k, v) { const r = oSet.call(this, k, v); mark(this, k); return r; };
+    S.removeItem = function (k) { const r = oDel.call(this, k); mark(this, k); return r; };
+  } catch (e) { }
+  const saved = t0 => { lastSync = Date.now(); if (dirtyAt <= t0) dirtyAt = 0; };
   async function sync() {
     const a = acct();
     if (busy || !a || !window.fetch) return;
     busy = true;
-    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); lastSync = Date.now(); lastLocal = localSig(); }
+    const t0 = Date.now();
+    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); saved(t0); }
     catch (e) { if (acct()) emit(/old browser|format/.test(e.message) ? 'oldbrowser' : navigator.onLine === false ? 'offline' : 'error'); }
     finally { busy = false; }
   }
   async function pushNow() { // page is being hidden or closed: send what we have, quickly
     const a = acct(); if (busy || !a) return;
-    try { await push(snapshot(), a.u, true); lastLocal = localSig(); } catch (e) { }
+    const t0 = Date.now();
+    try { await push(snapshot(), a.u, true); saved(t0); } catch (e) { }
   }
   const ERR = {
     EMAIL_EXISTS: 'That username is taken. Try another one.',
@@ -218,7 +228,8 @@ window.GNTSync = (function () {
       if (!r.ok) { const code = ((j.error && j.error.message) || '').split(' ')[0]; return { ok: false, msg: ERR[code] || (code === 'WEAK_PASSWORD' ? 'Passwords need at least 6 characters.' : 'Something went wrong. Try again.') }; }
       setAcct({ u, rt: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 });
       setMeta({}); set(K_HIDE, '1');
-      try { const merged = await pullMerge(u); await push(merged, u); lastSync = Date.now(); lastLocal = localSig(); }
+      const t0 = Date.now();
+      try { const merged = await pullMerge(u); await push(merged, u); saved(t0); }
       catch (e) { if (/old browser|format/.test(e.message)) { setAcct(null); return { ok: false, msg: 'This browser is too old to load your saved progress. Try Chrome or update Safari.' }; } emit('error'); }
       return { ok: true, msg: kind === 'signup' ? 'Account created ✓ Your progress is saved to it.' : 'Welcome back, ' + u + ' ✓' };
     } finally { busy = false; }
@@ -238,12 +249,14 @@ window.GNTSync = (function () {
     onChange = changeHook || null;
     del('gntp_sync_code'); // from the short-lived code version
     setTimeout(sync, 1200);
-    // while the page is on screen: save at most once a minute when something changed; otherwise just check every 10 minutes
+    // while the page is on screen: save 15 s after the last change (a real stop, not the pause between two cards),
+    // and at most every 30 s while changes keep coming;
+    // with nothing to save, just check the account every 10 minutes
     setInterval(() => {
       if (document.visibilityState === 'hidden' || !acct()) return;
-      const since = Date.now() - lastSync;
-      if ((since >= 60000 && localSig() !== lastLocal) || since >= 600000) sync();
-    }, 15000);
+      const now = Date.now(), since = now - lastSync;
+      if ((dirtyAt && now - dirtyAt >= 15000 && since >= 15000) || (dirtyAt && since >= 30000) || since >= 600000) sync();
+    }, 2000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); else sync(); });
     window.addEventListener('pagehide', pushNow);
     window.addEventListener('online', sync);
