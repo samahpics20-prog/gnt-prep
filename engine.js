@@ -19,6 +19,12 @@ window.runQuiz = function (D, root, hooks) {
     for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
     return Object.assign({}, x, { o: idx.map(k => x.o[k]), a: idx.indexOf(x.a) });
   }
+  function whyNot(x) { // "Why not the others": one line per wrong option, matched by option text (options are shuffled)
+    if (!x.w) return null;
+    const rows = [];
+    x.o.forEach((o, k) => { if (k !== x.a && x.w[o]) rows.push(h('div', { cls: 'wn' }, [h('b', null, ['✗ ' + L[k] + ' ']), x.w[o]])); });
+    return rows.length ? h('div', { cls: 'whyn' }, [h('div', { cls: 'whyh' }, ['Why not the others'])].concat(rows)) : null;
+  }
   function init(mcq, cards, retry) {
     const items = mcq.map(x => Object.assign(shuffled(x), { k: 'mcq', pick: null, done: false }))
       .concat(cards.map(x => Object.assign({}, x, { k: 'card', shown: false, rate: null })));
@@ -30,7 +36,7 @@ window.runQuiz = function (D, root, hooks) {
         // keep the saved answers, but always show the latest question content (fixes and format updates)
         const fresh = {}; mcq.concat(cards).forEach(x => { fresh[x.id] = x; });
         st.items.forEach(x => { const f = fresh[x.id]; if (!f) return;
-          ['q', 'n', 'e', 'gift', 'giftonly', 'own', 'keydiff'].forEach(k => { if (k in f) x[k] = f[k]; });
+          ['q', 'n', 'e', 'w', 'gift', 'giftonly', 'own', 'keydiff'].forEach(k => { if (k in f) x[k] = f[k]; });
           if (x.k === 'card') x.b = f.b; });
         restored = st.phase === 'run' && (st.i > 0 || st.items.some(answered));
       }
@@ -153,6 +159,7 @@ window.runQuiz = function (D, root, hooks) {
         const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? '🎉 Correct!' : 'Not quite. The answer is ' + L[x.a] + '.'])]);
         if (x.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
         fb.appendChild(h('div', { cls: 'exp' }, [x.e]));
+        const wn = whyNot(x); if (wn) fb.appendChild(wn);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
       }

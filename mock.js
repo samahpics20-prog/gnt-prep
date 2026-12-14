@@ -84,7 +84,7 @@ window.GNTMock = (function () {
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
     const units = {}; // unit name -> {weight, tiers:[[items]...]}
     const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
-      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
+      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, w: i.w || null, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
         slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
     let prim = [], fall = [], pathWeight = 0;
     data.filter(Boolean).forEach(([l, d]) => {
@@ -246,11 +246,18 @@ window.GNTMock = (function () {
     const last = st.i === n - 1;
     root.appendChild(h('div', { cls: 'nav' }, [bk, btn(last ? (st.instant ? 'Finish' : 'Review & submit') : 'Next ›', () => last ? (st.phase = 'check', draw(true)) : go(st.i + 1), { cls: 'navb primary' })]));
   }
+  function whyNot(q) { // "Why not the others": one line per wrong option, matched by option text (options are shuffled)
+    if (!q.w) return null;
+    const rows = [];
+    q.o.forEach((o, k) => { if (k !== q.a && q.w[o]) rows.push(h('div', { cls: 'wn' }, [h('b', null, ['✗ ' + L[k] + ' ']), q.w[o]])); });
+    return rows.length ? h('div', { cls: 'whyn' }, [h('div', { cls: 'whyh' }, ['Why not the others'])].concat(rows)) : null;
+  }
   function feedback(q) {
     const ok = q.pick === q.a;
     const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? 'Correct' : q.pick === null ? 'Not answered. The answer is ' + L[q.a] + '.' : 'The answer is ' + L[q.a] + '.'])]);
     if (q.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
     fb.appendChild(h('div', { cls: 'exp' }, [q.e]));
+    const wn = whyNot(q); if (wn) fb.appendChild(wn);
     if (q.notes && q.n && !/not covered/i.test(q.n)) fb.appendChild(h('a', { cls: 'notes', href: q.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + q.n + ' ↗']));
     return fb;
   }

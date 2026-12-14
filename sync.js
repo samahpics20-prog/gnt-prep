@@ -87,7 +87,7 @@ window.GNTSync = (function () {
       let v = data[k];
       if (/^gntp_run_/.test(k) && v && v.s && Array.isArray(v.s.items)) {
         v = JSON.parse(JSON.stringify(v));
-        v.s.items.forEach(x => { delete x.e; delete x.n; if (x.k === 'card') delete x.b; });
+        v.s.items.forEach(x => { delete x.e; delete x.n; delete x.w; if (x.k === 'card') delete x.b; });
       }
       out[k] = v;
     });
