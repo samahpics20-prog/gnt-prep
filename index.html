@@ -162,6 +162,19 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .hist{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:6px 14px;margin:10px 0}
 .hist div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}.hist div:last-child{border-bottom:0}
 .how2{font-size:13.5px;color:var(--text-secondary);padding-left:18px;line-height:1.7}
+.syncask{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:14px 0 0;box-shadow:var(--shadow);position:relative}
+.syncask b{display:block;font-size:15px;margin-right:26px}.syncask .muted{font-size:13px}
+.syncask .x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:18px;color:var(--text-secondary);padding:4px 8px;cursor:pointer}
+.syncrow{display:flex;gap:8px;margin-top:10px}
+.syncrow input{flex:1;min-width:0;font:inherit;font-size:16px;letter-spacing:2px;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text-primary)}
+.syncrow button{flex:none;padding:10px 16px}
+.syncmsg{font-size:13px;margin-top:8px;min-height:1em}.syncmsg.bad{color:#B91C1C}.syncmsg.good{color:#0F766E}
+.synccard{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:22px 0 0;box-shadow:var(--shadow)}
+.synccard .sctop{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.synccard .cd{font-size:18px;font-weight:800;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.synccard .cp{padding:6px 12px;font-size:13px;margin-left:auto;flex:none}
+.synccard .muted{font-size:13px;margin-top:6px}
+.synccard .lnk{background:none;border:0;padding:0;margin-top:8px;color:var(--accent);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .subjgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
 .sbtn{display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);box-shadow:var(--shadow);text-decoration:none;color:var(--text-primary);min-width:0}
 .sbtn .se{font-size:22px;flex:none}.sbtn .tx{min-width:0}.sbtn b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbtn span.m{display:block;font-size:12px;color:var(--text-secondary)}
@@ -194,6 +207,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <main id="app"></main>
 <script src="engine.js?v=20261211a"></script>
 <script src="mock.js?v=20261211a"></script>
+<script src="sync.js?v=20261214a"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -222,6 +236,21 @@ function pick(d, mode, slug){
 }
 function hello(){ const h = new Date().getHours(); return h<5?'Studying late? 🌙':h<12?'Good morning ☀️':h<17?'Good afternoon 👋':'Good evening 🌙'; }
 
+function syncForm(id){ return '<div class="syncrow"><input id="syncin-'+id+'" placeholder="K7Q2-M9XD" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="primary" id="syncgo-'+id+'">Restore</button></div><div class="syncmsg" id="syncmsg-'+id+'"></div>'; }
+function syncAgo(t){ const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
+function syncStatus(){ const el=document.getElementById('syncst'); if(!el||!window.GNTSync) return; const s=GNTSync.state();
+  el.textContent = s.s==='saved' ? '✓ Backed up '+syncAgo(s.at) : s.s==='saving' ? 'Backing up…' : s.s==='offline' ? 'Offline: saved on this phone, will back up when you’re online.' : s.s==='error' ? 'Couldn’t back up right now. It will try again.' : s.s==='oldbrowser' ? 'This browser is too old for the backup. Progress stays on this phone.' : s.s==='toobig' ? 'Too much to back up at once. Progress stays on this phone.' : GNTSync.hasProgress() ? '' : 'Nothing to back up yet. Start a quiz!'; }
+function syncWire(){
+  if(!window.GNTSync) return;
+  const go = id => { const inp=document.getElementById('syncin-'+id), b=document.getElementById('syncgo-'+id), msg=document.getElementById('syncmsg-'+id); if(!inp) return;
+    const run = async () => { b.disabled=true; msg.className='syncmsg'; msg.textContent='Checking…'; const r = await GNTSync.useCode(inp.value); b.disabled=false; msg.className='syncmsg '+(r.ok?'good':'bad'); msg.textContent=r.msg; if(r.ok) setTimeout(()=>{ if(!location.hash||location.hash==='#/'||location.hash==='#') home(); }, 900); };
+    b.onclick = run; inp.onkeydown = e => { if(e.key==='Enter') run(); }; };
+  go('ask'); go('card');
+  const x=document.getElementById('syncx'); if(x) x.onclick=()=>{ GNTSync.hidePrompt(); const a=document.getElementById('syncask'); if(a) a.remove(); };
+  const o=document.getElementById('syncother'); if(o) o.onclick=()=>{ const f=document.getElementById('syncform2'); f.style.display = f.style.display==='none'?'':'none'; };
+  const cp=document.getElementById('synccp'); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(GNTSync.code()); cp.textContent='Copied ✓'; }catch(e){ cp.textContent=GNTSync.code(); } setTimeout(()=>{ cp.textContent='Copy'; },1800); };
+  syncStatus();
+}
 async function home(){
   const L = await lectures(); const by = {};
   L.forEach(l=>{ (by[l.subject]=by[l.subject]||[]).push(l); });
@@ -232,6 +261,8 @@ async function home(){
   if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="ic">▶️</span><span class="tx"><b>Continue where you left off</b><span>'+esc(r.lecture||'')+' · '+esc(r.title||'')+' · question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
   const mc = window.GNTMock && GNTMock.current();
   h += '<a class="mockcard" href="#/mock"><span class="ic">📝</span><span class="tx"><b>Mock midterm</b><span>'+(mc?'▶ Resume: question '+(mc.i+1)+' of '+mc.items.length:'60 MCQs from all midterm lectures · 1 h 30 min')+'</span></span><span class="chev">›</span></a>';
+  if(window.GNTSync && !GNTSync.hasProgress() && !GNTSync.promptHidden())
+    h += '<div class="syncask" id="syncask"><button class="x" id="syncx" aria-label="Close">✕</button><b>Used GNT Prep before?</b><div class="muted">Enter your progress code to bring your progress back. New here? Just close this and start.</div>'+syncForm('ask')+'</div>';
   h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
@@ -244,9 +275,14 @@ async function home(){
     });
     h += '</div>';
   });
-  h += '</div><div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
-    + '<p class="foot">Your progress and mistakes stay on this phone only.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
+  h += '</div>';
+  if(window.GNTSync) h += '<div class="synccard"><div class="sctop">☁️ <span>My code</span><span class="cd">'+esc(GNTSync.code())+'</span><button class="cp" id="synccp">Copy</button></div>'
+    + '<div class="muted">Your progress is backed up automatically. Screenshot or save this code: enter it on any phone or browser to get your progress back.</div><div class="muted" id="syncst"></div>'
+    + '<button class="lnk" id="syncother">Use a different code</button><div id="syncform2" style="display:none">'+syncForm('card')+'</div></div>';
+  h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
+    + '<p class="foot">Your progress is saved on this phone and backed up with your progress code.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
   app.innerHTML = h;
+  syncWire();
   const q = document.getElementById('q');
   if(q) q.oninput = () => { const v = q.value.trim().toLowerCase();
     document.querySelectorAll('.sgrp').forEach(g=>{ let any=false; g.querySelectorAll('.lec').forEach(a=>{ const ok = !v || a.dataset.s.includes(v); a.style.display = ok?'':'none'; any = any||ok; }); g.style.display = any?'':'none'; }); };
@@ -387,6 +423,15 @@ function route(){
     .catch(()=>{ app.innerHTML='<div class="empty">Couldn’t load this. Check your connection and try again.<br><br><a class="back" href="#/">‹ All lectures</a></div>'; });
 }
 window.addEventListener('hashchange', route); route();
+if(window.GNTSync){
+  GNTSync.on(syncStatus);
+  setInterval(syncStatus, 30000);
+  GNTSync.start(() => { // progress came in from another device: refresh pages that show it (never a quiz in progress)
+    const p = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+    const idle = p.length===0 || (p.length===1 && p[0]!=='mock') || p[0]==='mock' && p.length===1 || p[0]==='subject' && p.length===2;
+    if(idle && window.scrollY < 150) route();
+  });
+}
 </script>
 </body>
 </html>
