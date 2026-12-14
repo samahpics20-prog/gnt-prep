@@ -27,7 +27,10 @@ window.GNTCards = (function () {
   const added = () => Object.entries(addMap()).filter(([, v]) => v && v.on).sort((a, b) => a[1].at - b[1].at).map(([s]) => s);
   const isAdded = slug => !!(addMap()[slug] || {}).on;
   function setAdded(slug, on) { const m = addMap(); m[slug] = { on: on ? 1 : 0, at: Date.now() }; lsSet(K_ADD, m); }
-  const states = () => ls(K_ST, {}), hidden = () => { const h = ls(K_HIDE, {}); const o = {}; for (const k in h) if (h[k] && h[k].h) o[k] = 1; return o; };
+  // an undone first look leaves a {del, at} marker (so sync can't bring the old state back); it counts as never seen
+  const rawStates = () => ls(K_ST, {});
+  const states = () => { const S = rawStates(), o = {}; for (const k in S) if (S[k] && !S[k].del) o[k] = S[k]; return o; };
+  const hidden = () => { const h = ls(K_HIDE, {}); const o = {}; for (const k in h) if (h[k] && h[k].h) o[k] = 1; return o; };
   const today = () => (ls(K_LOG, {})[dayKey()] || { n: 0, r: 0, ok: 0 });
   function logAdd(kind, ok) {
     const L = ls(K_LOG, {}), k = dayKey(), e = L[k] || { n: 0, r: 0, ok: 0 };
@@ -56,12 +59,18 @@ window.GNTCards = (function () {
     const r = f.repeat(toCard(F, st, now), now);
     return [1, 2, 3, 4].map(g => fmtIv(r[g].card.due - now));
   }
-  async function rate(card, grade) {   // grade 1 Forgot, 2 Hard, 3 Good, 4 Easy
-    const { F, f } = await fsrs(), now = new Date(), S = states(), prev = S[card.id];
+  async function rate(card, grade) {   // grade 1 Forgot, 2 Hard, 3 Good, 4 Easy; returns the new state and an undo token
+    const { F, f } = await fsrs(), now = new Date(), S = rawStates(), prev = S[card.id] && !S[card.id].del ? S[card.id] : null;
+    const L = ls(K_LOG, {}), day = dayKey(), logPrev = L[day] ? Object.assign({}, L[day]) : null;
     const next = f.next(toCard(F, prev, now), now, grade).card;
     S[card.id] = fromCard(next); lsSet(K_ST, S);
     if (!prev) logAdd('n'); else if (prev.st === 2) logAdd('r', grade > 1);
-    return S[card.id];
+    return { st: S[card.id], undo: { id: card.id, prev, day, logPrev } };
+  }
+  function undo(t) {   // put a card back exactly as it was before the last rating
+    if (!t) return; const S = rawStates(), now = Date.now();
+    S[t.id] = t.prev ? Object.assign({}, t.prev, { at: now }) : { del: 1, at: now }; lsSet(K_ST, S);
+    const L = ls(K_LOG, {}); if (t.logPrev) L[t.day] = t.logPrev; else delete L[t.day]; lsSet(K_LOG, L);
   }
 
   // ---- today's queue ----
@@ -103,8 +112,8 @@ window.GNTCards = (function () {
   async function bump(slug, wrongIds) {   // a wrong quiz answer brings its linked flashcard back today (only cards already in the review)
     if (!wrongIds || !wrongIds.length) return;
     let d; try { d = await load(slug); } catch (e) { return; }
-    const w = new Set(wrongIds), S = states(), now = Date.now(); let ch = false;
-    const hit = (id, src) => { const s = S[id]; if (s && s.st === 2 && s.due > now && src && src.some(i => w.has(i))) { s.due = now; s.at = now; ch = true; } };
+    const w = new Set(wrongIds), S = rawStates(), now = Date.now(); let ch = false;
+    const hit = (id, src) => { const s = S[id]; if (s && !s.del && s.st === 2 && s.due > now && src && src.some(i => w.has(i))) { s.due = now; s.at = now; ch = true; } };
     if (isAdded(slug)) d.cards.forEach(x => hit(x.id, x.src));
     // a revision lecture links its quiz questions to the cards of the lectures it revises (cover: [{s, ids}], links: {cardId: [quiz ids]})
     if (d.links) (d.cover || []).forEach(c => { if (isAdded(c.s)) c.ids.forEach(id => hit(id, d.links[id])); });
@@ -132,5 +141,5 @@ window.GNTCards = (function () {
     a.download = ('GNT Prep - ' + d.subject + ' - ' + d.lecture).replace(/[^\w .&-]+/g, '').slice(0, 90) + ' (Anki).txt';
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  return { load, cfg, setCfg, added, isAdded, setAdded, states, queue, summary, tomorrow, lectureInfo, rate, preview, hide, hiddenCount, unhideAll, bump, stats, anki, fsrs, dayKey };
+  return { load, cfg, setCfg, added, isAdded, setAdded, states, queue, summary, tomorrow, lectureInfo, rate, undo, preview, hide, hiddenCount, unhideAll, bump, stats, anki, fsrs, dayKey };
 })();
