@@ -256,6 +256,30 @@
   "gift": 23
  },
  {
+  "slug": "microbiology-l8",
+  "subject": "Microbiology",
+  "lecture": "L.8 Malaria",
+  "mcq": 48,
+  "cards": 15,
+  "gift": 15
+ },
+ {
+  "slug": "microbiology-l9",
+  "subject": "Microbiology",
+  "lecture": "L.9 Leishmaniasis",
+  "mcq": 38,
+  "cards": 14,
+  "gift": 16
+ },
+ {
+  "slug": "microbiology-l10",
+  "subject": "Microbiology",
+  "lecture": "L.10 Trypanosomiasis",
+  "mcq": 45,
+  "cards": 14,
+  "gift": 15
+ },
+ {
   "slug": "pathology-l1-l2",
   "subject": "Pathology",
   "lecture": "L.1 & L.2 GERD; Pathology of Peptic Ulcer",
