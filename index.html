@@ -138,7 +138,10 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .cl .row{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0}
 .cl .f{font-weight:600;line-height:1.45}.cl .b{margin-top:6px;color:#0F766E;font-weight:700;line-height:1.45}.cl .b ul{margin:0;padding-left:18px}
 .cl.hidea .b{filter:blur(6px);cursor:pointer}.cl .w{font-size:13px;color:var(--text-secondary);margin-top:4px}
-.inst{font-size:13px;margin-top:14px;text-align:center}.inst button{min-height:0;padding:8px 14px;border-radius:999px;font-size:13px}
+.instc{position:relative;margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--surface-2);border:1px solid var(--border);box-shadow:var(--shadow);font-size:14px;line-height:1.45}
+.instc b{font-size:15px}.instc .muted{margin:4px 0 8px}.instc ol{margin:0;padding-left:20px}.instc li{margin:4px 0}.instc .primary{margin-top:6px}
+.instc .x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:16px;color:var(--text-secondary);min-height:0;padding:6px 8px}
+.instc .shr{display:inline-flex;vertical-align:-3px;color:#0A84FF}
 /* subject chips (home) */
 .schips{position:sticky;top:var(--toph,52px);z-index:4;display:flex;gap:7px;overflow-x:auto;margin:-16px -16px 14px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .schips::-webkit-scrollbar{display:none}
@@ -396,7 +399,7 @@ async function home(){
     h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
   const mc = window.GNTMock && GNTMock.current();
   const MOCKC = '<a class="mck" href="#/mock"><span class="ic">📝</span><b>Mock midterm</b>'+(mc?'<span class="ln">▶ Resume: question '+(mc.i+1)+' of '+mc.items.length+'</span><span class="go"><span>Resume mock</span></span>':'<span class="ln">60 MCQs from all midterm lectures</span><span class="ln">1 h 30 min</span><span class="go"><span>Start mock</span></span>')+'</a>';
-  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div>';
+  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div><div id="inst"></div>';
   h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
@@ -415,7 +418,6 @@ async function home(){
       : GNTSync.promptHidden() ? '<div class="synccard"><button class="lnk" id="acctopen" style="margin:0">☁️ Create an account or log in to back up your progress</button><div id="acctbot" style="display:none">'+acctForm('bot')+'</div></div>' : ''; }
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
-  h += '<div class="inst" id="inst"></div>';
   app.innerHTML = h;
   syncWire(); fillReviewCard(); installHint();
   const q = document.getElementById('q');
@@ -607,14 +609,22 @@ async function fillReviewCard(){
 }
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; installHint(); });
-function installHint(){
+function installHint(){   // near the top of the home page until it's added (or closed)
   const el = document.getElementById('inst'); if(!el) return;
   const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if(standalone){ el.innerHTML=''; return; }
-  if(deferredInstall){ el.innerHTML = '<button type="button" id="instb">📲 Add GNT Prep to your home screen</button>';
-    document.getElementById('instb').onclick = async () => { deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; installHint(); }; return; }
-  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) el.innerHTML = '<span class="muted">📲 To use GNT Prep like an app: tap Share, then “Add to Home Screen”.</span>';
-  else el.innerHTML = '';
+  let off = false; try{ off = localStorage.getItem('gntp_inst_off') === '1'; }catch(e){}
+  if(standalone || off){ el.innerHTML = ''; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const close = '<button type="button" class="x" id="instx" aria-label="Close">✕</button>';
+  if(deferredInstall){
+    el.innerHTML = '<div class="instc">'+close+'<b>📲 Get GNT Prep as an app</b><div class="muted">Opens full screen from your home screen, like any app.</div><button type="button" class="primary wide" id="instb">Add to home screen</button></div>';
+    document.getElementById('instb').onclick = async () => { deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; installHint(); };
+  } else if(ios){
+    const share = '<span class="shr" aria-label="Share"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>';
+    el.innerHTML = '<div class="instc">'+close+'<b>📲 Get GNT Prep as an app</b><div class="muted">iPhone adds websites to the home screen from Safari’s menu (no App Store needed):</div>'
+      + '<ol><li>Tap the Share button '+share+' (newer iPhones: tap <b>•••</b> first, then Share).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. GNT Prep now opens from its own icon.</li></ol></div>';
+  } else { el.innerHTML = ''; return; }
+  document.getElementById('instx').onclick = () => { try{ localStorage.setItem('gntp_inst_off', '1'); }catch(e){} el.innerHTML = ''; };
 }
 async function fcBox(slug){
   const box = document.getElementById('fcbox'); if(!box || !window.GNTCards) return;
