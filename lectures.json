@@ -296,6 +296,30 @@
   "gift": 21
  },
  {
+  "slug": "pathology-l10-l11",
+  "subject": "Pathology",
+  "lecture": "L.10 & L.11 Pathology and pathogenesis of liver cirrhosis; Complications of liver cirrhosis",
+  "mcq": 77,
+  "cards": 11,
+  "gift": 31
+ },
+ {
+  "slug": "pathology-l12",
+  "subject": "Pathology",
+  "lecture": "L.12 Pathology and pathogenesis of gallstones and cholecystitis",
+  "mcq": 45,
+  "cards": 7,
+  "gift": 16
+ },
+ {
+  "slug": "pathology-l13",
+  "subject": "Pathology",
+  "lecture": "L.13 Cancer of the liver and pancreas",
+  "mcq": 59,
+  "cards": 11,
+  "gift": 19
+ },
+ {
   "slug": "pathology-midterm-revision",
   "subject": "Pathology",
   "lecture": "Pathology Midterm Revision",
@@ -334,6 +358,14 @@
   "mcq": 54,
   "cards": 16,
   "gift": 17
+ },
+ {
+  "slug": "pharmacology-rev1-l1-l2",
+  "subject": "Pharmacology",
+  "lecture": "Rev.1 L.1 & L.2 Dr. Khalid Alhazzani",
+  "mcq": 50,
+  "cards": 9,
+  "gift": 39
  },
  {
   "slug": "physiology-l1",
