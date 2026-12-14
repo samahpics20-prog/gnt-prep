@@ -276,10 +276,10 @@ async function home(){
     + '<div class="stats"><span><b>'+L.length+'</b> lectures</span><span><b>'+tot('mcq')+'</b> MCQs</span><span><b>'+tot('gift')+'</b> from the Gift</span></div></section>';
   const r = lastRun();
   if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="ic">▶️</span><span class="tx"><b>Continue where you left off</b><span>'+esc(r.lecture||'')+' · '+esc(r.title||'')+' · question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
-  const mc = window.GNTMock && GNTMock.current();
-  h += '<a class="mockcard" href="#/mock"><span class="ic">📝</span><span class="tx"><b>Mock midterm</b><span>'+(mc?'▶ Resume: question '+(mc.i+1)+' of '+mc.items.length:'60 MCQs from all midterm lectures · 1 h 30 min')+'</span></span><span class="chev">›</span></a>';
   if(window.GNTSync && !GNTSync.user() && !GNTSync.promptHidden())
     h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
+  const mc = window.GNTMock && GNTMock.current();
+  h += '<a class="mockcard" href="#/mock"><span class="ic">📝</span><span class="tx"><b>Mock midterm</b><span>'+(mc?'▶ Resume: question '+(mc.i+1)+' of '+mc.items.length:'60 MCQs from all midterm lectures · 1 h 30 min')+'</span></span><span class="chev">›</span></a>';
   h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
