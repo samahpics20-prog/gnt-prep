@@ -646,7 +646,7 @@ async function revBox(slug, me, L, box){   // a revision lecture: only its new c
   const names = cov.map(c => lecShort(L.find(x=>x.slug===c.s))).join(', ');
   const all = [slug].concat(cov.map(c=>c.s)), allIn = all.every(s=>GNTCards.isAdded(s));
   const links = '<a href="#/'+slug+'/cards">👀 See the cards it covers</a>' + (nOwn ? '<button type="button" id="fcanki">⬇ Anki (new cards)</button>' : '');
-  const what = 'This revision goes over <b>'+nLinked+' cards</b> you already have in those lectures'+(nOwn ? ' and adds <b>'+nOwn+' new card'+(nOwn===1?'':'s')+'</b>.' : '.')+' A wrong answer in its quiz brings that card back sooner.';
+  const what = 'This revision goes over <strong>'+nLinked+' cards</strong> you already have in those lectures'+(nOwn ? ' and adds <strong>'+nOwn+' new card'+(nOwn===1?'':'s')+'</strong>.' : '.')+' A wrong answer in its quiz brings that card back sooner.';
   let h = '<div class="fcard"><div class="t"><span class="ic">🧠</span><span><b>Flashcards</b><span class="s">Revises the cards of '+esc(me.subject)+' '+esc(names)+'</span></span></div><p>'+what+'</p>';
   if(!allIn){
     const left = all.filter(s=>!GNTCards.isAdded(s) && s!==slug).length;
