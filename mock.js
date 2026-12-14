@@ -35,13 +35,14 @@ window.GNTMock = (function () {
     const mine = lecs.filter(l => slugify(l.subject) === sslug);
     return { cfg, subject: mine.length ? mine[0].subject : '', all: mine, midterm: mine.filter(l => isMidL(cfg, l)) };
   }
-  async function subjectUnits(sslug, scope) {
+  async function subjectUnits(sslug, scope, kind) {   // kind: 'mcq' (default) or 'card' (SAQs)
+    kind = kind === 'card' ? 'card' : 'mcq';
     const S = await subjectLectures(sslug), cfg = S.cfg, want = scope === 'midterm' ? S.midterm : S.all;
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
     const units = {}; let prim = [], fall = [], fallW = 0;
     data.filter(Boolean).forEach(([l, d]) => {
-      const it = d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
-        .map(i => Object.assign({}, i, { k: 'mcq', mid: /^for the midterm/i.test(i.part || ''), slug: l.slug, lec: shortLec(l), notes: d.notes }));
+      const it = d.items.filter(i => i.k === kind && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
+        .map(i => Object.assign({}, i, { k: kind, mid: /^for the midterm/i.test(i.part || ''), slug: l.slug, lec: shortLec(l), notes: d.notes }));
       if (!it.length) return;
       if (l.slug === cfg.pathology.primary) prim = it;
       else if (l.subject === 'Pathology' && want.some(x => x.slug === cfg.pathology.primary)) { fall = fall.concat(it); fallW += it.length; }
@@ -53,8 +54,8 @@ window.GNTMock = (function () {
     if (prim.length || fall.length) units['_pathology'] = { weight: fallW || prim.length, tiers: [prim, fall] };
     return { units, subject: S.subject, lectures: want };
   }
-  async function subjectPick(sslug, scope, n) {
-    const P = await subjectUnits(sslug, scope), seen = ls(K_SSEEN, {}), taken = new Set();
+  async function subjectPick(sslug, scope, n, kind) {
+    const P = await subjectUnits(sslug, scope, kind), seen = ls(K_SSEEN, {}), taken = new Set();
     const unseenW = {}; let left = 0;
     Object.keys(P.units).forEach(k => { const c = P.units[k].tiers.flat().filter(x => !seen[x.id]).length; if (c) { unseenW[k] = { weight: c }; left += c; } });
     let alloc;
@@ -64,13 +65,13 @@ window.GNTMock = (function () {
     Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(P.units[k], alloc[k], seen, taken)); });
     return { items: rand(qs), subject: P.subject };
   }
-  async function subjectStats(sslug, scope) {
-    const P = await subjectUnits(sslug, scope), seen = ls(K_SSEEN, {});
+  async function subjectStats(sslug, scope, kind) {
+    const P = await subjectUnits(sslug, scope, kind), seen = ls(K_SSEEN, {});
     const ids = Object.values(P.units).flatMap(u => u.tiers.flat().map(x => x.id));
     return { total: ids.length, seen: ids.filter(i => seen[i]).length, lectures: P.lectures.length, subject: P.subject };
   }
-  async function subjectItems(sslug, scope, ids) {   // rebuild a saved set (fresh content) from its ids
-    const P = await subjectUnits(sslug, scope), by = {};
+  async function subjectItems(sslug, scope, ids, kind) {   // rebuild a saved set (fresh content) from its ids
+    const P = await subjectUnits(sslug, scope, kind), by = {};
     Object.values(P.units).forEach(u => u.tiers.flat().forEach(x => { by[x.id] = x; }));
     return ids.map(i => by[i]).filter(Boolean);
   }

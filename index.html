@@ -75,6 +75,18 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .mode.gift .mi{background:#FDE68A}
 .mode .tx .rec{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gift-fg);background:#FDE68A;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 @media (prefers-color-scheme:dark){.mode.gift .mi,.mode .tx .rec{background:#78350F}}
+/* subject chips (home) */
+.schips{position:sticky;top:var(--toph,52px);z-index:4;display:flex;gap:7px;overflow-x:auto;margin:-16px -16px 14px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.schips::-webkit-scrollbar{display:none}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:13.5px;font-weight:700;white-space:nowrap}
+.schips button:active{background:var(--accent-soft)}
+.sgrp{scroll-margin-top:calc(var(--toph,52px) + 62px)}
+/* MCQ / SAQ tabs */
+.tabs{display:flex;gap:4px;padding:4px;margin:18px 0 2px;border-radius:14px;background:var(--bg-neutral)}
+.tabs button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--text-secondary);font-weight:800;padding:8px}
+.tabs button.on{background:var(--surface-2);color:var(--text-primary);box-shadow:var(--shadow)}
+.tabs .tc{font-weight:600;opacity:.75;margin-left:6px}
+.mode.off{opacity:.55;box-shadow:none;cursor:default}
 .notesbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;padding:13px;border-radius:14px;border:1.5px dashed var(--border-strong);color:var(--accent);text-decoration:none;font-weight:700}
 /* quiz */
 .qz .resume{display:flex;align-items:center;gap:8px;background:var(--accent-soft);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:13.5px}
@@ -221,15 +233,18 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261214d"></script>
-<script src="mock.js?v=20261214d"></script>
-<script src="sync.js?v=20261214d"></script>
+<script src="engine.js?v=20261214e"></script>
+<script src="mock.js?v=20261214e"></script>
+<script src="sync.js?v=20261214e"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
 const cache = {};
 const ICON = {Anatomy:'🦴',Biochemistry:'🧬',Embryology:'👶','Family & Community Medicine':'👨‍👩‍👧','Family Medicine':'👨‍👩‍👧',Haematology:'🩸',Histology:'🔬',Medicine:'🩺',Microbiology:'🦠',Pathology:'🧫',Pharmacology:'💊',Physiology:'❤️',Radiology:'🩻'};
 const MODES = {gift:['🎁','Gift questions'],p1:['⭐','Priority 1'],all:['📚','Everything'],mistakes:['🔁','My mistakes']};
+const isSAQ = m => /^s-/.test(m||''), baseMode = m => String(m||'').replace(/^s-/,'');
+const modeTitle = m => (MODES[baseMode(m)]||['',baseMode(m)])[1] + (isSAQ(m) ? ' · SAQs' : ' · MCQs');
+const slugS = s => String(s).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function ls(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -243,13 +258,37 @@ function lastRun(){
   try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(!/^gntp_run_/.test(k)) continue; const r = ls(k,null); if(r && r.v===3 && Date.now()-r.at<14*864e5 && (!b || r.at>b.at)) b = r; } }catch(e){}
   return b;
 }
-function pick(d, mode, slug){
-  let it = d.items;
+function pick(d, mode, slug){   // each lecture mode is MCQs only, or SAQs only for the s- modes (the SAQ tab)
+  const kind = isSAQ(mode) ? 'card' : 'mcq'; mode = baseMode(mode);
+  let it = d.items.filter(x=>x.k===kind);
   if(mode==='gift'){ const gr = x => /^for the midterm/i.test(x.part||'') ? 0 : x.stressed ? 1 : 2; it = it.filter(x=>x.gift).slice().sort((a,b)=>gr(a)-gr(b) || b.gift.n-a.gift.n); }
   else if(mode==='p1') it = it.filter(x=>x.p===1);
   else if(mode==='mistakes'){ const m=new Set(misses(slug)); it = it.filter(x=>m.has(x.id)); }
-  return { mcq: it.filter(x=>x.k==='mcq'), cards: it.filter(x=>x.k==='card') };
+  return kind==='card' ? { mcq: [], cards: it } : { mcq: it, cards: [] };
 }
+// Before the MCQ/SAQ split, a lecture quiz mixed both. Split any such unfinished quiz into its two tabs, keeping every
+// answer (also when one arrives later from a phone that hasn't updated), and count a mode finished before the split as
+// finished in both tabs. Both are safe to run again and again.
+function splitOldProgress(){
+  const keys = [];
+  try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(/^gntp_run_/.test(k) && !/^gntp_run_subject\//.test(k) || /^gntp_best_/.test(k)) keys.push(k); } }catch(e){ return; }
+  const ans = x => x.k==='mcq' ? !!x.done : !!x.rate;
+  keys.forEach(k => {
+    const r = ls(k, null); if(!r) return;
+    if(/^gntp_best_/.test(k)){
+      if(typeof r!=='object' || r._split) return;
+      ['gift','p1','all'].forEach(m => { if(r[m]!==undefined && r['s-'+m]===undefined) r['s-'+m] = r[m]; });
+      r._split = 1; lsSet(k, r); return;
+    }
+    if(!r.s || !Array.isArray(r.s.items) || !r.slug || isSAQ(r.m) || !MODES[r.m] || !r.s.items.some(x=>x.k==='card')) return;
+    const part = (its, m) => { let i = its.findIndex(x=>!ans(x)); if(i<0) i = its.length-1;
+      return Object.assign({}, r, { at: (r.at||0)+1, m, title: modeTitle(m), pos: i, total: its.length, s: Object.assign({}, r.s, { items: its, i, grid: false }) }); };
+    const mc = r.s.items.filter(x=>x.k==='mcq'), cd = r.s.items.filter(x=>x.k==='card');
+    if(mc.some(ans)) lsSet(k, part(mc, r.m)); else { try{ localStorage.removeItem(k); }catch(e){} }
+    if(cd.some(ans)){ const k2 = 'gntp_run_'+r.slug+'_s-'+r.m, cur = ls(k2, null); if(!cur || (cur.at||0) < (r.at||0)) lsSet(k2, part(cd, 's-'+r.m)); }
+  });
+}
+const bestOf = b => { const v = ['gift','p1','all'].map(m=>b[m]).filter(x=>typeof x==='number'); return v.length ? Math.max(...v) : null; };
 function hello(){ const h = new Date().getHours(); return h<5?'Studying late? 🌙':h<12?'Good morning ☀️':h<17?'Good afternoon 👋':'Good evening 🌙'; }
 
 function acctForm(id){ return '<div class="acctabs" id="acctabs-'+id+'"><button class="on" data-k="signup">Create account</button><button data-k="login">Log in</button></div>'
@@ -282,7 +321,9 @@ async function home(){
   const L = await lectures(); const by = {};
   L.forEach(l=>{ (by[l.subject]=by[l.subject]||[]).push(l); });
   const tot = k => L.reduce((a,l)=>a+(l[k]||0),0);
-  let h = '<section class="hero"><div class="hi">'+hello()+'</div><h1>Ready to practise?</h1><p>Questions for every GNT lecture: what the doctors stressed, plus real past-exam questions from the Gift. Tap an answer and see right away if it’s right and why.</p>'
+  const subs = Object.keys(by).sort();
+  let h = '<nav class="schips" aria-label="Jump to a subject">' + subs.map(s=>'<button type="button" data-g="g-'+slugS(s)+'">'+(ICON[s]||'📘')+' '+esc(s)+'</button>').join('') + '</nav>';
+  h += '<section class="hero"><div class="hi">'+hello()+'</div><h1>Ready to practise?</h1><p>Questions for every GNT lecture: what the doctors stressed, plus real past-exam questions from the Gift. Tap an answer and see right away if it’s right and why.</p>'
     + '<div class="stats"><span><b>'+L.length+'</b> lectures</span><span><b>'+tot('mcq')+'</b> MCQs</span><span><b>'+tot('gift')+'</b> from the Gift</span></div></section>';
   const r = lastRun();
   if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="ic">▶️</span><span class="tx"><b>Continue where you left off</b><span>'+esc(r.lecture||'')+' · '+esc(r.title||'')+' · question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
@@ -294,10 +335,10 @@ async function home(){
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
   Object.keys(by).sort().forEach(s=>{
-    h += '<div class="sgrp"><div class="subj"><span class="se">'+(ICON[s]||'📘')+'</span><b>'+esc(s)+'</b><span class="cn">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></div>';
+    h += '<div class="sgrp" id="g-'+slugS(s)+'"><div class="subj"><span class="se">'+(ICON[s]||'📘')+'</span><b>'+esc(s)+'</b><span class="cn">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></div>';
     by[s].forEach(l=>{
-      const b = best(l.slug), top = Object.values(b).length ? Math.max(...Object.values(b)) : null;
-      h += '<a class="lec" data-s="'+esc((l.lecture+' '+s).toLowerCase())+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' written'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div></span>'
+      const top = bestOf(best(l.slug));
+      h += '<a class="lec" data-s="'+esc((l.lecture+' '+s).toLowerCase())+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' SAQs'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div></span>'
         + (top!==null ? '<span class="pill">Best '+top+'%</span>' : '') + '<span class="chev">›</span></a>';
     });
     h += '</div>';
@@ -311,42 +352,54 @@ async function home(){
   app.innerHTML = h;
   syncWire();
   const q = document.getElementById('q');
+  document.querySelectorAll('.schips button').forEach(b => b.onclick = () => {
+    if(q && q.value){ q.value = ''; q.oninput(); }
+    const g = document.getElementById(b.dataset.g); if(g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if(q) q.oninput = () => { const v = q.value.trim().toLowerCase();
     document.querySelectorAll('.sgrp').forEach(g=>{ let any=false; g.querySelectorAll('.lec').forEach(a=>{ const ok = !v || a.dataset.s.includes(v); a.style.display = ok?'':'none'; any = any||ok; }); g.style.display = any?'':'none'; }); };
 }
 
-async function lecture(slug){
-  const d = await data(slug); const m = misses(slug).length; const b = best(slug);
-  const cnt = mode => { const p = pick(d, mode, slug); return [p.mcq.length, p.cards.length]; };
-  const all = cnt('all'), gift = d.items.filter(x=>x.gift).length;
+async function lecture(slug, tab){
+  const saq = tab==='saq', K = saq ? 'card' : 'mcq', P = saq ? 's-' : '', word = saq ? 'SAQ' : 'MCQ';
+  const d = await data(slug), b = best(slug), miss = new Set(misses(slug));
+  const its = d.items.filter(x=>x.k===K), nM = d.items.filter(x=>x.k==='mcq').length, nS = d.items.filter(x=>x.k==='card').length;
+  const giftAll = d.items.filter(x=>x.gift).length;
+  const G = its.filter(x=>x.gift), gs = G.filter(x=>x.stressed).length, go = G.filter(x=>x.giftonly && !x.stressed).length, gn = G.length - gs - go;
+  const S = its.filter(x=>x.p===1 && !x.gift).length, mis = its.filter(x=>miss.has(x.id)).length;
+  const pl = n => n+' '+word+(n===1?'':'s');
   let h = '<a class="back" href="#/">‹ All lectures</a><div class="lhero"><span class="sp">'+(ICON[d.subject]||'📘')+' '+esc(d.subject)+'</span><h1>'+esc(d.lecture)+'</h1>'
-    + '<div class="nums"><div><b>'+all[0]+'</b><span>MCQs</span></div><div><b>'+all[1]+'</b><span>written</span></div><div><b>'+gift+'</b><span>from the Gift</span></div></div></div>'
+    + '<div class="nums"><div><b>'+nM+'</b><span>MCQs</span></div><div><b>'+nS+'</b><span>SAQs</span></div><div><b>'+giftAll+'</b><span>from the Gift</span></div></div></div>'
+    + '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!saq+'" class="'+(saq?'':'on')+'" onclick="location.replace(\'#/'+slug+'\')">MCQs<span class="tc">'+nM+'</span></button>'
+    + '<button type="button" role="tab" aria-selected="'+saq+'" class="'+(saq?'on':'')+'" onclick="location.replace(\'#/'+slug+'/saq\')">SAQs<span class="tc">'+nS+'</span></button></div>'
     + '<div class="sech">Choose how to practise</div>';
-  const card = (mode, desc, extra) => {
-    const c = cnt(mode); if(!c[0] && !c[1]) return '';
-    const r = run(slug, mode);
-    const status = r ? '▶ Resume · question '+(r.pos+1)+' of '+r.total : (b[mode]!==undefined ? 'Best so far: '+b[mode]+'%' : '');
-    return '<button class="mode'+(mode==='gift'?' gift':'')+'" onclick="location.hash=\'#/'+slug+'/'+mode+'\'"><span class="mi">'+MODES[mode][0]+'</span><span class="tx"><b>'+MODES[mode][1]+(extra||'')+'</b><span>'+desc+' · '+c[0]+' MCQ'+(c[0]===1?'':'s')+(c[1]?' · '+c[1]+' written':'')+'</span>'+(status?'<i>'+status+'</i>':'')+'</span><span class="chev">›</span></button>';
+  const card = (mode, cls, title, desc, extra) => {
+    const full = P+mode, r = run(slug, full);
+    const status = r ? '▶ Resume · question '+(r.pos+1)+' of '+r.total : (b[full]!==undefined ? 'Best so far: '+b[full]+'%' : '');
+    return '<button class="mode'+cls+'" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">'+MODES[mode][0]+'</span><span class="tx"><b>'+title+(extra||'')+'</b><span>'+desc+'</span>'+(status?'<i>'+status+'</i>':'')+'</span><span class="chev">›</span></button>';
   };
-  h += card('gift', 'Real past-exam questions: the ones he stressed first, then the most-asked', '<span class="rec">Start here</span>');
-  h += card('p1', 'What the doctor stressed, plus the Gift');
-  h += card('all', 'Every question, most important first');
-  if(m) h += card('mistakes', 'The ones you got wrong. Get them right to clear them');
+  if(G.length + S) h += card('p1', ' gift', 'Priority 1',
+    (G.length ? 'All '+G.length+' Gift question'+(G.length===1?'':'s')+' + '+S+' he stressed that '+(S===1?'isn’t':'aren’t')+' in the Gift' : 'What the doctor stressed') + ' · '+pl(G.length+S), '<span class="rec">Start here</span>');
+  if(G.length) h += card('gift', '', 'Gift questions', 'Every past-exam question: '
+    + [gs ? gs+' he stressed' : '', gn ? gn+' he didn’t stress' : '', go ? go+' not in this year’s lectures' : ''].filter(Boolean).join(' · ') + ' · '+pl(G.length));
+  else h += '<div class="mode off"><span class="mi">🎁</span><span class="tx"><b>Gift questions</b><span>'+(saq?'No past-exam SAQs for this lecture':'No Gift questions for this lecture')+'</span></span></div>';
+  h += card('all', '', 'Everything', 'Every '+word+', most important first · '+pl(its.length));
+  if(mis) h += card('mistakes', '', 'My mistakes', 'The ones you got wrong. Get them right to clear them · '+pl(mis));
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h;
 }
 
 async function quiz(slug, mode){
-  const d = await data(slug); const p = pick(d, mode, slug);
-  app.innerHTML = '<a class="back" href="#/'+slug+'">‹ '+esc(d.lecture)+'</a>';
+  if(!MODES[baseMode(mode)]){ location.replace('#/'+slug); return; }
+  const d = await data(slug); const p = pick(d, mode, slug), home = '#/'+slug+(isSAQ(mode)?'/saq':'');
+  app.innerHTML = '<a class="back" href="'+home+'">‹ '+esc(d.lecture)+'</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   if(!p.mcq.length && !p.cards.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
-  runQuiz({ slug, mode, title: (MODES[mode]||['',mode])[1], lecture: d.lecture, notes: d.notes, mcq: p.mcq, cards: p.cards }, root, {
+  runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: p.mcq, cards: p.cards }, root, {
     onFinish(wrong, right, info){
       const s = new Set(misses(slug)); wrong.forEach(i=>s.add(i)); right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug, [...s]);
-      if(info && !info.retry && info.complete && mode!=='mistakes'){ const b = best(slug); if(b[mode]===undefined || info.pct>b[mode]){ b[mode]=info.pct; lsSet('gntp_best_'+slug, b); } }
+      if(info && !info.retry && info.complete && baseMode(mode)!=='mistakes'){ const b = best(slug); b._split = 1; if(b[mode]===undefined || info.pct>b[mode]) b[mode]=info.pct; lsSet('gntp_best_'+slug, b); }
     },
-    onBack(){ location.hash = '#/'+slug; }
+    onBack(){ location.hash = home; }
   });
 }
 function fmtDate(t){ const d=new Date(t); return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
@@ -397,16 +450,21 @@ function mockLast(){
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   if(!GNTMock.review(root, mockHooks)) location.hash='#/mock';
 }
-const SET_N = 30, SCOPE = {midterm:['🎯','Midterm','Only the midterm lectures'], all:['📚','All lectures','Every lecture of this subject on the site']};
+const SET_N = 30, SET_S = 10, SCOPE = {midterm:['🎯','Midterm','Only the midterm lectures'], all:['📚','All lectures','Every lecture of this subject on the site']};
 const subjKey = s => 'subject/'+s;
-function subjMarkSeenFromRun(s, scope){ const r = run(subjKey(s), scope); if(r && r.s && r.s.items) GNTMock.subject.seen(r.s.items.filter(x=>x.done).map(x=>x.id)); }
-async function subjectHome(s){
+function subjMarkSeenFromRun(s, scope){ const r = run(subjKey(s), scope); if(r && r.s && r.s.items) GNTMock.subject.seen(r.s.items.filter(x=>x.done || x.rate).map(x=>x.id)); }
+const subjKind = scope => /^saq-/.test(scope||'') ? 'card' : 'mcq', subjBase = scope => String(scope||'').replace(/^saq-/,'');
+async function subjectHome(s, tab){
   const S = await GNTMock.subject.lectures(s);
   if(!S.all.length){ location.hash = '#/'; return; }
+  const saq = tab==='saq', kind = saq ? 'card' : 'mcq', pre = saq ? 'saq-' : '', word = saq ? 'SAQs' : 'MCQs', N = saq ? SET_S : SET_N;
   const scopes = S.midterm.length ? ['midterm','all'] : ['all'];
-  let h = '<a class="back" href="#/">‹ All lectures</a><div class="shero"><div>'+(ICON[S.subject]||'📘')+' Subject practice</div><h1>'+esc(S.subject)+'</h1><p>Sets of '+SET_N+' MCQs from across the subject, spread by lecture size. Instant answers, no timer. Each set brings questions you haven’t seen yet, most important first.</p></div>';
+  let h = '<a class="back" href="#/">‹ All lectures</a><div class="shero"><div>'+(ICON[S.subject]||'📘')+' Subject practice</div><h1>'+esc(S.subject)+'</h1><p>'
+    + (saq ? 'Sets of '+SET_S+' SAQs from across the subject, spread by lecture size. Answer in your head, check the model answer, then rate yourself. Each set brings questions you haven’t seen yet, most important first.'
+           : 'Sets of '+SET_N+' MCQs from across the subject, spread by lecture size. Instant answers, no timer. Each set brings questions you haven’t seen yet, most important first.') + '</p></div>'
+    + '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!saq+'" class="'+(saq?'':'on')+'" onclick="location.replace(\'#/subject/'+s+'\')">MCQs<span class="tc" id="tc-mcq"></span></button>'
+    + '<button type="button" role="tab" aria-selected="'+saq+'" class="'+(saq?'on':'')+'" onclick="location.replace(\'#/subject/'+s+'/saq\')">SAQs<span class="tc" id="tc-card"></span></button></div>';
   scopes.forEach(sc => { h += '<div class="scope" id="sc-'+sc+'"><h2>'+SCOPE[sc][0]+' '+SCOPE[sc][1]+'</h2><div class="muted">'+SCOPE[sc][2]+' · '+(sc==='midterm'?S.midterm:S.all).length+' lectures</div><div class="st muted" style="margin-top:8px">Counting questions…</div><div class="bt"></div></div>'; });
-  // mistakes across the subject's lectures
   const ids = new Set(); S.all.forEach(l=>misses(l.slug).forEach(i=>ids.add(i)));
   h += '<div id="mist"></div>';
   h += '<div class="sech">How it works</div><ul class="how2"><li>Order inside each lecture: the doctor’s midterm focus first, then Gift questions he stressed, then what he stressed that isn’t in the Gift, then the other Gift questions, then the rest.</li><li>Questions you’ve answered here don’t come back until you’ve been through the whole subject. This is tracked apart from the mock, so your mocks stay fresh.</li><li>Pathology uses the doctor’s midterm revision first.</li><li>Wrong answers go to “My mistakes” here and in each lecture.</li></ul>';
@@ -414,65 +472,74 @@ async function subjectHome(s){
   for(const sc of scopes){
     const box = document.getElementById('sc-'+sc); if(!box) continue;
     try{
-      const st = await GNTMock.subject.stats(s, sc), p = Math.round(100*st.seen/Math.max(1,st.total)), r = run(subjKey(s), sc);
-      box.querySelector('.st').outerHTML = '<div style="margin-top:8px"><b>'+st.seen+' of '+st.total+'</b> MCQs seen<div class="seenbar"><i style="width:'+p+'%"></i></div></div>';
-      box.querySelector('.bt').innerHTML = r ? '<button class="primary wide" onclick="location.hash=\'#/subject/'+s+'/'+sc+'\'">▶ Resume set · question '+(r.pos+1)+' of '+r.total+'</button><button class="wide ghost" onclick="location.hash=\'#/subject/'+s+'/'+sc+'/new\'">Start a new set instead</button>'
-        : '<button class="primary wide" onclick="location.hash=\'#/subject/'+s+'/'+sc+'/new\'">'+(st.seen>=st.total?'Go round again ('+SET_N+' MCQs)':'Start '+Math.min(SET_N, st.total-st.seen)+' new MCQs')+'</button>';
+      const st = await GNTMock.subject.stats(s, sc, kind), p = Math.round(100*st.seen/Math.max(1,st.total)), r = run(subjKey(s), pre+sc);
+      box.querySelector('.st').outerHTML = '<div style="margin-top:8px"><b>'+st.seen+' of '+st.total+'</b> '+word+' seen<div class="seenbar"><i style="width:'+p+'%"></i></div></div>';
+      box.querySelector('.bt').innerHTML = !st.total ? '<div class="muted">No '+word+' here yet.</div>'
+        : r ? '<button class="primary wide" onclick="location.hash=\'#/subject/'+s+'/'+pre+sc+'\'">▶ Resume set · question '+(r.pos+1)+' of '+r.total+'</button><button class="wide ghost" onclick="location.hash=\'#/subject/'+s+'/'+pre+sc+'/new\'">Start a new set instead</button>'
+        : '<button class="primary wide" onclick="location.hash=\'#/subject/'+s+'/'+pre+sc+'/new\'">'+(st.seen>=st.total?'Go round again ('+Math.min(N, st.total)+' '+word+')':'Start '+Math.min(N, st.total-st.seen)+' new '+word)+'</button>';
     }catch(e){ box.querySelector('.st').textContent = 'Couldn’t count the questions.'; }
   }
+  ['mcq','card'].forEach(k => GNTMock.subject.stats(s, 'all', k).then(st => { const el = document.getElementById('tc-'+k); if(el) el.textContent = st.total; }).catch(()=>{}));
   if(ids.size){
-    const its = await subjMistakes(s);
-    if(its.length) document.getElementById('mist').innerHTML = '<button class="mode" onclick="location.hash=\'#/subject/'+s+'/mistakes\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>Every MCQ you got wrong in '+esc(S.subject)+' · '+its.length+' MCQ'+(its.length===1?'':'s')+'</span></span><span class="chev">›</span></button>';
+    const its = await subjMistakes(s, kind);
+    if(its.length) document.getElementById('mist').innerHTML = '<button class="mode" onclick="location.hash=\'#/subject/'+s+'/'+pre+'mistakes\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>Every '+(saq?'SAQ':'MCQ')+' you got wrong in '+esc(S.subject)+' · '+its.length+' '+(saq?'SAQ':'MCQ')+(its.length===1?'':'s')+'</span></span><span class="chev">›</span></button>';
   }
 }
-async function subjMistakes(s){
+async function subjMistakes(s, kind){
+  kind = kind || 'mcq';
   const S = await GNTMock.subject.lectures(s); let out = [];
   for(const l of S.all){ const m = new Set(misses(l.slug)); if(!m.size) continue; const d = await data(l.slug);
-    out = out.concat(d.items.filter(x=>x.k==='mcq' && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
+    out = out.concat(d.items.filter(x=>x.k===kind && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
   return out;
 }
 async function subjectRun(s, scope, fresh){
-  app.innerHTML = '<a class="back" href="#/subject/'+s+'">‹ Back</a>';
+  const kind = subjKind(scope), base = subjBase(scope), N = kind==='card' ? SET_S : SET_N, home = '#/subject/'+s+(kind==='card'?'/saq':'');
+  if(base!=='mistakes' && !SCOPE[base]){ location.replace(home); return; }
+  app.innerHTML = '<a class="back" href="'+home+'">‹ Back</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   root.innerHTML = '<div class="empty">Building your set…</div>';
   const S = await GNTMock.subject.lectures(s);
   app.querySelector('.back').textContent = '‹ '+S.subject;
   let items;
-  if(scope==='mistakes'){ items = await subjMistakes(s); }
+  if(base==='mistakes'){ items = await subjMistakes(s, kind); }
   else {
     const r = fresh ? null : run(subjKey(s), scope);
-    if(r && r.s && r.s.items){ items = await GNTMock.subject.items(s, scope, r.s.items.map(x=>x.id)); if(items.length !== r.s.items.length) items = null; }
-    if(!items){ subjMarkSeenFromRun(s, scope); try{ localStorage.removeItem('gntp_run_'+subjKey(s)+'_'+scope); }catch(e){} items = (await GNTMock.subject.pick(s, scope, SET_N)).items; }
+    if(r && r.s && r.s.items){ items = await GNTMock.subject.items(s, base, r.s.items.map(x=>x.id), kind); if(items.length !== r.s.items.length) items = null; }
+    if(!items){ subjMarkSeenFromRun(s, scope); try{ localStorage.removeItem('gntp_run_'+subjKey(s)+'_'+scope); }catch(e){} items = (await GNTMock.subject.pick(s, base, N, kind)).items; }
     if(fresh) history.replaceState(null,'','#/subject/'+s+'/'+scope);
   }
   if(!items.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
   const bySlug = {}; items.forEach(x=>{ bySlug[x.id] = x.slug; });
-  runQuiz({ slug: subjKey(s), mode: scope, title: scope==='mistakes' ? 'My mistakes' : SCOPE[scope][1]+' set', lecture: S.subject, notes: '', mcq: items, cards: [] }, root, {
+  runQuiz({ slug: subjKey(s), mode: scope, title: (base==='mistakes' ? 'My mistakes' : SCOPE[base][1]+' set') + (kind==='card' ? ' · SAQs' : ''), lecture: S.subject, notes: '',
+    mcq: kind==='mcq' ? items : [], cards: kind==='card' ? items : [] }, root, {
     onFinish(wrong, right){
-      if(scope!=='mistakes') GNTMock.subject.seen(wrong.concat(right));
+      if(base!=='mistakes') GNTMock.subject.seen(wrong.concat(right));
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
       Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); });
     },
-    onBack(){ location.hash = '#/subject/'+s; }, backLabel: 'Back to '+S.subject,
-    onNext: scope==='mistakes' ? null : () => { location.hash = '#/subject/'+s+'/'+scope+'/new'; }, nextLabel: 'Next '+SET_N+' questions ›'
+    onBack(){ location.hash = home; }, backLabel: 'Back to '+S.subject,
+    onNext: base==='mistakes' ? null : () => { location.hash = '#/subject/'+s+'/'+scope+'/new'; }, nextLabel: 'Next '+N+' questions ›'
   });
 }
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   window.scrollTo(0,0);
-  const job = parts[0]==='subject' ? (parts.length===2 ? subjectHome(parts[1]) : subjectRun(parts[1], parts[2], parts[3]==='new'))
+  splitOldProgress();
+  const job = parts[0]==='subject' ? (parts.length===2 || parts.length===3 && parts[2]==='saq' ? subjectHome(parts[1], parts[2]) : subjectRun(parts[1], parts[2], parts[3]==='new'))
     : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : parts[1]==='redo' ? mockRun(!GNTMock.current(), +parts[2]) : mockHome())
-    : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : quiz(parts[0], parts[1]);
+    : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : quiz(parts[0], parts[1]);
   job
     .catch(()=>{ app.innerHTML='<div class="empty">Couldn’t load this. Check your connection and try again.<br><br><a class="back" href="#/">‹ All lectures</a></div>'; });
 }
+const setTopH = () => { const t = document.querySelector('.top'); if(t) document.documentElement.style.setProperty('--toph', t.offsetHeight+'px'); };
+setTopH(); window.addEventListener('resize', setTopH);
 window.addEventListener('hashchange', route); route();
 if(window.GNTSync){
   GNTSync.on(syncStatus);
   setInterval(syncStatus, 30000);
   GNTSync.start(() => { // progress came in from another device: refresh pages that show it (never a quiz in progress)
     const p = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
-    const idle = p.length===0 || (p.length===1 && p[0]!=='mock') || p[0]==='mock' && p.length===1 || p[0]==='subject' && p.length===2;
+    const idle = p.length===0 || (p.length===1 && p[0]!=='mock') || p.length===2 && p[1]==='saq' && p[0]!=='subject' || p[0]==='mock' && p.length===1 || p[0]==='subject' && (p.length===2 || p.length===3 && p[2]==='saq');
     if(idle && window.scrollY < 150) route();
   });
 }
