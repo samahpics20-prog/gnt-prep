@@ -1,15 +1,18 @@
-/* GNT Prep cloud backup.
-   Every browser gets an 8-character progress code. Everything the site keeps in this browser (the gntp_* keys:
-   unfinished quizzes, mistakes, best scores, mock history, seen questions) is copied to Firestore under that code
-   every 30 seconds and when the page is hidden, and pulled back in when the site opens. Typing the code on another
-   phone or browser brings the progress there (merged with whatever that device already has).
-   If anything here fails (offline, old browser), the site keeps working exactly as before, on this phone only. */
+/* GNT Prep accounts and cloud backup.
+   Signing up is optional: just a username and a password, no email and no verification (the username is turned
+   into an internal sign-in address, <username>@users.gnt-prep.firebaseapp.com, that nobody ever sees or receives).
+   While signed in, everything the site keeps in this browser (the gntp_* keys: unfinished quizzes, mistakes, best
+   scores, mock history, seen questions) is copied to Firestore under users/<username> every 30 seconds and when the
+   page is hidden, and pulled back in when the site opens. Logging in on another phone or browser brings it there,
+   merged with whatever that device already has. Signed out, the site works exactly as before, on this phone only. */
 window.GNTSync = (function () {
-  const P = 'gntp_', K_CODE = 'gntp_sync_code', K_META = 'gntp_sync_meta', K_HIDE = 'gntp_sync_hide';
-  const OWN = new Set([K_CODE, K_META, K_HIDE]);
-  const API = 'https://firestore.googleapis.com/v1/projects/gnt-prep/databases/(default)/documents/progress/';
+  const P = 'gntp_', K_ACCT = 'gntp_acct', K_META = 'gntp_sync_meta', K_HIDE = 'gntp_sync_hide';
+  const OWN = new Set([K_ACCT, K_META, K_HIDE, 'gntp_sync_code']);
   const KEY = 'AIzaSyAYPYPcwoHb6S4ecZAUFLFUpRv8uM7Khw8';
-  const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0, I/1: easy to read and type
+  const FS = 'https://firestore.googleapis.com/v1/projects/gnt-prep/databases/(default)/documents/users/';
+  const IT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  const ST = 'https://securetoken.googleapis.com/v1/token?key=' + KEY;
+  const DOMAIN = '@users.gnt-prep.firebaseapp.com';
   const MAX = 880000;
 
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -18,19 +21,11 @@ window.GNTSync = (function () {
   const meta = () => { try { return JSON.parse(get(K_META) || '{}') || {}; } catch (e) { return {}; } };
   const setMeta = m => set(K_META, JSON.stringify(m));
   const parse = v => { try { return JSON.parse(v); } catch (e) { return v; } };
-  const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const pretty = c => c.slice(0, 4) + '-' + c.slice(4);
+  const cleanUser = s => String(s || '').trim().toLowerCase();
+  const okUser = u => /^[a-z0-9._]{3,20}$/.test(u);
+  const acct = () => { try { const a = JSON.parse(get(K_ACCT) || 'null'); return a && a.u && a.rt ? a : null; } catch (e) { return null; } };
+  const setAcct = a => a ? set(K_ACCT, JSON.stringify(a)) : del(K_ACCT);
 
-  function newCode() {
-    const a = new Uint32Array(8);
-    (window.crypto || window.msCrypto).getRandomValues(a);
-    return Array.from(a, x => AB[x % 32]).join('');
-  }
-  function code() {
-    let c = get(K_CODE);
-    if (!/^[A-Z0-9]{8}$/.test(c || '')) { c = newCode(); set(K_CODE, c); setMeta({}); }
-    return c;
-  }
   function localKeys() {
     const ks = [];
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(P) === 0 && !OWN.has(k)) ks.push(k); } } catch (e) { }
@@ -122,17 +117,27 @@ window.GNTSync = (function () {
   }
   function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
 
-  // ---- talking to the database ------------------------------------------------------------
-  async function fetchDoc(c) {
-    const r = await fetch(API + c + '?key=' + KEY, { cache: 'no-store' });
+  // ---- signing in and talking to the database ----------------------------------------------
+  async function idToken() {
+    const a = acct(); if (!a) throw new Error('signed out');
+    if (a.id && a.exp > Date.now() + 60000) return a.id;
+    const r = await fetch(ST, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.rt) });
+    if (r.status === 400 || r.status === 401 || r.status === 403) { setAcct(null); emit('signedout'); throw new Error('signed out'); } // account removed: sign out, keep progress on the phone
+    if (!r.ok) throw new Error('token ' + r.status);
+    const j = await r.json();
+    setAcct({ u: a.u, rt: j.refresh_token, id: j.id_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 });
+    return j.id_token;
+  }
+  async function fetchDoc(u) {
+    const r = await fetch(FS + encodeURIComponent(u), { cache: 'no-store', headers: { Authorization: 'Bearer ' + await idToken() } });
     if (r.status === 404) return null;
     if (!r.ok) throw new Error('get ' + r.status);
     const f = (await r.json()).fields || {};
     return { d: f.d && f.d.stringValue };
   }
-  async function putDoc(c, d, keep) {
+  async function putDoc(u, d, keep) {
     const body = JSON.stringify({ fields: { d: { stringValue: d }, at: { integerValue: String(Date.now()) }, v: { integerValue: '1' } } });
-    const r = await fetch(API + c + '?key=' + KEY, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body, keepalive: !!keep && body.length < 60000 });
+    const r = await fetch(FS + encodeURIComponent(u), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await idToken() }, body, keepalive: !!keep && body.length < 60000 });
     if (!r.ok) throw new Error('put ' + r.status);
   }
   async function pack(merged) {
@@ -147,65 +152,77 @@ window.GNTSync = (function () {
   // ---- the sync itself ----------------------------------------------------------------------------
   let busy = false, state = { s: 'idle', at: 0 }, listeners = [], onChange = null;
   const emit = (s) => { state = { s, at: s === 'saved' ? Date.now() : state.at }; listeners.forEach(f => { try { f(state); } catch (e) { } }); };
-  async function push(merged, c, keep) {
+  async function push(merged, u, keep) {
     const d = await pack(merged);
     if (!d) { emit('toobig'); return; }
     const m = meta(), sig = hash(d);
-    if (m.sig === sig && m.pushed) { emit('saved'); return; }
-    await putDoc(c, d, keep);
-    setMeta(Object.assign(meta(), { pushed: true, sig, keys: Object.keys(merged.data), del: merged.del }));
+    if (m.sig === sig) { emit('saved'); return; }
+    await putDoc(u, d, keep);
+    setMeta(Object.assign(meta(), { sig, keys: Object.keys(merged.data), del: merged.del }));
     emit('saved');
   }
+  async function pullMerge(u) { // bring the account's copy in, merged with this browser's; returns the merged set
+    const local = snapshot(), doc = await fetchDoc(u);
+    let merged = local;
+    if (doc) {
+      const cloud = await dec(doc.d); // throws on an old browser: never overwrite what we can't read
+      merged = merge(local, cloud);
+      if (apply(merged, local) && onChange) { try { onChange(); } catch (e) { } }
+    }
+    setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
+    return merged;
+  }
   async function sync() {
-    if (busy || !window.fetch || !window.localStorage) return;
+    const a = acct();
+    if (busy || !a || !window.fetch) return;
     busy = true;
-    try {
-      let c = code(); const m = meta(); const local = snapshot();
-      if (!Object.keys(local.data).length && !m.pushed) { emit('idle'); return; } // nothing to back up yet
-      emit('saving');
-      const doc = await fetchDoc(c);
-      if (doc && !m.pushed) { set(K_CODE, newCode()); setMeta({}); busy = false; return sync(); } // someone else's code: pick another
-      let merged = local;
-      if (doc) {
-        let cloud;
-        try { cloud = await dec(doc.d); } catch (e) { emit('oldbrowser'); return; } // never overwrite what we can't read
-        merged = merge(local, cloud);
-        if (apply(merged, local) && onChange) { try { onChange(); } catch (e) { } }
-      }
-      setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
-      await push(merged, c);
-    } catch (e) { emit(navigator.onLine === false ? 'offline' : 'error'); }
+    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); }
+    catch (e) { if (acct()) emit(/old browser|format/.test(e.message) ? 'oldbrowser' : navigator.onLine === false ? 'offline' : 'error'); }
     finally { busy = false; }
   }
   async function pushNow() { // page is being hidden or closed: send what we have, quickly
-    if (busy) return;
-    try { const m = meta(); const local = snapshot(); if (!Object.keys(local.data).length && !m.pushed) return; await push(local, code(), true); } catch (e) { }
+    const a = acct(); if (busy || !a) return;
+    try { await push(snapshot(), a.u, true); } catch (e) { }
   }
-  async function useCode(input) {
-    const c = clean(input);
-    if (!/^[A-Z0-9]{8}$/.test(c)) return { ok: false, msg: 'A code has 8 letters and numbers, like K7Q2-M9XD.' };
-    if (c === code()) return { ok: true, msg: 'This browser already uses that code.' };
-    let doc;
-    try { doc = await fetchDoc(c); } catch (e) { return { ok: false, msg: 'Couldn’t reach the server. Check your internet and try again.' }; }
-    if (!doc) return { ok: false, msg: 'No saved progress was found for this code. Check it and try again.' };
-    let cloud;
-    try { cloud = await dec(doc.d); } catch (e) { return { ok: false, msg: 'This browser is too old to read the saved progress. Try Chrome or update Safari.' }; }
+  const ERR = {
+    EMAIL_EXISTS: 'That username is taken. Try another one.',
+    INVALID_LOGIN_CREDENTIALS: 'Wrong username or password.', EMAIL_NOT_FOUND: 'Wrong username or password.', INVALID_PASSWORD: 'Wrong username or password.',
+    USER_DISABLED: 'This account has been turned off.',
+    TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes and try again.'
+  };
+  async function enter(kind, user, pass) {
+    const u = cleanUser(user);
+    if (!okUser(u)) return { ok: false, msg: 'Usernames are 3–20 letters, numbers, dots or underscores (no spaces).' };
+    if (String(pass || '').length < 6) return { ok: false, msg: 'Passwords need at least 6 characters.' };
     while (busy) await new Promise(r => setTimeout(r, 200));
     busy = true;
     try {
-      const local = snapshot(), merged = merge(local, cloud);
-      apply(merged, local);
-      set(K_CODE, c);
-      setMeta({ pushed: true, keys: Object.keys(merged.data), del: merged.del });
-      set(K_HIDE, '1');
-      try { await push(merged, c); } catch (e) { }
-      return { ok: true, msg: 'Your progress is back ✓' };
+      let r;
+      try { r = await fetch(IT + (kind === 'signup' ? 'signUp' : 'signInWithPassword') + '?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u + DOMAIN, password: String(pass), returnSecureToken: true }) }); }
+      catch (e) { return { ok: false, msg: 'Couldn’t reach the server. Check your internet and try again.' }; }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { const code = ((j.error && j.error.message) || '').split(' ')[0]; return { ok: false, msg: ERR[code] || (code === 'WEAK_PASSWORD' ? 'Passwords need at least 6 characters.' : 'Something went wrong. Try again.') }; }
+      setAcct({ u, rt: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 });
+      setMeta({}); set(K_HIDE, '1');
+      try { const merged = await pullMerge(u); await push(merged, u); }
+      catch (e) { if (/old browser|format/.test(e.message)) { setAcct(null); return { ok: false, msg: 'This browser is too old to load your saved progress. Try Chrome or update Safari.' }; } emit('error'); }
+      return { ok: true, msg: kind === 'signup' ? 'Account created ✓ Your progress is saved to it.' : 'Welcome back, ' + u + ' ✓' };
     } finally { busy = false; }
+  }
+  async function signOut() {
+    const a = acct(); if (!a) return { ok: true };
+    while (busy) await new Promise(r => setTimeout(r, 200));
+    busy = true;
+    try { await push(snapshot(), a.u); }
+    catch (e) { busy = false; return { ok: false, msg: 'You’re offline, so your latest progress isn’t saved yet. Try again when you’re online.' }; }
+    // signed out: this browser starts fresh (the progress is safe in the account)
+    localKeys().forEach(del); setAcct(null); setMeta({}); del(K_HIDE); busy = false; emit('idle');
+    return { ok: true };
   }
 
   function start(changeHook) {
     onChange = changeHook || null;
-    code();
+    del('gntp_sync_code'); // from the short-lived code version
     setTimeout(sync, 1200);
     setInterval(() => { if (document.visibilityState !== 'hidden') sync(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); else sync(); });
@@ -214,8 +231,10 @@ window.GNTSync = (function () {
   }
 
   return {
-    start, sync, useCode,
-    code: () => pretty(code()),
+    start, sync, signOut,
+    signUp: (u, p) => enter('signup', u, p),
+    logIn: (u, p) => enter('login', u, p),
+    user: () => { const a = acct(); return a ? a.u : null; },
     hasProgress: () => localKeys().length > 0,
     promptHidden: () => !!get(K_HIDE),
     hidePrompt: () => set(K_HIDE, '1'),
