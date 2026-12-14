@@ -757,7 +757,7 @@ async function statsPage(){
     + (s.behind?'<br>New cards pause until you catch up, so it never piles up.':'')+'</div>'+(s.n?'<button class="primary wide" style="margin-top:12px" onclick="location.hash=\'#/review\'">Start review</button>':'')+'</div>';
   const nd = st.days.filter(d=>d.did).length;
   h += '<div class="box"><div class="q">This week</div><div class="a">You reviewed on '+nd+' of the last 7 days.</div><div class="wk">'
-    + st.days.map(d=>{ const dd = new Date(d.k+'T12:00:00'); return '<div><i class="'+(d.did?'y':'')+(d.today?' t':'')+'">'+(d.did?'✓':'–')+'</i>'+(d.today?'Today':dd.toLocaleDateString(undefined,{weekday:'short'}))+'</div>'; }).join('')+'</div></div>';
+    + st.days.map(d=>{ const dd = new Date(d.k+'T12:00:00'); return '<div><i class="'+(d.did?'y':'')+(d.today?' t':'')+'">'+(d.did?'✓':'–')+'</i>'+(d.today?'Today':dd.toLocaleDateString('en-GB',{weekday:'short'}))+'</div>'; }).join('')+'</div></div>';
   const ten = st.reviewed >= 20 ? Math.round(10*st.remembered/st.reviewed) : null;
   h += '<div class="box"><div class="q">How much you remember</div><div class="a">'+(ten===null?'After a few days of reviews, this shows how many cards you remember when they come back.'
     : 'You got <b>'+ten+' out of 10</b> cards right when they came back. '+(ten>=8?'That’s right where it should be.':'Lots of “Forgot”? That’s normal early on; it settles as cards sink in.'))+'</div></div>';
