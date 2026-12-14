@@ -98,6 +98,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .fcard .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px}
 .fcard .row a,.fcard .row button{color:#0F766E;font-weight:700;text-decoration:none;background:none;border:0;padding:4px 0;min-height:0;font-size:13px}
 .fcard .row .rm{color:#64748B;font-weight:600}
+.cl .clh{font-size:14px;font-weight:800;color:#0F766E;margin:18px 2px 6px}.cl .clh a{color:inherit;text-decoration:none}
 .fcard .done{font-weight:800;font-size:14px;margin:10px 0 6px}
 .fcard .pb,.ss .pb{height:8px;border-radius:9px;background:#CCFBF1;overflow:hidden}.fcard .pb i,.ss .pb i{display:block;height:100%;background:#14B8A6;border-radius:9px}
 .fcard .ps{font-size:12.5px;color:#3F6B67;margin-top:6px}
@@ -299,7 +300,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <script src="engine.js?v=20261215a"></script>
 <script src="mock.js?v=20261215a"></script>
 <script src="sync.js?v=20261215a"></script>
-<script src="review.js?v=20261215a"></script>
+<script src="review.js?v=20261215b"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -617,7 +618,9 @@ function installHint(){
 }
 async function fcBox(slug){
   const box = document.getElementById('fcbox'); if(!box || !window.GNTCards) return;
-  const L = await lectures(), me = L.find(l=>l.slug===slug); if(!me || !me.fc) return;
+  const L = await lectures(), me = L.find(l=>l.slug===slug); if(!me) return;
+  if(me.rv) return revBox(slug, me, L, box);
+  if(!me.fc) return;
   let info; try{ info = await GNTCards.lectureInfo(slug); }catch(e){ return; }
   const links = '<a href="#/'+slug+'/cards">👀 See the cards</a>';
   if(!info.added){
@@ -635,6 +638,26 @@ async function fcBox(slug){
     rm.onclick = () => { if(!rm.dataset.sure){ rm.dataset.sure=1; rm.textContent='Tap again to remove'; return; } GNTCards.setAdded(slug, false); fcBox(slug); };
   }
   document.getElementById('fcanki').onclick = async () => { GNTCards.anki(await GNTCards.load(slug)); };
+}
+const lecShort = l => { const m = (l.lecture||'').match(/^(Rev\.\d+\s+)?(L\.\d+(?:\s*&\s*L\.\d+)*)/); return m ? m[2].replace(/\s*&\s*/g,' & ') : l.lecture; };
+async function revBox(slug, me, L, box){   // a revision lecture: only its new cards are its own; the rest are linked to the lectures it revises
+  let d; try{ d = await GNTCards.load(slug); }catch(e){ return; }
+  const cov = (d.cover||[]).filter(c => L.some(x=>x.slug===c.s)), nOwn = d.cards.length, nLinked = cov.reduce((a,c)=>a+c.ids.length,0);
+  const names = cov.map(c => lecShort(L.find(x=>x.slug===c.s))).join(', ');
+  const all = [slug].concat(cov.map(c=>c.s)), allIn = all.every(s=>GNTCards.isAdded(s));
+  const links = '<a href="#/'+slug+'/cards">👀 See the cards it covers</a>' + (nOwn ? '<button type="button" id="fcanki">⬇ Anki (new cards)</button>' : '');
+  const what = 'This revision goes over <b>'+nLinked+' cards</b> you already have in those lectures'+(nOwn ? ' and adds <b>'+nOwn+' new card'+(nOwn===1?'':'s')+'</b>.' : '.')+' A wrong answer in its quiz brings that card back sooner.';
+  let h = '<div class="fcard"><div class="t"><span class="ic">🧠</span><span><b>Flashcards</b><span class="s">Revises the cards of '+esc(me.subject)+' '+esc(names)+'</span></span></div><p>'+what+'</p>';
+  if(!allIn){
+    const left = all.filter(s=>!GNTCards.isAdded(s) && s!==slug).length;
+    h += '<button class="add" id="fcadd">＋ '+(left ? 'Add these lectures to my review' : 'Add the new cards to my review')+'</button><div class="row">'+links+'</div></div>';
+  } else {
+    h += '<div class="done">✓ All of it is in your daily review.</div><div class="row">'+links+(nOwn?'<button type="button" class="rm" id="fcrm">Remove new cards</button>':'')+'</div></div>';
+  }
+  box.innerHTML = h;
+  const add = document.getElementById('fcadd'); if(add) add.onclick = () => { all.forEach(s => { if(!GNTCards.isAdded(s)) GNTCards.setAdded(s, true); }); fcBox(slug); };
+  const rm = document.getElementById('fcrm'); if(rm) rm.onclick = () => { if(!rm.dataset.sure){ rm.dataset.sure=1; rm.textContent='Tap again to remove'; return; } GNTCards.setAdded(slug, false); fcBox(slug); };
+  const ak = document.getElementById('fcanki'); if(ak) ak.onclick = () => GNTCards.anki(d);
 }
 function reviewHelp(){
   app.innerHTML = '<a class="back" href="#/">‹ Home</a><div class="ss"><h1>How today’s review works</h1><div class="sub">Flashcards that come back right before you’d forget them</div>'
@@ -719,9 +742,22 @@ async function cardsPage(slug){
   app.innerHTML = '<a class="back" href="#/'+slug+'">‹ Back to the lecture</a><div id="cl" class="cl">Loading…</div>';
   let d; try{ d = await GNTCards.load(slug); }catch(e){ document.getElementById('cl').textContent = 'No flashcards for this lecture yet.'; return; }
   const el = document.getElementById('cl');
+  const row = c => '<div class="row"><div class="f">'+fcFront(c.f)+(c.g?' <span class="chip" style="font-size:11px">🎁</span>':'')+'</div><div class="b">'+fcBack(c)+'</div>'+(c.w?'<div class="w">'+fcEsc(c.w)+'</div>':'')+'</div>';
+  if(d.cover){   // revision lecture: its new cards, then the cards it covers, lecture by lecture
+    const L = await lectures(); let body = '', n = d.cards.length;
+    if(d.cards.length) body += '<h2 class="clh">New in this revision · '+d.cards.length+'</h2>' + d.cards.map(row).join('');
+    for(const c of d.cover){
+      const l = L.find(x=>x.slug===c.s); if(!l) continue;
+      let ld; try{ ld = await GNTCards.load(c.s); }catch(e){ continue; }
+      const want = new Set(c.ids), cs = ld.cards.filter(x=>want.has(x.id)); if(!cs.length) continue; n += cs.length;
+      body += '<h2 class="clh"><a href="#/'+c.s+'">'+esc(l.lecture)+'</a> · '+cs.length+'</h2>' + cs.map(row).join('');
+    }
+    el.innerHTML = '<div class="ss"><h1 style="font-size:20px">'+esc(d.lecture)+'</h1><div class="sub">'+n+' flashcards this revision covers</div></div>'
+      + '<button class="wide" id="hidea">🙈 Hide the answers</button>' + body;
+  } else
   el.innerHTML = '<div class="ss"><h1 style="font-size:20px">'+esc(d.lecture)+'</h1><div class="sub">'+d.cards.length+' high-yield flashcards</div></div>'
     + '<button class="wide" id="hidea">🙈 Hide the answers</button>'
-    + d.cards.map(c=>'<div class="row"><div class="f">'+fcFront(c.f)+(c.g?' <span class="chip" style="font-size:11px">🎁</span>':'')+'</div><div class="b">'+fcBack(c)+'</div>'+(c.w?'<div class="w">'+fcEsc(c.w)+'</div>':'')+'</div>').join('');
+    + d.cards.map(row).join('');
   const b = document.getElementById('hidea');
   b.onclick = () => { el.classList.toggle('hidea'); b.textContent = el.classList.contains('hidea') ? '👀 Show the answers' : '🙈 Hide the answers'; };
   el.addEventListener('click', e => { const t = e.target.closest('.b'); if(t && el.classList.contains('hidea')) t.style.filter = t.style.filter ? '' : 'none'; });

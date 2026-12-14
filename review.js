@@ -101,10 +101,13 @@ window.GNTCards = (function () {
   const hiddenCount = () => Object.keys(hidden()).length;
   function unhideAll() { const h = ls(K_HIDE, {}), now = Date.now(); Object.keys(h).forEach(k => { if (h[k].h) h[k] = { h: 0, at: now }; }); lsSet(K_HIDE, h); }
   async function bump(slug, wrongIds) {   // a wrong quiz answer brings its linked flashcard back today (only cards already in the review)
-    if (!wrongIds || !wrongIds.length || !isAdded(slug)) return;
+    if (!wrongIds || !wrongIds.length) return;
     let d; try { d = await load(slug); } catch (e) { return; }
     const w = new Set(wrongIds), S = states(), now = Date.now(); let ch = false;
-    d.cards.forEach(x => { const s = S[x.id]; if (s && s.st === 2 && s.due > now && x.src && x.src.some(i => w.has(i))) { s.due = now; s.at = now; ch = true; } });
+    const hit = (id, src) => { const s = S[id]; if (s && s.st === 2 && s.due > now && src && src.some(i => w.has(i))) { s.due = now; s.at = now; ch = true; } };
+    if (isAdded(slug)) d.cards.forEach(x => hit(x.id, x.src));
+    // a revision lecture links its quiz questions to the cards of the lectures it revises (cover: [{s, ids}], links: {cardId: [quiz ids]})
+    if (d.links) (d.cover || []).forEach(c => { if (isAdded(c.s)) c.ids.forEach(id => hit(id, d.links[id])); });
     if (ch) lsSet(K_ST, S);
   }
   function stats() {

@@ -392,7 +392,15 @@
   "lecture": "Pathology Midterm Revision",
   "mcq": 149,
   "cards": 21,
-  "gift": 101
+  "gift": 101,
+  "rv": [
+   "pathology-l1-l2",
+   "pathology-l3",
+   "pathology-l4-l5",
+   "pathology-l6-l7",
+   "pathology-l8-l9"
+  ],
+  "fc": 7
  },
  {
   "slug": "pharmacology-l1-l2",
@@ -436,7 +444,11 @@
   "lecture": "Rev.1 L.1 & L.2 Dr. Khalid Alhazzani",
   "mcq": 50,
   "cards": 9,
-  "gift": 39
+  "gift": 39,
+  "rv": [
+   "pharmacology-l1-l2"
+  ],
+  "fc": 7
  },
  {
   "slug": "physiology-l1",
