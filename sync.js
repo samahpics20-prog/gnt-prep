@@ -46,7 +46,11 @@ window.GNTSync = (function () {
     const obj = x => x && typeof x === 'object' && !Array.isArray(x);
     if (/^gntp_miss_/.test(k) && Array.isArray(a) && Array.isArray(b)) return Array.from(new Set(a.concat(b)));
     if (/^gntp_best_/.test(k) && obj(a) && obj(b)) { const o = Object.assign({}, b); for (const m in a) o[m] = Math.max(a[m], m in b ? b[m] : -1); return o; }
-    if (/_seen$/.test(k) && obj(a) && obj(b)) { const o = Object.assign({}, b); for (const i in a) o[i] = Math.max(a[i] || 0, b[i] || 0); return o; }
+    if (/_seen$/.test(k) && obj(a) && obj(b)) {
+      const ra = a._reset || 0, rb = b._reset || 0;
+      if (ra !== rb) return ra > rb ? a : b; // one side was reset ("start over"): the newer reset wins
+      const o = Object.assign({}, b); for (const i in a) o[i] = Math.max(a[i] || 0, b[i] || 0); return o;
+    }
     if (k === 'gntp_mock_hist' && Array.isArray(a) && Array.isArray(b)) {
       const m = new Map(); a.concat(b).forEach(x => { if (x && x.at) m.set(x.at, x); });
       return Array.from(m.values()).sort((x, y) => y.at - x.at).slice(0, 50);
