@@ -26,6 +26,8 @@ window.GNTMock = (function () {
   // ---- building a mock -------------------------------------------------------------
   // ---- practise one subject (untimed sets with instant answers; run by the lecture engine) ----
   const K_SSEEN = 'gntp_subj_seen';
+  // question ids that scope.json marks as not in the midterm (left out of the mock and the subject midterm sets)
+  const notMid = () => getJSON('scope.json').then(S => { const o = {}; Object.keys(S || {}).forEach(k => Object.assign(o, (S[k] || {}).q || {})); return o; }).catch(() => ({}));
   const slugify = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const isMidL = (cfg, l) => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()))
     || l.slug === cfg.pathology.primary || cfg.pathology.fallback.includes(l.slug);
@@ -39,9 +41,10 @@ window.GNTMock = (function () {
     kind = kind === 'card' ? 'card' : 'mcq';
     const S = await subjectLectures(sslug), cfg = S.cfg, want = scope === 'midterm' ? S.midterm : S.all;
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
+    const nm = scope === 'midterm' ? await notMid() : {};
     const units = {}; let prim = [], fall = [], fallW = 0;
     data.filter(Boolean).forEach(([l, d]) => {
-      const it = d.items.filter(i => i.k === kind && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
+      const it = d.items.filter(i => i.k === kind && !i.m && !i.giftonly && !nm[i.id] && !/are both accepted/.test(i.e || ''))
         .map(i => Object.assign({}, i, { k: kind, mid: /^for the midterm/i.test(i.part || ''), slug: l.slug, lec: shortLec(l), notes: d.notes }));
       if (!it.length) return;
       if (l.slug === cfg.pathology.primary) prim = it;
@@ -83,8 +86,9 @@ window.GNTMock = (function () {
     const path = cfg.pathology;
     const want = lecs.filter(l => isMid(l) || l.slug === path.primary || path.fallback.includes(l.slug));
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
+    const nm = await notMid();
     const units = {}; // unit name -> {weight, tiers:[[items]...]}
-    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !/are both accepted/.test(i.e || ''))
+    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !nm[i.id] && !/are both accepted/.test(i.e || ''))
       .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, w: i.w || null, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
         slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
     let prim = [], fall = [], pathWeight = 0;

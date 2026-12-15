@@ -80,6 +80,7 @@ window.runQuiz = function (D, root, hooks) {
     if (!x.gift && x.p === 1) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it · not in the Gift']));
     if (x.giftonly) r.appendChild(h('span', { cls: 'chip' }, ['Gift only · not in this year’s lectures']));
     if (x.own) r.appendChild(h('span', { cls: 'chip own' }, ['⭐ The doctor’s own question']));
+    if (x.nm) { const c = h('span', { cls: 'chip nm' }, ['📅 Not in the midterm']); c.title = x.nm; r.appendChild(c); }
     return r.childNodes.length ? r : null;
   }
   function notesLink(x) {

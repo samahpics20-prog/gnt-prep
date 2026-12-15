@@ -221,6 +221,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .qz .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary)}
 .qz .chip.gift{background:var(--gift-bg);color:var(--gift-fg)}
 .qz .chip.own{background:var(--accent-soft);color:var(--accent)}
+.qz .chip.nm{background:#E0F2FE;color:#075985}
+@media (prefers-color-scheme:dark){.qz .chip.nm{background:#0C2D48;color:#7DD3FC}}
 .qz .chip.star{background:#FFE4E6;color:#9F1239}
 @media (prefers-color-scheme:dark){.qz .chip.star{background:#3B0A14;color:#FDA4AF}}
 .qz .stem{font-size:17.5px;font-weight:600;line-height:1.5;margin-bottom:14px}
@@ -368,8 +370,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261216b"></script>
-<script src="mock.js?v=20261216a"></script>
+<script src="engine.js?v=20261216c"></script>
+<script src="mock.js?v=20261216b"></script>
 <script src="sync.js?v=20261216a"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
@@ -387,6 +389,11 @@ function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e)
 async function lectures(){ if(!LECS){ LECS = await (await fetch('lectures.json',{cache:'no-cache'})).json(); } return LECS; }
 async function data(slug){ if(!cache[slug]){ cache[slug] = await (await fetch('q-'+slug+'.json',{cache:'no-cache'})).json(); } return cache[slug]; }
 const misses = slug => ls('gntp_miss_'+slug, []);
+// scope.json: what is not in the midterm (per lecture: notes sections and question ids, each with a short note)
+let SCOPEP = null;
+const scope = () => SCOPEP || (SCOPEP = fetch('scope.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})));
+async function markScope(items){ const S = await scope(), q = {}; Object.keys(S).forEach(k => Object.assign(q, (S[k]||{}).q||{}));
+  return items.map(x => q[x.id] ? Object.assign({}, x, { nm: q[x.id] }) : x); }
 const best = slug => ls('gntp_best_'+slug, {});
 function run(slug, mode){ const r = ls('gntp_run_'+slug+'_'+mode, null); return r && r.v===3 && Date.now()-r.at < 14*864e5 ? r : null; }
 function lastRun(){
@@ -571,7 +578,7 @@ async function quiz(slug, mode){
   app.innerHTML = '<a class="back" href="'+home+'">‹ '+esc(d.lecture)+'</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   if(!p.mcq.length && !p.cards.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
-  runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: p.mcq, cards: p.cards }, root, {
+  runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: await markScope(p.mcq), cards: await markScope(p.cards) }, root, {
     onFinish(wrong, right, info){
       const s = new Set(misses(slug)); wrong.forEach(i=>s.add(i)); right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug, [...s]);
       if(window.GNTCards) GNTCards.bump(slug, wrong);
@@ -687,6 +694,7 @@ async function subjectRun(s, scope, fresh){
     if(fresh) history.replaceState(null,'','#/subject/'+s+'/'+scope);
   }
   if(!items.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
+  items = await markScope(items);
   const bySlug = {}; items.forEach(x=>{ bySlug[x.id] = x.slug; });
   runQuiz({ slug: subjKey(s), mode: scope, title: (base==='mistakes' ? 'My mistakes' : SCOPE[base][1]+' set') + (kind==='card' ? ' · SAQs' : ''), lecture: S.subject, notes: '',
     mcq: kind==='mcq' ? items : [], cards: kind==='card' ? items : [] }, root, {
@@ -728,7 +736,7 @@ async function mistakesRun(mode){
   app.innerHTML = '<a class="back" href="#/">‹ All lectures</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   root.innerHTML = '<div class="empty">Gathering your mistakes…</div>';
-  const items = await allMistakes(kind);
+  const items = await markScope(await allMistakes(kind));
   if(!items.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
   const bySlug = {}; items.forEach(x=>{ bySlug[x.id] = x.slug; });
   runQuiz({ slug: 'mistakes', mode, title: 'All my mistakes' + (kind==='card' ? ' · SAQs' : ' · MCQs'), lecture: 'Weak spots', notes: '',

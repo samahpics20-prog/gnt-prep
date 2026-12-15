@@ -1,0 +1,14 @@
+{
+  "_about": "What is not in the midterm. Edited by hand in a chat, never by the pipeline. sections: notes-reader section title (start of it) -> the note shown under the label; q: question id -> the note. A lecture '<slug>-cont' on the site is linked from these sections automatically.",
+  "physiology-l8": {
+    "sections": {
+      "Natural intravascular anticoagulants": "He confirmed this part is not in the midterm.",
+      "Hemophilia, bleeding disorders and screening tests": "He didn't reach these slides before the midterm. Only the hemophilia A, B and C factors (VIII, IX, XI) were taught, and those are in.",
+      "SLIDES ONLY · LOW YIELD Summary of reactions in hemostasis": "He didn't reach this slide before the midterm."
+    },
+    "q": {
+      "bc78fdd380": "Von Willebrand disease is on slides he didn't reach before the midterm.",
+      "96b93d2f4d": "Treating hemophilia wasn't taught before the midterm."
+    }
+  }
+}
