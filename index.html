@@ -359,7 +359,10 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .lec .lp .lt i{font-style:normal;font-weight:600;opacity:.85}
 .lec .lp .lb{display:block;height:5px;border-radius:99px;background:var(--track);margin-top:3px;overflow:hidden}
 .lec .lp .lb b{display:block;height:100%;border-radius:99px;background:var(--accent);width:0}
-.lec .lp .lc .lb b{background:#22C55E}
+.lec .lp>span:nth-child(2) .lb b{background:#7C3AED}
+.lec .lt small{font-size:9.5px;font-weight:600;opacity:.8}
+.lec .lk{font-size:11.5px;font-weight:700;color:#15803D;margin-top:6px}
+@media (prefers-color-scheme:dark){.lec .lk{color:#4ADE80}}
 </style>
 </head>
 <body>
@@ -461,7 +464,16 @@ window.GNTWide = {
     const L = document.createElement('div'); L.className = 'wl'; const R = document.createElement('div'); R.className = 'wr';
     a.before(w); w.append(L, R);
     [...app.children].filter(e => e !== w && !(keepSel && e.matches(keepSel))).forEach(e => (e.matches(rightSel) ? R : L).appendChild(e));
+    GNTWide.fit(R);
     return R;
+  },
+  fit(R){   // a right column taller than the screen scrolls with the page until its end is in view, then stays there
+    let base = null;
+    const f = () => { if(!R.isConnected){ window.removeEventListener('resize', f); if(ro) ro.disconnect(); return; }
+      if(base === null){ R.style.top = ''; base = parseFloat(getComputedStyle(R).top) || 0; }
+      R.style.top = Math.min(base, window.innerHeight - R.offsetHeight - 16) + 'px'; };
+    const ro = window.ResizeObserver ? new ResizeObserver(f) : null; if(ro) ro.observe(R);
+    window.addEventListener('resize', () => { base = null; f(); }); f();
   }
 };
 if(WIDE.addEventListener) WIDE.addEventListener('change', () => route());
@@ -473,6 +485,7 @@ function chipArrows(nav){   // on a computer: arrows and the mouse wheel move th
   nav.addEventListener('wheel', e => { if(nav.classList.contains('ov') && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); nav.scrollBy({ left: e.deltaY }); } }, { passive: false });
   st();
 }
+const meter = (name, v, tip) => '<span title="'+tip+'"><span class="lt"><span>'+name+' <small>⭐ P1</small></span><i>'+(typeof v==='number' ? v+'%' : '–')+'</i></span><span class="lb"><b style="width:'+(typeof v==='number' ? v : 0)+'%"></b></span></span>';
 async function home(){
   const L = await lectures(); const by = {};
   L.forEach(l=>{ (by[l.subject]=by[l.subject]||[]).push(l); });
@@ -494,10 +507,10 @@ async function home(){
   Object.keys(by).sort().forEach(s=>{
     h += '<div class="sgrp" id="g-'+slugS(s)+'"><div class="subj"><span class="se">'+(ICON[s]||'📘')+'</span><b>'+esc(s)+'</b><span class="cn">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></div>';
     by[s].forEach(l=>{
-      const top = bestOf(best(l.slug)), inRev = window.GNTCards && GNTCards.isAdded(l.slug);
+      const bm = best(l.slug), inRev = window.GNTCards && GNTCards.isAdded(l.slug);
       h += '<a class="lec" data-s="'+esc((l.lecture+' '+s).toLowerCase())+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' SAQs'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div>'
-        + '<div class="lp"><span class="lm" title="Your best MCQ score in this lecture"><span class="lt">MCQs<i>'+(top!==null ? 'Best '+top+'%' : '–')+'</i></span><span class="lb"><b style="width:'+(top||0)+'%"></b></span></span>'
-        + (l.fc ? '<span class="lc" data-fc="'+esc(l.slug)+'" title="Flashcards learned"><span class="lt">Cards<i>'+(inRev ? '…' : 'Not added')+'</i></span><span class="lb"><b></b></span></span>' : '') + '</div></span>'
+        + '<div class="lp">'+meter('MCQs', bm.p1, 'Your best Priority 1 MCQ score')+meter('SAQs', bm['s-p1'], 'Your best Priority 1 SAQ score')+'</div>'
+        + (inRev ? '<div class="lk">✓ Cards added to your review</div>' : '') + '</span>'
         + '<span class="chev">›</span></a>';
     });
     h += '</div>';
@@ -510,7 +523,7 @@ async function home(){
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
   app.innerHTML = h;
   GNTWide.split('.hero', '.duo,.weak,.synccard,.how', '.schips');
-  syncWire(); fillReviewCard(); fillWeak(L); fillCardBars(); installHint(); chipArrows(app.querySelector('.schips'));
+  syncWire(); fillReviewCard(); fillWeak(L); installHint(); chipArrows(app.querySelector('.schips'));
   const q = document.getElementById('q');
   document.querySelectorAll('.schips button[data-g]').forEach(b => b.onclick = () => {
     if(q && q.value){ q.value = ''; q.oninput(); }
@@ -708,16 +721,6 @@ async function fillWeak(L){
     + (tm ? '<a class="wgo" href="#/mistakes/all">Fix all '+pl(tm,'MCQ mistake')+' ›</a>' : '')
     + (ts ? '<a class="wsaq" href="#/mistakes/s-all">'+(tm?'And your ':'Fix your ')+pl(ts,'SAQ mistake')+' ›</a>' : '');
   el.hidden = false;
-}
-async function fillCardBars(){
-  if(!window.GNTCards) return;
-  for(const sp of document.querySelectorAll('.lec .lc[data-fc]')){
-    const slug = sp.dataset.fc; if(!GNTCards.isAdded(slug)) continue;
-    let info; try{ info = await GNTCards.lectureInfo(slug); }catch(e){ continue; }
-    if(!document.body.contains(sp)) return;
-    sp.querySelector('i').textContent = info.learned+'/'+info.total;
-    sp.querySelector('.lb b').style.width = Math.round(100*info.learned/Math.max(1,info.total))+'%';
-  }
 }
 async function mistakesRun(mode){
   const kind = mode==='s-all' ? 'card' : 'mcq';
