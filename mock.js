@@ -307,7 +307,7 @@ window.GNTMock = (function () {
     if (!st.redo) { const seen = ls(K_SEEN, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(K_SEEN, seen); } // a redo uses no new questions
     const hist = ls(K_HIST, []);
     // q: one row per question [id, lecture slug, picked option in its original order (-1 none, -2 not known), flagged, right]
-    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id),
+    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id), chg: 1,
       q: st.items.map(q => [q.id, q.slug, q.pick === null ? -1 : q.oi ? q.oi[q.pick] : -2, q.flag ? 1 : 0, q.pick === q.a ? 1 : 0]) });
     lsSet(K_HIST, hist.slice(0, 50));
     if (hooks.onMistakes) {
@@ -316,7 +316,7 @@ window.GNTMock = (function () {
         if (q.pick !== null && q.pick !== q.a) b.wrong.push(q.id);
         else if (q.flag) { b.uns.push(q.id); if (q.pick !== null) b.right.push(q.id); }
         else if (q.pick !== null) { b.right.push(q.id); b.sure.push(q.id); } });
-      hooks.onMistakes(by);
+      hooks.onMistakes(by, st.result.at);   // the mock's time is stamped on each change, so deleting it can undo them
     }
     try { localStorage.removeItem(K_CUR); } catch (e) { }
     lsSet('gntp_mock_last', st);
@@ -393,6 +393,8 @@ window.GNTMock = (function () {
     current: () => { const c = ls(K_CUR, null); return c && c.v === 1 && c.phase !== 'done' ? c : null; },
     history: hist,
     last: lastMock,
+    rawLast: () => ls('gntp_mock_last', null),
+    isDeleted: at => hidden(hdel(), at),
     hasDetail: at => { const l = lastMock(); return !!(l && l.result && l.result.at === at) || !!(hist().find(x => x.at === at) || {}).q; },
     async reviewAt(r, hk, at) { const s2 = await fromEntry(at); if (!s2) return false; root = r; hooks = hk || {}; st = s2; draw(true); return true; },
     deleteMock(at) { const D = hdel(); D.x = Object.assign({}, D.x, { [at]: Date.now() }); D.at = Date.now(); lsSet(K_HDEL, D); lsSet(K_HIST, (ls(K_HIST, []) || []).filter(x => x.at !== at)); },

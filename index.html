@@ -382,6 +382,12 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 @media (prefers-color-scheme:dark){.weak .wre{background:#1F1208;color:#FCD34D}}
 .hist .hrow{cursor:pointer}.hist .hgo{color:var(--accent);font-weight:800;font-size:18px;flex:none}
 .hdel{flex:none;border:0;background:none;color:var(--text-secondary);font-size:14px;padding:6px;min-height:0;cursor:pointer}.hdel.sure{color:#B91C1C;font-weight:800;font-size:12.5px}
+.hconf{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D;border-radius:12px;padding:10px 12px;margin:4px 0 8px;font-size:13px;line-height:1.45}
+.hconf .hb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hconf button{flex:1 1 auto;min-height:0;padding:8px 10px;font-size:13px;font-weight:800;border-radius:10px;border:1px solid #FCA5A5;background:#fff;color:#991B1B}
+.hconf button.dd{background:#B91C1C;border-color:#B91C1C;color:#fff}.hconf button.cc{border-color:var(--border);color:var(--text-secondary)}
+.leftover{background:#FFFBEB;border:1.5px solid #FCD34D;color:#78350F;border-radius:14px;padding:12px 13px;margin:12px 0;font-size:13.5px;line-height:1.45}
+.leftover .hb{display:flex;gap:8px;margin-top:9px}.leftover button{flex:1;min-height:0;padding:9px 8px;font-weight:800;font-size:13px;border-radius:10px;border:1.5px solid #F59E0B;background:#fff;color:#B45309}.leftover button.dd{background:#B45309;border-color:#B45309;color:#fff}
+@media (prefers-color-scheme:dark){.hconf{background:#2A0A0A;border-color:#7F1D1D;color:#FECACA}.hconf button{background:#1F0505;color:#FCA5A5;border-color:#7F1D1D}.leftover{background:#2A1F08;border-color:#78350F;color:#FDE68A}.leftover button{background:#1F1608;color:#FCD34D}}
 .sech .hclr{float:right;border:0;background:none;color:var(--text-secondary);font-size:12.5px;font-weight:700;text-transform:none;letter-spacing:0;padding:0;min-height:0;cursor:pointer}.sech .hclr.sure{color:#B91C1C}
 .perf .psub{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
 .perf .ph{display:flex;align-items:center;gap:10px;font-size:14.5px}.perf .ph .pn{flex:1;font-weight:800}.perf .ph .pv{font-weight:800;flex:none}.perf .ph .pc{font-size:12.5px;color:var(--text-secondary);flex:none}
@@ -399,8 +405,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
 <script src="engine.js?v=20261216d"></script>
-<script src="mock.js?v=20261216c"></script>
-<script src="sync.js?v=20261216b"></script>
+<script src="mock.js?v=20261216d"></script>
+<script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
 const app = document.getElementById('app');
@@ -425,7 +431,24 @@ async function markScope(items){ const S = await scope(), q = {}; Object.keys(S)
 const best = slug => ls('gntp_best_'+slug, {});
 // Unsure: MCQs flagged in a mock that weren't answered wrong; cleared when the person says they knew it
 const unsure = slug => ls('gntp_uns_'+slug, []);
-function setUns(slug, add, drop){ if(!slug) return; const s = new Set(unsure(slug)); (add||[]).forEach(i=>s.add(i)); (drop||[]).forEach(i=>s.delete(i)); if(s.size) lsSet('gntp_uns_'+slug, [...s]); else { try{ localStorage.removeItem('gntp_uns_'+slug); }catch(e){} } }
+// gntp_mlog {"m|<slug>|<id>" or "u|<slug>|<id>": time}: when a question last went into (+time) or out of (-time) My mistakes (m)
+// or Unsure (u). The account backup follows the latest change per question, so a cleared mistake stays cleared on every device,
+// and a deleted mock can undo exactly the changes stamped with its own time.
+const K_MLOG = 'gntp_mlog';
+function setList(kind, slug, add, drop, t){
+  if(!slug || slug==='undefined') return null;
+  const key = (kind==='m' ? 'gntp_miss_' : 'gntp_uns_')+slug, cur = new Set(ls(key, [])), L = ls(K_MLOG, {}) || {}; t = t || Date.now();
+  const added = (add||[]).filter(i=>!cur.has(i)), dropped = (drop||[]).filter(i=>cur.has(i) && !(add||[]).includes(i));
+  if(!added.length && !dropped.length) return null;
+  added.forEach(i=>{ cur.add(i); L[kind+'|'+slug+'|'+i] = t; }); dropped.forEach(i=>{ cur.delete(i); L[kind+'|'+slug+'|'+i] = -t; });
+  const old = Date.now() - 120*864e5; Object.keys(L).forEach(k=>{ if(L[k] < 0 && -L[k] < old) delete L[k]; });
+  L.at = Date.now(); lsSet(K_MLOG, L);
+  if(cur.size) lsSet(key, [...cur]); else { try{ localStorage.removeItem(key); }catch(e){} }
+  return { added, dropped };
+}
+const setMiss = (slug, add, drop, t) => setList('m', slug, add, drop, t);
+function setUns(slug, add, drop, t){ return setList('u', slug, add, drop, t); }
+window.GNTMiss = { set: setMiss };
 function markUns(items, slug){ const cache = {}; return items.map(x => { const sl = x.slug || slug; if(!sl || x.k!=='mcq') return x; const u = cache[sl] || (cache[sl] = new Set(unsure(sl))); return u.has(x.id) ? Object.assign({}, x, { uns: 1 }) : x; }); }
 const sureHook = slug => (x, yes) => { if(yes) setUns(x.slug || slug, [], [x.id]); };
 function run(slug, mode){ const r = ls('gntp_run_'+slug+'_'+mode, null); return r && r.v===3 && Date.now()-r.at < 14*864e5 ? r : null; }
@@ -618,7 +641,7 @@ async function quiz(slug, mode){
   runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: markUns(await markScope(p.mcq), slug), cards: await markScope(p.cards) }, root, {
     onSure: sureHook(slug),
     onFinish(wrong, right, info){
-      const s = new Set(misses(slug)); wrong.forEach(i=>s.add(i)); right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug, [...s]); setUns(slug, [], wrong);
+      setMiss(slug, wrong, right); setUns(slug, [], wrong);
       if(window.GNTCards) GNTCards.bump(slug, wrong);
       if(info && !info.retry && info.complete && baseMode(mode)!=='mistakes'){ const b = best(slug); b._split = 1; if(b[mode]===undefined || info.pct>b[mode]) b[mode]=info.pct; lsSet('gntp_best_'+slug, b); }
     },
@@ -627,8 +650,16 @@ async function quiz(slug, mode){
 }
 function fmtDate(t){ const d=new Date(t); return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
 const mockHooks = {
-  onMistakes(by){ Object.keys(by).forEach(slug=>{ const b = by[slug]; if(window.GNTCards) GNTCards.bump(slug, b.wrong); const s=new Set(misses(slug)); b.wrong.forEach(i=>s.add(i)); b.right.forEach(i=>s.delete(i)); lsSet('gntp_miss_'+slug,[...s]);
-    setUns(slug, b.uns || [], (b.wrong || []).concat(b.sure || [])); }); },
+  // t: the mock's own time, stamped on every change it makes (so deleting the mock can undo exactly those)
+  onMistakes(by, t){ Object.keys(by).forEach(slug=>{ const b = by[slug]; if(window.GNTCards) GNTCards.bump(slug, b.wrong);
+    setMiss(slug, b.wrong, b.right, t); setUns(slug, b.uns || [], (b.wrong || []).concat(b.sure || []), t); }); },
+  // undo what a mock did to My mistakes and Unsure, question by question, unless something newer has changed that question
+  undo(at, slugs){ const L = ls(K_MLOG, {}) || {}; let n = 0; const S = slugs ? new Set(slugs) : null;
+    Object.keys(L).forEach(k => { const v = L[k]; if(k==='at' || Math.abs(v) !== at) return; const [kind, slug, id] = k.split('|'); if(S && !S.has(slug)) return;
+      const r = setList(kind, slug, v > 0 ? [] : [id], v > 0 ? [id] : []); if(r) n++; });
+    return n; },
+  // how many of a mock's changes can still be undone
+  undoable(at){ const L = ls(K_MLOG, {}) || {}; return Object.keys(L).filter(k => k!=='at' && Math.abs(L[k]) === at).length; },
   onUnflag(slug, id){ setUns(slug, [], [id]); },
   onNew(){ location.hash = '#/mock/new'; }, onHome(){ location.hash = '#/'; }
 };
@@ -642,6 +673,7 @@ async function mockHome(){
     h += '<button class="primary wide" onclick="location.hash=\'#/mock/run\'">▶ Resume '+(cur.instant?'practice ':'')+(cur.redo?'redo':'mock')+' · question '+(cur.i+1)+' of '+cur.items.length+' · '+t+'</button><button class="wide ghost" id="discard">Discard it and start a new mock</button>'; }
   else h += '<label class="mtick"><input type="checkbox" id="inst"'+(inst?' checked':'')+'><span><b>Show each answer right after I pick it</b><br><span class="muted">A stopwatch shows how long you take, instead of the 1 h 30 timer.</span></span></label>'
     + '<button class="primary wide" onclick="location.hash=\'#/mock/new\'">Start a mock</button>';
+  h += '<div id="leftover"></div>';
   if(hist.length){
     const all = !!window._histAll, show = all ? hist : hist.slice(0,10);
     h += '<button class="wide ghost" style="margin-top:10px" onclick="location.hash=\'#/mock/stats\'">📊 My mock performance</button>';
@@ -652,7 +684,7 @@ async function mockHome(){
       const can = GNTMock.hasDetail(x.at);
       return '<div class="hrow" data-at="'+x.at+'"'+(can?' data-rv="1"':'')+'><span class="hl"><span>'+fmtDate(x.at)+' '+tags+'</span><span class="muted">'+time+(can?' · tap to review':'')+'</span></span><b>'+x.right+'/'+x.n+' · '+x.pct+'%</b>'+redo+'<button type="button" class="hdel" data-at="'+x.at+'" aria-label="Delete this mock">✕</button></div>'; }).join('')+'</div>';
     if(hist.length > 10) h += '<button class="lnk" id="hall" style="margin:0 2px 8px">'+(all?'Show fewer':'Show all '+hist.length+' mocks')+'</button>';
-    h += '<div class="muted" style="font-size:12.5px;margin:-4px 2px 10px">Tap a mock to review it. “Redo” brings back the same 60 questions (in a new order) without using up new questions. ✕ deletes a mock from this list and from your performance; your mistakes and the questions you’ve seen stay.'+(cur?' Finish or discard your current mock to redo one.':'')+'</div>'; }
+    h += '<div class="muted" style="font-size:12.5px;margin:-4px 2px 10px">Tap a mock to review it. “Redo” brings back the same 60 questions (in a new order) without using up new questions. ✕ deletes a mock; you choose whether to undo what it put in your weak spots.'+(cur?' Finish or discard your current mock to redo one.':'')+'</div>'; }
   h += '<div class="sech">How it works</div><ul class="how2"><li>Each mock starts with what matters most: Gift questions he also stressed, then what he highlighted, then the other Gift questions. Lower-priority questions only appear once you’ve seen all of those.</li><li>Questions you’ve already had in a mock don’t come back until you’ve been through the whole pool.</li><li>Pathology comes from the doctor’s midterm revision first.</li><li>Flag questions and jump around with the question grid, like the real exam.</li><li>When time runs out, the mock submits itself. With answers shown as you go, a stopwatch counts up instead.</li><li>Wrong answers go to each lecture’s “My mistakes”. Everything is saved on this phone, and backed up to your account if you’re signed in.</li></ul>';
   h += '<div class="mreset"><button class="lnk" id="mreset">Reset my mock progress</button><div class="muted" id="mresetmsg">Start again from the most important questions, as if you’d never done a mock. Your past scores stay.</div></div>';
   app.innerHTML = h;
@@ -661,15 +693,40 @@ async function mockHome(){
   const ib = document.getElementById('inst'); if(ib) ib.onchange = () => lsSet(K_INST, ib.checked);
   document.querySelectorAll('.mredo').forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = '#/mock/redo/'+b.dataset.at; });
   document.querySelectorAll('.hist .hrow[data-rv]').forEach(r => r.onclick = () => { location.hash = '#/mock/h/'+r.dataset.at; });
-  document.querySelectorAll('.hdel').forEach(b => b.onclick = e => { e.stopPropagation();
-    if(!b.classList.contains('sure')){ document.querySelectorAll('.hdel.sure').forEach(x=>{ x.classList.remove('sure'); x.textContent='✕'; }); b.classList.add('sure'); b.textContent='Delete?'; return; }
-    GNTMock.deleteMock(+b.dataset.at); mockHome(); });
-  const hc = document.getElementById('hclr'); if(hc) hc.onclick = () => { if(!hc.classList.contains('sure')){ hc.classList.add('sure'); hc.textContent='Tap again to delete all '+hist.length; return; } GNTMock.clearHistory(); mockHome(); };
+  // deleting: ask, and offer to undo what the mock(s) put in or took out of the weak spots
+  const confirmBox = (after, text, n, onDel) => {
+    document.querySelectorAll('.hconf').forEach(x=>x.remove());
+    const d = document.createElement('div'); d.className = 'hconf';
+    d.innerHTML = '<div>'+text+(n ? ' It changed <b>'+n+' question'+(n===1?'':'s')+'</b> in your weak spots (My mistakes and Unsure).' : '')+'</div><div class="hb">'
+      + (n ? '<button class="dd" data-u="1">Delete and undo those</button><button data-u="0">Delete, keep them</button>' : '<button class="dd" data-u="0">Delete</button>') + '<button class="cc">Cancel</button></div>';
+    after.after(d);
+    d.querySelectorAll('button').forEach(b2 => b2.onclick = e => { e.stopPropagation(); if(b2.classList.contains('cc')){ d.remove(); return; } onDel(b2.dataset.u === '1'); mockHome(); });
+  };
+  document.querySelectorAll('.hdel').forEach(b => b.onclick = e => { e.stopPropagation(); const at = +b.dataset.at;
+    confirmBox(b.closest('.hrow'), 'Delete this mock from your past mocks and your performance?', mockHooks.undoable(at), u => { if(u) mockHooks.undo(at); else lsSet('gntp_mock_leftok', at); GNTMock.deleteMock(at); }); });
+  const hc = document.getElementById('hclr'); if(hc) hc.onclick = () => {
+    const n = hist.reduce((a,x)=>a+mockHooks.undoable(x.at),0);
+    confirmBox(document.querySelector('.hist'), 'Delete all '+hist.length+' past mock'+(hist.length===1?'':'s')+'?', n, u => { if(u) hist.forEach(x=>mockHooks.undo(x.at)); else { const l = GNTMock.rawLast(); if(l && l.result) lsSet('gntp_mock_leftok', l.result.at); } GNTMock.clearHistory(); }); };
+  leftoverBox();
   const ha = document.getElementById('hall'); if(ha) ha.onclick = () => { window._histAll = !window._histAll; mockHome(); };
   const rs = document.getElementById('mreset');
   rs.onclick = () => { if(!rs.dataset.sure){ rs.dataset.sure=1; rs.textContent='Tap again to reset'; document.getElementById('mresetmsg').textContent='This forgets which questions you’ve seen in mocks. Your scores and history are kept.'; return; }
     GNTMock.resetSeen(); rs.remove(); document.getElementById('mresetmsg').textContent='✓ Done. Your next mock starts from the most important questions again.'; showSeen(); };
   showSeen();
+}
+// a mock deleted before deleting could undo its changes: offer to take its wrong and flagged questions out of the weak spots
+function leftoverBox(){
+  const el = document.getElementById('leftover'), l = GNTMock.rawLast(); if(!el || !l || !l.result || !l.items) return;
+  const at = l.result.at; if(!GNTMock.isDeleted(at) || ls('gntp_mock_leftok', 0) === at) return;
+  const wrong = {}, uns = {}; let n = 0;
+  l.items.forEach(q => { if(q.pick !== null && q.pick !== q.a){ if(misses(q.slug).includes(q.id)){ (wrong[q.slug]=wrong[q.slug]||[]).push(q.id); n++; } }
+    else if(q.flag && unsure(q.slug).includes(q.id)){ (uns[q.slug]=uns[q.slug]||[]).push(q.id); n++; } });
+  const viaLog = mockHooks.undoable(at);
+  if(!n && !viaLog) return;
+  el.innerHTML = '<div class="leftover"><b>🧹 A mock you deleted ('+fmtDate(at)+')</b> still has '+(viaLog||n)+' question'+((viaLog||n)===1?'':'s')+' in your weak spots from its wrong and flagged answers. Take them out?<div class="hb"><button class="dd" id="lfx">Remove them</button><button id="lfk">Keep them</button></div></div>';
+  document.getElementById('lfx').onclick = () => { if(viaLog) mockHooks.undo(at); else { Object.keys(wrong).forEach(sl=>setMiss(sl, [], wrong[sl])); Object.keys(uns).forEach(sl=>setUns(sl, [], uns[sl])); }
+    lsSet('gntp_mock_leftok', at); el.innerHTML = '<div class="leftover">✓ Removed. Your weak spots no longer include that mock.</div>'; };
+  document.getElementById('lfk').onclick = () => { lsSet('gntp_mock_leftok', at); el.innerHTML = ''; };
 }
 async function showSeen(){ try{ const s = await GNTMock.stats(); const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
     el.innerHTML = '<b>'+s.seen+' of '+s.total+'</b> midterm questions seen in your mocks<div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted">About '+Math.max(0,Math.floor((s.total-s.seen)/s.n))+' more mocks before questions repeat.</div>'; }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
@@ -778,7 +835,7 @@ async function subjectRun(s, scope, fresh){
     onFinish(wrong, right){
       if(base!=='mistakes') GNTMock.subject.seen(wrong.concat(right));
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
-      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); setUns(sl, [], per[sl].w); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, per[sl].r); setUns(sl, [], per[sl].w); });
     },
     onSure: sureHook(),
     onBack(){ location.hash = home; }, backLabel: 'Back to '+S.subject,
@@ -830,7 +887,7 @@ async function mistakesRun(mode){
     mcq: kind==='mcq' ? items : [], cards: kind==='card' ? items : [] }, root, {
     onFinish(wrong, right){
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
-      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); setUns(sl, [], per[sl].w); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, per[sl].r); setUns(sl, [], per[sl].w); });
     },
     onSure: sureHook(),
     onBack(){ location.hash = '#/'; }, backLabel: 'Back to all lectures'

@@ -46,7 +46,10 @@ window.GNTSync = (function () {
   function mergeVal(k, a, b) {
     if (a === undefined) return b; if (b === undefined) return a;
     const obj = x => x && typeof x === 'object' && !Array.isArray(x);
-    if (/^gntp_miss_/.test(k) && Array.isArray(a) && Array.isArray(b)) return Array.from(new Set(a.concat(b)));
+    if (/^gntp_(miss|uns)_/.test(k) && Array.isArray(a) && Array.isArray(b)) return Array.from(new Set(a.concat(b)));   // then the change log decides (merge)
+    if (k === 'gntp_mlog' && obj(a) && obj(b)) {   // per question, the later change (into or out of the list) wins
+      const o = Object.assign({}, b); for (const i in a) if (i !== 'at' && (!(i in b) || Math.abs(a[i]) > Math.abs(b[i]))) o[i] = a[i]; o.at = Math.max(a.at || 0, b.at || 0); return o;
+    }
     if (/^gntp_best_/.test(k) && obj(a) && obj(b)) { const o = Object.assign({}, b); for (const m in a) o[m] = Math.max(a[m], m in b ? b[m] : -1); return o; }
     if (/_seen$/.test(k) && obj(a) && obj(b)) {
       const ra = a._reset || 0, rb = b._reset || 0;
@@ -79,6 +82,16 @@ window.GNTSync = (function () {
       if (v === undefined) return;
       if (gone[k] && stamp(v) && stamp(v) <= gone[k]) return; // finished or discarded on some device
       data[k] = v;
+    });
+    // My mistakes / Unsure: the merged lists hold every id either copy had; the change log takes out what was cleared later
+    // and puts back what was added later, so clearing a question on one device sticks everywhere
+    const L = data.gntp_mlog;
+    if (L && typeof L === 'object') Object.keys(L).forEach(k => {
+      if (k === 'at') return; const p = k.split('|'); if (p.length !== 3) return;
+      const key = (p[0] === 'm' ? 'gntp_miss_' : p[0] === 'u' ? 'gntp_uns_' : '') + p[1]; if (key.length === p[1].length) return;
+      const cur = Array.isArray(data[key]) ? data[key] : [], has = cur.indexOf(p[2]) >= 0;
+      if (L[k] > 0 && !has) data[key] = cur.concat([p[2]]);
+      else if (L[k] < 0 && has) { const nx = cur.filter(x => x !== p[2]); if (nx.length) data[key] = nx; else delete data[key]; }
     });
     return { data, del: gone };
   }
