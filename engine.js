@@ -165,6 +165,7 @@ window.runQuiz = function (D, root, hooks) {
         fb.appendChild(h('div', { cls: 'exp' }, [x.e]));
         const wn = whyNot(x); if (wn) fb.appendChild(wn);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
+        if (window.GNTAsk) { const ak = GNTAsk.quiz(x, D); if (ak) fb.appendChild(ak); }
         c.appendChild(fb);
         // an Unsure question (flagged in a mock) answered right: was it known, or a lucky pick?
         if (x.uns && ok && hooks.onSure) {
@@ -186,6 +187,7 @@ window.runQuiz = function (D, root, hooks) {
         const fb = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, ['Model answer'])]);
         answerInto(fb, x.b);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
+        if (window.GNTAsk) { const ak = GNTAsk.quiz(x, D); if (ak) fb.appendChild(ak); }
         c.appendChild(fb);
         const r = h('div', { cls: 'rate' }, [h('div', { cls: 'muted' }, ['How did you do?'])]);
         const rr = h('div', { cls: 'rbtns' });

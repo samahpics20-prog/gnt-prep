@@ -404,8 +404,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261216d"></script>
-<script src="mock.js?v=20261216d"></script>
+<script src="engine.js?v=20261216e"></script>
+<script src="mock.js?v=20261216e"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
@@ -1029,6 +1029,7 @@ async function reviewRun(){
     }
     h += '<div class="keys">Keys: <b>Space</b> show answer, then Good · <b>1</b> Forgot · <b>2</b> Hard · <b>3</b> Good · <b>4</b> Easy · <b>Ctrl+Z</b> undo</div>';
     root.innerHTML = h;
+    if(shown && window.GNTAsk){ const an = root.querySelector('.ans'), ak = GNTAsk.card(c); if(an && ak) an.appendChild(ak); }
     const ub = document.getElementById('undob'); if(ub) ub.onclick = doUndo;
     if(!shown) document.getElementById('showb').onclick = () => draw(true);
     else {
