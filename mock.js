@@ -283,7 +283,6 @@ window.GNTMock = (function () {
     fb.appendChild(h('div', { cls: 'exp' }, [q.e]));
     const wn = whyNot(q); if (wn) fb.appendChild(wn);
     if (q.notes && q.n && !/not covered/i.test(q.n)) fb.appendChild(h('a', { cls: 'notes', href: q.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + q.n + ' ↗']));
-    if (window.GNTAsk) { const ak = GNTAsk.quiz(Object.assign({ k: 'mcq' }, q), {}); if (ak) fb.appendChild(ak); }
     return fb;
   }
   function drawCheck() {
