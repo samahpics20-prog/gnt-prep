@@ -62,7 +62,7 @@ window.runQuiz = function (D, root, hooks) {
 
   function draw(nav) {
     const y = window.scrollY;
-    root.innerHTML = '';
+    root.innerHTML = ''; root.classList.remove('wq');
     if (st.phase === 'run') drawRun(); else drawSummary();
     save();
     if (nav) window.scrollTo(0, 0); else window.scrollTo(0, y);
@@ -129,7 +129,8 @@ window.runQuiz = function (D, root, hooks) {
     ]));
     root.appendChild(h('div', { cls: 'prog' }, [h('div', { style: 'width:' + Math.round(100 * done / Math.max(n, 1)) + '%' })]));
 
-    if (st.grid) {
+    const wq = !!(window.GNTWide && GNTWide.is()); root.classList.toggle('wq', wq);   // wide screen: the question map stays open on the side
+    if (st.grid || wq) {
       const g = h('div', { cls: 'grid' });
       st.items.forEach((q, k) => {
         let c = 'dot';

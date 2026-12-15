@@ -172,7 +172,7 @@ window.GNTMock = (function () {
   const save = () => { if (st && st.phase !== 'done') lsSet(K_CUR, st); };
   const fmt = ms => { ms = Math.max(0, ms); const s = Math.round(ms / 1000), m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   function draw(top) {
-    const y = window.scrollY; root.innerHTML = '';
+    const y = window.scrollY; root.innerHTML = ''; root.classList.remove('wq');
     if (st.phase === 'done') drawResult(); else if (st.phase === 'check') drawCheck(); else drawRun();
     save(); window.scrollTo(0, top ? 0 : y);
   }
@@ -229,7 +229,8 @@ window.GNTMock = (function () {
   function drawRun() {
     const n = st.items.length, x = st.items[st.i];
     bar().forEach(e => root.appendChild(e));
-    if (st.grid) root.appendChild(grid());
+    const wq = !!(window.GNTWide && GNTWide.is()); root.classList.toggle('wq', wq);   // wide screen: the question map stays open on the side
+    if (st.grid || wq) root.appendChild(grid());
     const c = h('div', { cls: 'qcard' });
     const chips = h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [x.subject])]);
     if (x.gift) chips.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n]));

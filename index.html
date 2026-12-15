@@ -166,6 +166,29 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .schips::-webkit-scrollbar{display:none}
 .schips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:13.5px;font-weight:700;white-space:nowrap}
 .schips button:active{background:var(--accent-soft)}
+.schips .sca{display:none;position:sticky;z-index:2;flex:none;width:38px;min-height:36px;padding:0;border-radius:999px;font-size:18px;font-weight:800;color:var(--accent);background:var(--surface-2);box-shadow:0 0 0 8px var(--surface)}
+.schips .sca.l{left:0}.schips .sca.r{right:0;margin-left:auto}
+@media (hover:hover) and (pointer:fine){.schips.ov .sca{display:inline-grid;place-items:center}.schips.ov.st .sca.l,.schips.ov.en .sca.r{visibility:hidden}}
+/* laptops, desktops and tablets held sideways: two columns */
+@media (min-width:1000px){
+  main{max-width:1220px}
+  .wcols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+  .wcols>.wl{min-width:0}
+  .wcols>.wr{position:sticky;top:calc(var(--toph,52px) + 70px);display:flex;flex-direction:column;gap:14px}
+  .lecw>.wr{top:calc(var(--toph,52px) + 16px)}
+  .wr .duo{display:flex;flex-direction:column;gap:14px;margin:0}
+  .wr .synccard,.wr .how,.wr .rec,.wr .duo2{margin:0}
+  .wr .sech{margin-top:0}
+  .wr .duo2{grid-template-columns:1fr}
+  .wr .tile{min-height:0}
+  .wl .subjgrid{grid-template-columns:repeat(3,1fr)}
+  .wl .sgrp{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .wl .sgrp>:first-child{grid-column:1/-1}
+  .qz.wq{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:24px;align-items:start}
+  .qz.wq>*{grid-column:1}
+  .qz.wq>.gridbox{grid-column:2;grid-row:1/span 8;position:sticky;top:calc(var(--toph,52px) + 16px);margin:0}
+  .qz.wq .counter{pointer-events:none}
+}
 .sgrp{scroll-margin-top:calc(var(--toph,52px) + 62px)}
 /* MCQ / SAQ tabs */
 .tabs{display:flex;gap:4px;padding:4px;margin:18px 0 2px;border-radius:14px;background:var(--bg-neutral)}
@@ -323,8 +346,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261216a"></script>
-<script src="mock.js?v=20261215b"></script>
+<script src="engine.js?v=20261216b"></script>
+<script src="mock.js?v=20261216a"></script>
 <script src="sync.js?v=20261216a"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
@@ -408,12 +431,35 @@ function syncWire(){
     so.disabled=true; so.textContent='Signing out…'; const r=await GNTSync.signOut(); if(r.ok){ if(window.GNTX) location.replace(location.pathname); else home(); } else { so.disabled=false; so.textContent='Sign out'; delete so.dataset.sure; const st=document.getElementById('syncst'); if(st) st.textContent=r.msg; } };
   syncStatus();
 }
+// wide screens (laptops, tablets sideways): split a page into a main column and a side column
+const WIDE = window.matchMedia ? matchMedia('(min-width:1000px)') : { matches: false };
+window.GNTWide = {
+  is: () => WIDE.matches,
+  split(anchorSel, rightSel, keepSel, cls){   // move the page's blocks into .wcols > .wl / .wr (only on wide screens, once)
+    if(!WIDE.matches || app.querySelector('.wcols')) return app.querySelector('.wcols > .wr');
+    const a = app.querySelector(anchorSel); if(!a) return null;
+    const w = document.createElement('div'); w.className = 'wcols' + (cls ? ' ' + cls : '');
+    const L = document.createElement('div'); L.className = 'wl'; const R = document.createElement('div'); R.className = 'wr';
+    a.before(w); w.append(L, R);
+    [...app.children].filter(e => e !== w && !(keepSel && e.matches(keepSel))).forEach(e => (e.matches(rightSel) ? R : L).appendChild(e));
+    return R;
+  }
+};
+if(WIDE.addEventListener) WIDE.addEventListener('change', () => route());
+function chipArrows(nav){   // on a computer: arrows and the mouse wheel move the subject chips sideways
+  if(!nav) return;
+  const st = () => { const ov = nav.scrollWidth > nav.clientWidth + 4; nav.classList.toggle('ov', ov); nav.classList.toggle('st', nav.scrollLeft < 4); nav.classList.toggle('en', nav.scrollLeft + nav.clientWidth > nav.scrollWidth - 4); };
+  nav.querySelectorAll('.sca').forEach(b => b.onclick = e => { e.stopPropagation(); nav.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * nav.clientWidth * 0.7, behavior: 'smooth' }); });
+  nav.addEventListener('scroll', st, { passive: true }); window.addEventListener('resize', st);
+  nav.addEventListener('wheel', e => { if(nav.classList.contains('ov') && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); nav.scrollBy({ left: e.deltaY }); } }, { passive: false });
+  st();
+}
 async function home(){
   const L = await lectures(); const by = {};
   L.forEach(l=>{ (by[l.subject]=by[l.subject]||[]).push(l); });
   const tot = k => L.reduce((a,l)=>a+(l[k]||0),0);
   const subs = Object.keys(by).sort();
-  let h = '<nav class="schips" aria-label="Jump to a subject">' + subs.map(s=>'<button type="button" data-g="g-'+slugS(s)+'">'+(ICON[s]||'📘')+' '+esc(s)+'</button>').join('') + '</nav>';
+  let h = '<nav class="schips" aria-label="Jump to a subject"><button type="button" class="sca l" aria-label="Scroll left">‹</button>' + subs.map(s=>'<button type="button" data-g="g-'+slugS(s)+'">'+(ICON[s]||'📘')+' '+esc(s)+'</button>').join('') + '<button type="button" class="sca r" aria-label="Scroll right">›</button></nav>';
   h += '<section class="hero"><div class="hi">'+hello()+'</div><h1>Ready to practise?</h1><p>Questions for every GNT lecture: what the doctors stressed, plus real past-exam questions from the Gift. Tap an answer and see right away if it’s right and why.</p>'
     + '<div class="stats"><span><b>'+L.length+'</b> lectures</span><span><b>'+tot('mcq')+'</b> MCQs</span><span><b>'+tot('gift')+'</b> from the Gift</span></div></section>';
   const r = lastRun();
@@ -442,9 +488,10 @@ async function home(){
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
   app.innerHTML = h;
-  syncWire(); fillReviewCard(); installHint();
+  GNTWide.split('.hero', '.duo,.synccard,.how', '.schips');
+  syncWire(); fillReviewCard(); installHint(); chipArrows(app.querySelector('.schips'));
   const q = document.getElementById('q');
-  document.querySelectorAll('.schips button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.schips button[data-g]').forEach(b => b.onclick = () => {
     if(q && q.value){ q.value = ''; q.oninput(); }
     const g = document.getElementById(b.dataset.g); if(g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if(q) q.oninput = () => { const v = q.value.trim().toLowerCase();
