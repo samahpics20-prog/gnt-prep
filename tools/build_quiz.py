@@ -2,7 +2,10 @@
 """build_quiz.py <exam plain html> <out json> <subject> <lecture title> <notes doc url>
 Turns an Exam Prep plain-HTML file (the pipeline's exam.html / plain.html) into quiz data for the
 GNT Prep site. No rewriting: stems, options, answers and explanations are copied as they are.
-Matching-table rows become quick MCQs. SAQs become flip cards."""
+Matching-table rows become quick MCQs. SAQs become flip cards.
+An MCQ's "Why not the others:" paragraph (after its Answer line: one "X. reason" line per wrong option, split by <br>)
+becomes w = {option text: reason}, keyed by text so it follows the options when the site shuffles them.
+Matching rows get w built from the table itself: each wrong option says which row it belongs to."""
 import json, re, sys, random, hashlib
 from bs4 import BeautifulSoup
 
@@ -90,13 +93,20 @@ while i < len(els):
                     j += 1
                     if ans is not None:
                         break
+                w = {}
+                if opts and ans and j < len(els) and els[j].name == "p" and text(els[j]).lower().startswith("why not the others"):
+                    for ln in [clean(BeautifulSoup(x, "html.parser").get_text(" ")) for x in re.split(r"<br\s*/?>", els[j].decode_contents())]:
+                        mw = re.match(r"^([A-H])[.)]\s+(.*)", ln)
+                        if mw and "ABCDEFGH".index(mw.group(1)) < len(opts) and mw.group(2).strip():
+                            w[opts["ABCDEFGH".index(mw.group(1))]] = mw.group(2).strip()
+                    j += 1
                 if opts and ans:
                     letters = re.findall(r"[A-H]", ans)
                     a = "ABCDEFGH".index(letters[0])
                     if len(letters) > 1:
                         expl = "(" + " and ".join(letters) + " are both accepted.) " + expl
                     items.append({"id": qid(lecture, "mcq", stem), "k": "mcq", "p": prio, "part": part, "q": stem,
-                                  "o": opts, "a": a, "e": expl, "n": nts, **{k: v for k, v in info.items() if v}})
+                                  "o": opts, "a": a, "e": expl, "n": nts, **({"w": w} if w else {}), **{k: v for k, v in info.items() if v}})
                 i = j; continue
             if kind == "SAQ":
                 bullets, nts, j = [], "", i + 1
@@ -147,6 +157,8 @@ while i < len(els):
                         body = pairs
                     else:
                         rights = list(dict.fromkeys(r[-1] for r in body))
+                    owner = {}
+                    for r in body: owner.setdefault(r[-1], []).append(" · ".join(r[:-1]))
                     rnd = random.Random(qid(lecture, stem))
                     for r in body:
                         right = r[-1]
@@ -159,6 +171,7 @@ while i < len(els):
                         q = f"{stem} — {left}" if stem else left
                         items.append({"id": qid(lecture, "match", left, right), "k": "mcq", "p": prio, "part": part,
                                       "q": q, "o": opts, "a": 0, "e": f"{left} → {right}.", "n": nts, "m": 1,
+                                      "w": {x: ("Goes with " + " / ".join(owner[x]) + "." if owner.get(x) else "Not used: it doesn't match any of them.") for x in opts[1:]},
                                       **{k: v for k, v in info.items() if v}})
                 i = j; continue
     i += 1
