@@ -167,7 +167,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .schips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:13.5px;font-weight:700;white-space:nowrap}
 .schips button:active{background:var(--accent-soft)}
 .schips .sca{display:none;position:sticky;z-index:2;flex:none;width:38px;min-height:36px;padding:0;border-radius:999px;font-size:18px;font-weight:800;color:var(--accent);background:var(--surface-2);box-shadow:0 0 0 8px var(--surface)}
-.schips .sca.l{left:0}.schips .sca.r{right:0;margin-left:auto}
+.schips .sca.l{left:0;box-shadow:0 0 0 8px var(--surface),-20px 0 0 8px var(--surface)}.schips .sca.r{right:0;margin-left:auto;box-shadow:0 0 0 8px var(--surface),20px 0 0 8px var(--surface)}
 @media (hover:hover) and (pointer:fine){.schips.ov .sca{display:inline-grid;place-items:center}.schips.ov.st .sca.l,.schips.ov.en .sca.r{visibility:hidden}}
 /* laptops, desktops and tablets held sideways: two columns */
 @media (min-width:1000px){
