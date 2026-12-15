@@ -177,6 +177,19 @@ window.GNTMock = (function () {
     save(); window.scrollTo(0, top ? 0 : y);
   }
   function go(k) { if (k < 0 || k >= st.items.length) return; st.i = k; st.grid = false; st.phase = 'run'; draw(true); }
+  // keys, as in the quizzes: A-D or 1-4 pick an option (the same key again clears it in an exam); Space/Enter go on once
+  // answered; right/left arrows move (right on the last question opens the review); F flags
+  document.addEventListener('keydown', e => {
+    if (!st || st.phase !== 'run' || !root || !document.body.contains(root) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const x = st.items[st.i], k = e.key.toLowerCase(), n = st.items.length;
+    let idx = k.length === 1 ? L.toLowerCase().indexOf(k) : -1; if (/^[1-9]$/.test(k)) idx = +k - 1;
+    const fwd = () => { if (st.i < n - 1) go(st.i + 1); else { st.phase = 'check'; draw(true); } };
+    if (idx >= 0 && idx < x.o.length) { e.preventDefault(); if (st.instant && x.pick !== null) return; x.pick = st.instant ? idx : (x.pick === idx ? null : idx); draw(false); }
+    else if ((k === ' ' || k === 'enter') && x.pick !== null) { e.preventDefault(); fwd(); }
+    else if (k === 'arrowright') { e.preventDefault(); fwd(); }
+    else if (k === 'arrowleft') { e.preventDefault(); go(st.i - 1); }
+    else if (k === 'f') { e.preventDefault(); x.flag = !x.flag; draw(false); }
+  });
   function timerEl() {
     if (st.instant) return h('span', { cls: 'mtimer', id: 'mtimer', title: 'Time taken' }, ['⏱ ' + fmt(st.elapsed)]);
     const left = st.deadline - Date.now();
