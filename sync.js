@@ -262,8 +262,15 @@ window.GNTSync = (function () {
     window.addEventListener('online', sync);
   }
 
+  // an authenticated call to the database (path under documents/); what each account may read is decided by the database rules
+  async function api(path, opt) {
+    opt = opt || {};
+    const h = Object.assign({ Authorization: 'Bearer ' + await idToken() }, opt.body ? { 'Content-Type': 'application/json' } : {});
+    return fetch(FS.replace(/users\/$/, '') + path, { method: opt.method || 'GET', cache: 'no-store', headers: h, body: opt.body });
+  }
+
   return {
-    start, sync, signOut,
+    start, sync, signOut, api,
     signUp: (u, p) => enter('signup', u, p),
     logIn: (u, p) => enter('login', u, p),
     user: () => { const a = acct(); return a ? a.u : null; },

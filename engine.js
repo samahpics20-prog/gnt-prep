@@ -84,6 +84,7 @@ window.runQuiz = function (D, root, hooks) {
   }
   function notesLink(x) {
     if (x.n && /not covered/i.test(x.n)) return h('div', { cls: 'muted', style: 'margin-top:10px' }, ['Not in this year’s notes.']);
+    if (window.GNTX && GNTX.notesLink) { try { const el = GNTX.notesLink(x, D); if (el) return el; } catch (err) { } }
     const nu = x.notes || D.notes;
     if (!nu || !x.n) return null;
     return h('a', { cls: 'notes', href: nu, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + x.n + ' ↗']);

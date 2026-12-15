@@ -70,6 +70,14 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .nums{display:flex;gap:8px}.nums div{flex:1;background:var(--bg-neutral);border-radius:12px;padding:8px 10px}
 .nums b{display:block;font-size:18px;font-weight:800}.nums span{font-size:12px;color:var(--text-secondary)}
 .sech{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-secondary);margin:22px 2px 6px}
+.modes3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:9px 0}
+.m3{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:18px;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow);text-align:left;min-height:132px;font:inherit;color:inherit;font-weight:400;margin:0}
+.m3 .e{font-size:22px;line-height:1.2}.m3 b{font-size:14.5px;line-height:1.2;font-weight:800}.m3>span:not(.e):not(.st){font-size:12px;color:var(--text-secondary);line-height:1.3}
+.m3 i{margin-top:auto;font-style:normal;font-size:11.5px;font-weight:800;color:var(--accent,#2563EB)}
+.m3.p1{background:linear-gradient(150deg,#FFFBEB,#FEF3C7);border-color:#FDE68A}.m3 .st{font-size:9.5px;font-weight:800;color:#92400E;background:#FDE68A;border-radius:6px;padding:1px 6px;letter-spacing:.02em}
+.m3.off{opacity:.55;box-shadow:none}
+@media (prefers-color-scheme:dark){.m3.p1{background:linear-gradient(150deg,#2B2108,#3A2C0A);border-color:#5C4510}.m3.p1 .st{background:#5C4510;color:#FDE68A}}
+@media (max-width:360px){.m3{padding:10px}.m3 b{font-size:13.5px}}
 .mode{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin:9px 0;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow);font-weight:400}
 .mode .mi{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--bg-neutral)}
 .mode .tx{flex:1;min-width:0}.mode .tx b{display:block;font-size:16px;font-weight:800}
@@ -311,9 +319,9 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261215b"></script>
+<script src="engine.js?v=20261216a"></script>
 <script src="mock.js?v=20261215a"></script>
-<script src="sync.js?v=20261215c"></script>
+<script src="sync.js?v=20261216a"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
 const app = document.getElementById('app');
@@ -388,12 +396,12 @@ function syncWire(){
     go.onclick = async () => { go.disabled=true; msg.className='syncmsg'; msg.textContent = kind==='signup'?'Creating your account…':'Logging in…';
       const r = await (kind==='signup' ? GNTSync.signUp(u.value, p.value) : GNTSync.logIn(u.value, p.value));
       go.disabled=false; msg.className='syncmsg '+(r.ok?'good':'bad'); msg.textContent=r.msg;
-      if(r.ok) setTimeout(()=>{ if(location.hash.replace(/^#\/?/,'')==='') home(); }, 1200); };
+      if(r.ok){ loadExt(); setTimeout(()=>{ if(location.hash.replace(/^#\/?/,'')==='') home(); }, 1200); } };
   });
   const x=document.getElementById('acctx'); if(x) x.onclick=()=>{ GNTSync.hidePrompt(); home(); };
   const open=document.getElementById('acctopen'); if(open) open.onclick=()=>{ const b=document.getElementById('acctbot'); b.style.display = b.style.display==='none'?'':'none'; };
   const so=document.getElementById('acctout'); if(so) so.onclick=async()=>{ if(!so.dataset.sure){ so.dataset.sure=1; so.textContent='Tap again to sign out'; return; }
-    so.disabled=true; so.textContent='Signing out…'; const r=await GNTSync.signOut(); if(r.ok) home(); else { so.disabled=false; so.textContent='Sign out'; delete so.dataset.sure; const st=document.getElementById('syncst'); if(st) st.textContent=r.msg; } };
+    so.disabled=true; so.textContent='Signing out…'; const r=await GNTSync.signOut(); if(r.ok){ if(window.GNTX) location.replace(location.pathname); else home(); } else { so.disabled=false; so.textContent='Sign out'; delete so.dataset.sure; const st=document.getElementById('syncst'); if(st) st.textContent=r.msg; } };
   syncStatus();
 }
 async function home(){
@@ -453,18 +461,20 @@ async function lecture(slug, tab){
     + '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!saq+'" class="'+(saq?'':'on')+'" onclick="location.replace(\'#/'+slug+'\')">MCQs<span class="tc">'+nM+'</span></button>'
     + '<button type="button" role="tab" aria-selected="'+saq+'" class="'+(saq?'on':'')+'" onclick="location.replace(\'#/'+slug+'/saq\')">SAQs<span class="tc">'+nS+'</span></button></div>'
     + '<div class="sech">Choose how to practise</div>';
-  const card = (mode, cls, title, desc, extra) => {
+  const tile = (mode, cls, ic, title, desc, tag) => {
     const full = P+mode, r = run(slug, full);
-    const status = r ? '▶ Resume · question '+(r.pos+1)+' of '+r.total : (b[full]!==undefined ? 'Best so far: '+b[full]+'%' : '');
-    return '<button class="mode'+cls+'" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">'+MODES[mode][0]+'</span><span class="tx"><b>'+title+(extra||'')+'</b><span>'+desc+'</span>'+(status?'<i>'+status+'</i>':'')+'</span><span class="chev">›</span></button>';
+    const status = r ? '▶ Resume · '+(r.pos+1)+'/'+r.total : (b[full]!==undefined ? 'Best '+b[full]+'%' : '');
+    return '<button class="m3'+cls+'" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="e">'+ic+'</span>'+(tag||'')+'<b>'+title+'</b><span>'+desc+'</span>'+(status?'<i>'+status+'</i>':'')+'</button>';
   };
-  if(G.length + S) h += card('p1', ' gift', 'Priority 1',
-    (G.length ? 'All '+G.length+' Gift question'+(G.length===1?'':'s')+' + '+S+' he stressed that '+(S===1?'isn’t':'aren’t')+' in the Gift' : 'What the doctor stressed') + ' · '+pl(G.length+S), '<span class="rec">Start here</span>');
-  if(G.length) h += card('gift', '', 'Gift questions', 'Every past-exam question: '
-    + [gs ? gs+' he stressed' : '', gn ? gn+' he didn’t stress' : '', go ? go+' not in this year’s lectures' : ''].filter(Boolean).join(' · ') + ' · '+pl(G.length));
-  else h += '<div class="mode off"><span class="mi">🎁</span><span class="tx"><b>Gift questions</b><span>'+(saq?'No past-exam SAQs for this lecture':'No Gift questions for this lecture')+'</span></span></div>';
-  h += card('all', '', 'Everything', 'Every '+word+', most important first · '+pl(its.length));
-  if(mis) h += card('mistakes', '', 'My mistakes', 'The ones you got wrong. Get them right to clear them · '+pl(mis));
+  h += '<div class="modes3">';
+  h += (G.length + S) ? tile('p1', ' p1', '⭐', 'Priority 1', pl(G.length+S)+' · '+(G.length ? 'all Gift + what he stressed' : 'what he stressed'), '<span class="st">START HERE</span>')
+    : '<div class="m3 off"><span class="e">⭐</span><b>Priority 1</b><span>Nothing marked for this lecture</span></div>';
+  h += G.length ? tile('gift', '', '🎁', 'Gift questions', pl(G.length)+' from past exams')
+    : '<div class="m3 off"><span class="e">🎁</span><b>Gift questions</b><span>'+(saq?'No past-exam SAQs':'No Gift questions')+'</span></div>';
+  h += tile('all', '', '📚', 'Everything', pl(its.length)+', most important first');
+  h += '</div>';
+  if(mis){ const full = P+'mistakes', r = run(slug, full);
+    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>The ones you got wrong. Get them right to clear them · '+pl(mis)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h;
   fcBox(slug);
@@ -857,8 +867,25 @@ async function cardsPage(slug){
   b.onclick = () => { el.classList.toggle('hidea'); b.textContent = el.classList.contains('hidea') ? '👀 Show the answers' : '🙈 Hide the answers'; };
   el.addEventListener('click', e => { const t = e.target.closest('.b'); if(t && el.classList.contains('hidea')) t.style.filter = t.style.filter ? '' : 'none'; });
 }
+let extWait = null;
+function loadExt(){
+  if(window.GNTX || extWait || !window.GNTSync || !GNTSync.user() || !GNTSync.api) return extWait || Promise.resolve();
+  extWait = (async () => {
+    try{
+      const r = await GNTSync.api('app/ext'); if(!r.ok) return;
+      const f = (await r.json()).fields || {}, code = f.code && f.code.stringValue; if(!code) return;
+      await new Promise(res => { const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([code], {type:'text/javascript'})); s.onload = s.onerror = res; document.head.appendChild(s); });
+    }catch(e){}
+  })().finally(() => { extWait = null; });
+  return extWait;
+}
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  if(parts[0]==='x'){ window.scrollTo(0,0);
+    (window.GNTX ? Promise.resolve() : loadExt()).then(() => window.GNTX ? GNTX.route(parts) : location.replace('#/'))
+      .catch(()=>{ app.innerHTML='<div class="empty">Couldn’t load this. Check your connection and try again.<br><br><a class="back" href="#/">‹ All lectures</a></div>'; });
+    return; }
+  if(window.GNTX && GNTX.leave) GNTX.leave();
   window.scrollTo(0,0);
   splitOldProgress();
   const job = parts[0]==='subject' ? (parts.length===2 || parts.length===3 && parts[2]==='saq' ? subjectHome(parts[1], parts[2]) : subjectRun(parts[1], parts[2], parts[3]==='new'))
@@ -867,11 +894,12 @@ function route(){
     : parts[0]==='stats' ? statsPage()
     : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? cardsPage(parts[0]) : quiz(parts[0], parts[1]);
   job
+    .then(()=>{ if(window.GNTX && GNTX.after) GNTX.after(parts); })
     .catch(()=>{ app.innerHTML='<div class="empty">Couldn’t load this. Check your connection and try again.<br><br><a class="back" href="#/">‹ All lectures</a></div>'; });
 }
 const setTopH = () => { const t = document.querySelector('.top'); if(t) document.documentElement.style.setProperty('--toph', t.offsetHeight+'px'); };
 setTopH(); window.addEventListener('resize', setTopH);
-window.addEventListener('hashchange', route); route();
+window.addEventListener('hashchange', route); route(); loadExt();
 if(window.GNTSync){
   GNTSync.on(syncStatus);
   setInterval(syncStatus, 30000);
