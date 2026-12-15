@@ -9,7 +9,8 @@ is picture 6 of the right deck.
       need.tsv lines:   slug<TAB>slide file                       one slide file (as before)
                         slug<TAB>MULTI<TAB>file1|file2...          built from several slide files
                         slug<TAB>REV<TAB>slugA,slugB...            a revision (lectures.json "rv"): reuses their pictures
-      MULTI and REV lectures are redone when their Notes doc changes (their topics are matched to decks by text).
+      MULTI and REV lectures are redone when their slide files change (a revision also when a lecture it revises
+      gets new pictures). Edits to a Notes doc don't count: edited docs are not published in the reader.
   plan <need.tsv> <md folder> [<manifest.json>]        -> plan.json
       md folder holds the staged slide files (.md) named in need.tsv (for REV lines, the files listed by "STAGE").
       Per lecture: the deck(s) to render (path, root 446 / 445 / WA, range, expect or min, picture prefix), or
@@ -49,11 +50,11 @@ def need(man_path, tsv, lec_path=None):
         if len(names) == 1:
             if e and e.get('md') == names[0] and not e.get('src'): continue
             out.append(slug + '\t' + names[0]); redo.add(slug); print('NEED', slug, names[0]); continue
-        if e and sorted(e.get('src') or []) == sorted(names) and (not mod or e.get('mod') == mod): continue
+        if e and sorted(e.get('src') or []) == sorted(names): continue
         out.append(slug + '\tMULTI\t' + '|'.join(names)); redo.add(slug); print('NEED', slug, 'MULTI', ' + '.join(names))
     for slug, mod in revs:
         e = man.get(slug)
-        if e and e.get('rv') == rvs[slug] and (not mod or e.get('mod') == mod) and not (redo & set(rvs[slug])): continue
+        if e and e.get('rv') == rvs[slug] and not (redo & set(rvs[slug])): continue
         out.append(slug + '\tREV\t' + ','.join(rvs[slug])); print('NEED', slug, 'REV', ','.join(rvs[slug]))
         for r in rvs[slug]:
             for d in decks_of(man, r):
