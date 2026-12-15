@@ -260,6 +260,10 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .hist{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:6px 14px;margin:10px 0}
 .hist div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}.hist div:last-child{border-bottom:0}
 .how2{font-size:13.5px;color:var(--text-secondary);padding-left:18px;line-height:1.7}
+.syncask .bonus{display:flex;gap:10px;align-items:flex-start;margin:8px 0 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(150deg,#F5F3FF,#EDE9FE);border:1px solid #DDD6FE;color:#3B0764;font-size:13.5px;line-height:1.4}
+.syncask .bonus b{display:inline;font-size:13.5px;margin:0}.syncask .bonus>span:first-child{font-size:20px;line-height:1.1}
+.bonus2{display:block;margin-top:4px;font-size:13px;font-weight:800;color:#6D28D9}
+@media (prefers-color-scheme:dark){.syncask .bonus{background:linear-gradient(150deg,#1E1236,#2A1748);border-color:#3B2370;color:#EDE9FE}.bonus2{color:#C4B5FD}}
 .syncask{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:14px 0 0;box-shadow:var(--shadow);position:relative}
 .syncask b{display:block;font-size:15px;margin-right:26px}.syncask .muted{font-size:13px}
 .syncask .x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:18px;color:var(--text-secondary);padding:4px 8px;cursor:pointer}
@@ -415,7 +419,7 @@ async function home(){
   const r = lastRun();
   if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="ic">▶️</span><span class="tx"><b>Continue where you left off</b><span>'+esc(r.lecture||'')+' · '+esc(r.title||'')+' · question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
   if(window.GNTSync && !GNTSync.user() && !GNTSync.promptHidden())
-    h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
+    h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="bonus"><span>📖</span><span><b>Bonus: the lecture notes.</b> With an account you can read the full notes for every lecture, in short pages linked to the questions.</span></div><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
   const mc = window.GNTMock && GNTMock.current();
   const MOCKC = '<a class="mck" href="#/mock"><span class="ic">📝</span><b>Mock midterm</b>'+(mc?'<span class="ln">▶ Resume: question '+(mc.i+1)+' of '+mc.items.length+'</span><span class="go"><span>Resume mock</span></span>':'<span class="ln">60 MCQs from all midterm lectures</span><span class="ln">1 h 30 min</span><span class="go"><span>Start mock</span></span>')+'</a>';
   h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div><div id="inst"></div>';
@@ -434,7 +438,7 @@ async function home(){
   h += '</div>';
   if(window.GNTSync){ const me = GNTSync.user();
     h += me ? '<div class="synccard"><div class="sctop">☁️ <span>Signed in as</span><span class="cd">'+esc(me)+'</span><button class="cp" id="acctout">Sign out</button></div><div class="muted">Your progress is backed up automatically. Log in with this username on any phone to get it back.</div><div class="muted" id="syncst"></div></div>'
-      : GNTSync.promptHidden() ? '<div class="synccard"><button class="lnk" id="acctopen" style="margin:0">☁️ Create an account or log in to back up your progress</button><div id="acctbot" style="display:none">'+acctForm('bot')+'</div></div>' : ''; }
+      : GNTSync.promptHidden() ? '<div class="synccard"><button class="lnk" id="acctopen" style="margin:0">☁️ Create an account or log in to back up your progress<span class="bonus2">📖 Bonus: it unlocks the lecture notes</span></button><div id="acctbot" style="display:none">'+acctForm('bot')+'</div></div>' : ''; }
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
   app.innerHTML = h;
