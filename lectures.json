@@ -144,6 +144,24 @@
   "fc": 47
  },
  {
+  "slug": "biochemistry-l9",
+  "subject": "Biochemistry",
+  "lecture": "L.9 Biochemical aspects of bile acids and salts",
+  "mcq": 40,
+  "cards": 9,
+  "gift": 13,
+  "fc": 26
+ },
+ {
+  "slug": "biochemistry-l10",
+  "subject": "Biochemistry",
+  "lecture": "L.10 Liver function test",
+  "mcq": 69,
+  "cards": 13,
+  "gift": 14,
+  "fc": 40
+ },
+ {
   "slug": "embryology-l1",
   "subject": "Embryology",
   "lecture": "L.1 Embryology of the pancreas and small intestine",
@@ -178,6 +196,33 @@
   "cards": 12,
   "gift": 13,
   "fc": 36
+ },
+ {
+  "slug": "haematology-l3",
+  "subject": "Haematology",
+  "lecture": "L.3 Approach to haemolysis",
+  "mcq": 60,
+  "cards": 11,
+  "gift": 10,
+  "fc": 35
+ },
+ {
+  "slug": "haematology-l4",
+  "subject": "Haematology",
+  "lecture": "L.4 Haemoglobinopathies",
+  "mcq": 69,
+  "cards": 13,
+  "gift": 20,
+  "fc": 47
+ },
+ {
+  "slug": "haematology-l5",
+  "subject": "Haematology",
+  "lecture": "L.5 Bleeding disorders",
+  "mcq": 63,
+  "cards": 13,
+  "gift": 19,
+  "fc": 30
  },
  {
   "slug": "histology-l1",
