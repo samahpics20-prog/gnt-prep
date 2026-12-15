@@ -14,7 +14,10 @@ title = re.sub(r"\s{2,}", ": ", base.strip())
 
 def slugify(s): return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", s.lower())).strip("-")
 nums = re.findall(r"L\.(\d+)", title)
-slug = slugify(subject) + "-" + "-".join("l" + n for n in nums) if nums else slugify(subject + " " + title)[:60].strip("-")
+rev = re.match(r"\s*Rev\.\s*(\d+)", title)      # a revision lecture: "Rev.1 L.1 & L.2 ..." -> <subject>-rev1-l1-l2
+cont = re.search(r"\(continued(?:\s*(\d+))?\)", title, re.I)   # "L.8 ... (continued)" -> <subject>-l8-cont, never the L.8 page
+slug = (slugify(subject) + ("-rev" + rev.group(1) if rev else "") + "-" + "-".join("l" + n for n in nums) if nums else slugify(subject + " " + title)[:60].strip("-")) \
+    + (("-cont" + (cont.group(1) or "")) if cont and nums else "")
 
 tmp = tempfile.mktemp(suffix=".json")
 r = subprocess.run([sys.executable, "-I", os.path.join(here, "build_quiz.py"), exam, tmp, subject, title,
@@ -38,6 +41,10 @@ if nop: probs.append(f"{nop} questions outside a Priority section")
 if not d["items"]: probs.append("no questions found")
 if probs:
     os.remove(tmp); sys.exit("ERROR: " + "; ".join(probs))
+lp = os.path.join(site, "lectures.json")
+same = [x for x in (json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else []) if x["slug"] == slug and x["lecture"] != title]
+if same:   # never replace another lecture's page (its questions and everyone's progress on them)
+    os.remove(tmp); sys.exit(f'ERROR: the site address {slug} already belongs to "{same[0]["lecture"]}"; this lecture was not added and that lecture is untouched. Rename the recording (a continuation ends with "(continued)").')
 os.replace(tmp, os.path.join(site, f"q-{slug}.json"))
 
 lp = os.path.join(site, "lectures.json")

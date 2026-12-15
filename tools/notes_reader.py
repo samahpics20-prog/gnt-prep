@@ -226,7 +226,10 @@ def site_slug(subject, base):   # exactly as quiz_add.py
     title = re.sub(r"\s{2,}", ": ", base.strip())
     sl = lambda s: re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", s.lower())).strip("-")
     nums = re.findall(r"L\.(\d+)", title)
-    return sl(subject) + "-" + "-".join("l" + n for n in nums) if nums else sl(subject + " " + title)[:60].strip("-")
+    rev = re.match(r"\s*Rev\.\s*(\d+)", title)
+    cont = re.search(r"\(continued(?:\s*(\d+))?\)", title, re.I)
+    return (sl(subject) + ("-rev" + rev.group(1) if rev else "") + "-" + "-".join("l" + n for n in nums) if nums else sl(subject + " " + title)[:60].strip("-")) \
+        + (("-cont" + (cont.group(1) or "")) if cont and nums else "")
 
 
 def match(repo, doc_title):
