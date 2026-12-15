@@ -80,6 +80,7 @@ window.runQuiz = function (D, root, hooks) {
     if (!x.gift && x.p === 1) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it · not in the Gift']));
     if (x.giftonly) r.appendChild(h('span', { cls: 'chip' }, ['Gift only · not in this year’s lectures']));
     if (x.own) r.appendChild(h('span', { cls: 'chip own' }, ['⭐ The doctor’s own question']));
+    if (x.uns) r.appendChild(h('span', { cls: 'chip uns' }, ['🚩 Unsure · you flagged it in a mock']));
     if (x.nm) { const c = h('span', { cls: 'chip nm' }, ['📅 Not in the midterm']); c.title = x.nm; r.appendChild(c); }
     return r.childNodes.length ? r : null;
   }
@@ -165,6 +166,17 @@ window.runQuiz = function (D, root, hooks) {
         const wn = whyNot(x); if (wn) fb.appendChild(wn);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
+        // an Unsure question (flagged in a mock) answered right: was it known, or a lucky pick?
+        if (x.uns && ok && hooks.onSure) {
+          const sb = h('div', { cls: 'surebox' + (x.sure ? ' done' : '') });
+          if (!x.sure) {
+            sb.appendChild(h('div', { cls: 'sh' }, ['Right ✓  Were you sure this time?']));
+            sb.appendChild(h('div', { cls: 'sbb' }, [
+              btn('', () => { x.sure = 'yes'; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>remove the flag</span>' }),
+              btn('', () => { x.sure = 'no'; hooks.onSure(x, false); draw(false); }, { cls: 'sn', html: 'Not really<span>keep practising it</span>' })]));
+          } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? '✓ Flag removed. It’s off your Unsure list.' : '🚩 Kept on your Unsure list. It will come back.']));
+          c.appendChild(sb);
+        }
       }
     } else {
       if (!x.shown) {

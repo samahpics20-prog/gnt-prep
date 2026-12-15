@@ -4,7 +4,12 @@
    it is picked and a stopwatch counts the time taken. A past mock can be redone with the same questions (st.redo). */
 window.GNTMock = (function () {
   const L = "ABCDEFGH";
-  const K_CUR = 'gntp_mock_cur', K_SEEN = 'gntp_mock_seen', K_HIST = 'gntp_mock_hist';
+  const K_CUR = 'gntp_mock_cur', K_SEEN = 'gntp_mock_seen', K_HIST = 'gntp_mock_hist', K_HDEL = 'gntp_mock_hdel';
+  // K_HDEL {c: cleared-at time, x: {mock at: deleted-at}}: past mocks the person deleted (hidden everywhere, kept out by sync)
+  const hdel = () => Object.assign({ c: 0, x: {} }, ls(K_HDEL, {}) || {});
+  const hidden = (D, at) => at <= (D.c || 0) || !!(D.x || {})[at];
+  const hist = () => { const D = hdel(); return (ls(K_HIST, []) || []).filter(x => x && x.at && !hidden(D, x.at)); };
+  const lastMock = () => { const l = ls('gntp_mock_last', null); return l && l.result && hidden(hdel(), l.result.at) ? null : l; };
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const norm = s => String(s).toLowerCase().replace(/\W+/g, '');
@@ -159,7 +164,7 @@ window.GNTMock = (function () {
     qs = rand(qs).map(x => {
       const idx = rand(x.o.map((_, i) => i));
       const o0 = x.o.slice(), a0 = x.a; // a fresh copy: the original order, even when it comes from a past mock
-      return Object.assign({}, x, { o: idx.map(i => o0[i]), a: idx.indexOf(a0), pick: null, flag: false });
+      return Object.assign({}, x, { o: idx.map(i => o0[i]), a: idx.indexOf(a0), oi: idx, pick: null, flag: false });
     });
     const now = Date.now();
     return { v: 1, title: cfg.title, minutes: cfg.minutes, startedAt: now, deadline: opt.instant ? null : now + cfg.minutes * 60000,
@@ -301,15 +306,39 @@ window.GNTMock = (function () {
     st.phase = 'done'; st.filter = 'wrong';
     if (!st.redo) { const seen = ls(K_SEEN, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(K_SEEN, seen); } // a redo uses no new questions
     const hist = ls(K_HIST, []);
-    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id) });
+    // q: one row per question [id, lecture slug, picked option in its original order (-1 none, -2 not known), flagged, right]
+    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id),
+      q: st.items.map(q => [q.id, q.slug, q.pick === null ? -1 : q.oi ? q.oi[q.pick] : -2, q.flag ? 1 : 0, q.pick === q.a ? 1 : 0]) });
     lsSet(K_HIST, hist.slice(0, 50));
     if (hooks.onMistakes) {
-      const by = {}; st.items.forEach(q => { if (q.pick === null) return; (by[q.slug] = by[q.slug] || { wrong: [], right: [] })[q.pick === q.a ? 'right' : 'wrong'].push(q.id); });
+      // wrong -> My mistakes; flagged and right (or flagged and not answered) -> Unsure; right and not flagged -> sure
+      const by = {}; st.items.forEach(q => { const b = by[q.slug] = by[q.slug] || { wrong: [], right: [], uns: [], sure: [] };
+        if (q.pick !== null && q.pick !== q.a) b.wrong.push(q.id);
+        else if (q.flag) { b.uns.push(q.id); if (q.pick !== null) b.right.push(q.id); }
+        else if (q.pick !== null) { b.right.push(q.id); b.sure.push(q.id); } });
       hooks.onMistakes(by);
     }
     try { localStorage.removeItem(K_CUR); } catch (e) { }
     lsSet('gntp_mock_last', st);
     draw(true);
+  }
+  function keepFlags() {   // write an unflag back to where this mock is kept
+    if (!st.result) return;
+    const H = ls(K_HIST, []), e = H.find(x => x.at === st.result.at);
+    if (e && e.q) { const f = {}; st.items.forEach(q => { f[q.id] = q.flag ? 1 : 0; }); e.q.forEach(r => { if (r[0] in f) r[3] = f[r[0]]; }); lsSet(K_HIST, H); }
+    const l = ls('gntp_mock_last', null); if (l && l.result && l.result.at === st.result.at) lsSet('gntp_mock_last', st);
+  }
+  // a past mock, rebuilt from its saved answers and the lecture files (original option order)
+  async function fromEntry(at) {
+    const l = lastMock(); if (l && l.result && l.result.at === at) return l;
+    const e = hist().find(x => x.at === at); if (!e || !e.q) return null;
+    const lecs = await getJSON('lectures.json'), bySlug = {}; lecs.forEach(x => { bySlug[x.slug] = x; });
+    const slugs = [...new Set(e.q.map(r => r[1]))], files = {};
+    await Promise.all(slugs.map(sl => getJSON('q-' + sl + '.json').then(d => { files[sl] = d; }).catch(() => {})));
+    const items = e.q.map(r => { const d = files[r[1]]; const x = d && d.items.find(i => i.id === r[0]); if (!x) return null; const L0 = bySlug[r[1]] || {};
+      return { id: x.id, q: x.q, o: x.o.slice(), a: x.a, e: x.e, n: x.n, w: x.w || null, gift: x.gift || null, own: !!x.own, p: x.p, stressed: !!x.stressed, slug: r[1], subject: L0.subject || d.subject, lecture: L0.lecture || d.lecture, notes: d.notes,
+        pick: r[2] >= 0 ? r[2] : null, flag: !!r[3], gone: r[2] === -2, ok: !!r[4] }; }).filter(Boolean);
+    return { v: 1, title: 'Mock midterm', instant: e.practice, redo: e.redo, items, phase: 'done', filter: 'wrong', result: { right: e.right, n: e.n, pct: e.pct, used: (e.secs || (e.mins || 0) * 60) * 1000, at: e.at }, past: 1 };
   }
   function ring(p) {
     const r = 46, c = 2 * Math.PI * r, off = c * (1 - p / 100);
@@ -318,7 +347,7 @@ window.GNTMock = (function () {
   function drawResult() {
     const R = st.result;
     const msg = R.pct >= 85 ? 'Excellent. Exam-ready on these.' : R.pct >= 70 ? 'Good. Review the ones you missed.' : R.pct >= 50 ? 'Getting there. The review below will help.' : 'Keep going. Use the review and the notes links.';
-    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + 'Mock midterm' + (st.instant ? ' · practice' : '') + (st.redo ? ' · redo' : '') + ' · finished']), ring(R.pct), h('div', { cls: 'summsg' }, [msg]),
+    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + 'Mock midterm' + (st.instant ? ' · practice' : '') + (st.redo ? ' · redo' : '') + (st.past ? ' · ' + new Date(R.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + new Date(R.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ' · finished')]), ring(R.pct), h('div', { cls: 'summsg' }, [msg]),
       h('div', { cls: 'mets' }, [h('div', { cls: 'met' }, [h('b', null, [R.right + ' / ' + R.n]), h('span', null, ['correct'])]),
         h('div', { cls: 'met' }, [h('b', null, [fmt(R.used)]), h('span', null, [st.instant ? 'time taken' : 'time used'])])])]));
     // by subject
@@ -329,14 +358,21 @@ window.GNTMock = (function () {
       sb.appendChild(h('div', { cls: 'srow' }, [h('span', { cls: 'sn' }, [s]), h('span', { cls: 'sbar' }, [h('i', { style: 'width:' + p + '%' })]), h('span', { cls: 'sv' }, [r + '/' + n])]));
     });
     root.appendChild(sb);
+    const fl = st.items.filter(q => q.flag), flR = fl.filter(q => q.pick !== null && q.pick === q.a).length, flW = fl.filter(q => q.pick !== null && q.pick !== q.a).length, flN = fl.length - flR - flW;
+    if (fl.length) root.appendChild(h('div', { cls: 'flagsum' }, [h('div', { cls: 'fh' }, ['🚩 Your ' + fl.length + ' flagged question' + (fl.length > 1 ? 's' : '')]),
+      h('div', { cls: 'fm' }, [h('div', null, [h('b', { cls: 'u' }, [String(flR + flN)]), h('span', null, [flN ? 'right or not answered, so unsure' : 'right, but unsure'])]), h('div', null, [h('b', { cls: 'w' }, [String(flW)]), h('span', null, ['wrong'])])]),
+      h('div', { cls: 'fx' }, [(flR + flN ? 'The ' + (flR + flN) + ' you didn’t get wrong are saved to Unsure in your weak spots, so you practise them again. ' : '') + (flW ? 'Wrong ones are in My mistakes. ' : '') + 'Flagged one by accident? Unflag it in the review below.'])]));
     root.appendChild(h('div', { cls: 'sumbtns' }, [btn('📝 Start another mock', () => hooks.onNew && hooks.onNew(), { cls: 'primary wide' }), btn('Back to home', () => hooks.onHome && hooks.onHome(), { cls: 'wide ghost' })]));
     // review
     const wrong = st.items.filter(q => q.pick !== q.a).length;
-    const tabs = h('div', { cls: 'tabs' }, [btn('Wrong (' + wrong + ')', () => { st.filter = 'wrong'; draw(false); }, { cls: st.filter === 'wrong' ? 'on' : '' }), btn('All (' + st.items.length + ')', () => { st.filter = 'all'; draw(false); }, { cls: st.filter === 'all' ? 'on' : '' })]);
+    const tabs = h('div', { cls: 'tabs' }, [btn('Wrong (' + wrong + ')', () => { st.filter = 'wrong'; draw(false); }, { cls: st.filter === 'wrong' ? 'on' : '' })]
+      .concat(fl.length ? [btn('🚩 Flagged (' + fl.length + ')', () => { st.filter = 'flag'; draw(false); }, { cls: st.filter === 'flag' ? 'on' : '' })] : [])
+      .concat([btn('All (' + st.items.length + ')', () => { st.filter = 'all'; draw(false); }, { cls: st.filter === 'all' ? 'on' : '' })]));
     root.appendChild(h('div', { cls: 'revh' }, ['Review · wrong answers are saved to each lecture’s “My mistakes”']));
     root.appendChild(tabs);
     st.items.forEach((q, k) => {
       if (st.filter === 'wrong' && q.pick === q.a) return;
+      if (st.filter === 'flag' && !q.flag) return;
       const c = h('div', { cls: 'qcard rq' });
       c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : null, q.gift && q.stressed ? h('span', { cls: 'chip star' }, ['📌 He stressed it too']) : !q.gift && q.p === 1 ? h('span', { cls: 'chip star' }, ['📌 He stressed it']) : null]));
       c.appendChild(h('div', { cls: 'stem' }, [q.q]));
@@ -345,7 +381,9 @@ window.GNTMock = (function () {
         const b = h('div', { cls, html: '<span class="ltr">' + (i === q.a ? '✓' : i === q.pick ? '✕' : L[i]) + '</span><span class="otx"></span>' });
         b.querySelector('.otx').textContent = o; c.appendChild(b);
       });
-      c.appendChild(feedback(q)); root.appendChild(c);
+      c.appendChild(feedback(q));
+      if (q.flag) c.appendChild(btn('🚩 Flagged · tap to unflag', () => { q.flag = false; if (hooks.onUnflag) hooks.onUnflag(q.slug, q.id); keepFlags(); draw(false); }, { cls: 'flagbtn on', style: 'margin-top:10px' }));
+      root.appendChild(c);
     });
   }
 
@@ -353,8 +391,18 @@ window.GNTMock = (function () {
     stats: poolStats,
     subject: { slugify, lectures: subjectLectures, pick: subjectPick, stats: subjectStats, items: subjectItems, seen: subjectSeen, units: subjectUnits },
     current: () => { const c = ls(K_CUR, null); return c && c.v === 1 && c.phase !== 'done' ? c : null; },
-    history: () => ls(K_HIST, []),
-    last: () => ls('gntp_mock_last', null),
+    history: hist,
+    last: lastMock,
+    hasDetail: at => { const l = lastMock(); return !!(l && l.result && l.result.at === at) || !!(hist().find(x => x.at === at) || {}).q; },
+    async reviewAt(r, hk, at) { const s2 = await fromEntry(at); if (!s2) return false; root = r; hooks = hk || {}; st = s2; draw(true); return true; },
+    deleteMock(at) { const D = hdel(); D.x = Object.assign({}, D.x, { [at]: Date.now() }); D.at = Date.now(); lsSet(K_HDEL, D); lsSet(K_HIST, (ls(K_HIST, []) || []).filter(x => x.at !== at)); },
+    clearHistory() { const D = hdel(), now = Date.now(); D.c = now; D.at = now; lsSet(K_HDEL, D); lsSet(K_HIST, []); },
+    // every past mock's answers (for the performance page); older mocks without them are counted apart
+    detail() { const out = [], l = lastMock(); let old = 0;
+      hist().forEach(e => { if (e.q) out.push(e.q.map(r => ({ id: r[0], slug: r[1], ok: !!r[4], flag: !!r[3], answered: r[2] !== -1 })));
+        else if (l && l.result && l.result.at === e.at) out.push(l.items.map(q => ({ id: q.id, slug: q.slug, ok: q.pick === q.a, flag: !!q.flag, answered: q.pick !== null })));
+        else old++; });
+      return { mocks: out, old }; },
     async start(r, hk, fresh, opt) {
       root = r; hooks = hk || {};
       st = fresh ? null : this.current();

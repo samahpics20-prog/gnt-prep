@@ -59,6 +59,9 @@ window.GNTSync = (function () {
     if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
       const o = Object.assign({}, b); for (const d in a) { const x = a[d] || {}, y = b[d] || {}; o[d] = { n: Math.max(x.n || 0, y.n || 0), r: Math.max(x.r || 0, y.r || 0), ok: Math.max(x.ok || 0, y.ok || 0) }; } return o;
     }
+    if (k === 'gntp_mock_hdel' && a && b && typeof a === 'object' && typeof b === 'object') {   // deleted past mocks: keep every deletion
+      return { c: Math.max(a.c || 0, b.c || 0), x: Object.assign({}, b.x || {}, a.x || {}), at: Math.max(a.at || 0, b.at || 0) };
+    }
     if (k === 'gntp_mock_hist' && Array.isArray(a) && Array.isArray(b)) {
       const m = new Map(); a.concat(b).forEach(x => { if (x && x.at) m.set(x.at, x); });
       return Array.from(m.values()).sort((x, y) => y.at - x.at).slice(0, 50);
