@@ -341,6 +341,25 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .qz .rq{margin:12px 0}
 .qz div.opt{display:flex;align-items:flex-start;gap:12px;margin:8px 0;padding:11px 13px;border-radius:14px;border:1.5px solid var(--border)}
 .empty{text-align:center;padding:40px 10px;color:var(--text-secondary)}
+/* weak spots card (home) */
+.weak{margin:14px 0 0;border-radius:18px;padding:14px 13px;background:linear-gradient(160deg,#FFF7ED,#FFEDD5);border:1px solid #FED7AA;color:#7C2D12;box-shadow:var(--shadow)}
+.weak .wh{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800}
+.weak .ws{font-size:12.5px;color:#9A3412;margin:3px 0 10px}
+.weak a.wi{display:flex;align-items:center;gap:10px;background:#FFFFFFCC;border:1px solid #FED7AA;border-radius:12px;padding:9px 11px;margin:6px 0;text-decoration:none;color:#7C2D12;font-size:13.5px;font-weight:700}
+.weak a.wi .wt{flex:1;min-width:0;line-height:1.3}
+.weak a.wi .wt small{display:block;font-weight:600;font-size:11.5px;color:#9A3412;opacity:.85}
+.weak .wn{min-width:24px;height:24px;border-radius:999px;background:#C2410C;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+.weak .wgo{display:block;text-align:center;margin-top:10px;border-radius:12px;padding:11px 6px;background:#C2410C;color:#fff;font-weight:800;font-size:14px;text-decoration:none}
+.weak .wsaq{display:block;text-align:center;margin-top:8px;font-size:13px;font-weight:700;color:#C2410C;text-decoration:none}
+@media (prefers-color-scheme:dark){.weak{background:linear-gradient(160deg,#2A1608,#331A0A);border-color:#5C2E0E;color:#FED7AA}.weak .ws,.weak a.wi .wt small{color:#FDBA74}.weak a.wi{background:#1F1208CC;border-color:#5C2E0E;color:#FED7AA}.weak .wsaq{color:#FDBA74}}
+/* per-lecture progress bars (lecture list) */
+.lec .lp{display:flex;gap:14px;margin-top:8px;max-width:330px}
+.lec .lp>span{flex:1;min-width:0;font-size:11px;font-weight:700;color:var(--text-secondary)}
+.lec .lp .lt{display:flex;justify-content:space-between;gap:6px}
+.lec .lp .lt i{font-style:normal;font-weight:600;opacity:.85}
+.lec .lp .lb{display:block;height:5px;border-radius:99px;background:var(--track);margin-top:3px;overflow:hidden}
+.lec .lp .lb b{display:block;height:100%;border-radius:99px;background:var(--accent);width:0}
+.lec .lp .lc .lb b{background:#22C55E}
 </style>
 </head>
 <body>
@@ -468,7 +487,7 @@ async function home(){
     h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="bonus"><span>📖</span><span><b>Bonus: the lecture notes.</b> With an account you can read the full notes for every lecture, in short pages linked to the questions.</span></div><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
   const mc = window.GNTMock && GNTMock.current();
   const MOCKC = '<a class="mck" href="#/mock"><span class="ic">📝</span><b>Mock midterm</b>'+(mc?'<span class="ln">▶ Resume: question '+(mc.i+1)+' of '+mc.items.length+'</span><span class="go"><span>Resume mock</span></span>':'<span class="ln">60 MCQs from all midterm lectures</span><span class="ln">1 h 30 min</span><span class="go"><span>Start mock</span></span>')+'</a>';
-  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div><div id="inst"></div>';
+  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div>'+(L.some(l=>misses(l.slug).length) ? '<div class="weak" id="weak" hidden></div>' : '')+'<div id="inst"></div>';
   h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
   h += '<div id="list">';
@@ -476,8 +495,10 @@ async function home(){
     h += '<div class="sgrp" id="g-'+slugS(s)+'"><div class="subj"><span class="se">'+(ICON[s]||'📘')+'</span><b>'+esc(s)+'</b><span class="cn">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></div>';
     by[s].forEach(l=>{
       const top = bestOf(best(l.slug)), inRev = window.GNTCards && GNTCards.isAdded(l.slug);
-      h += '<a class="lec" data-s="'+esc((l.lecture+' '+s).toLowerCase())+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' SAQs'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div></span>'
-        + (inRev ? '<span class="rb">🧠 In review</span>' : '') + (top!==null ? '<span class="pill">Best '+top+'%</span>' : '') + '<span class="chev">›</span></a>';
+      h += '<a class="lec" data-s="'+esc((l.lecture+' '+s).toLowerCase())+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' SAQs'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div>'
+        + '<div class="lp"><span class="lm" title="Your best MCQ score in this lecture"><span class="lt">MCQs<i>'+(top!==null ? 'Best '+top+'%' : '–')+'</i></span><span class="lb"><b style="width:'+(top||0)+'%"></b></span></span>'
+        + (l.fc ? '<span class="lc" data-fc="'+esc(l.slug)+'" title="Flashcards learned"><span class="lt">Cards<i>'+(inRev ? '…' : 'Not added')+'</i></span><span class="lb"><b></b></span></span>' : '') + '</div></span>'
+        + '<span class="chev">›</span></a>';
     });
     h += '</div>';
   });
@@ -488,8 +509,8 @@ async function home(){
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
   app.innerHTML = h;
-  GNTWide.split('.hero', '.duo,.synccard,.how', '.schips');
-  syncWire(); fillReviewCard(); installHint(); chipArrows(app.querySelector('.schips'));
+  GNTWide.split('.hero', '.duo,.weak,.synccard,.how', '.schips');
+  syncWire(); fillReviewCard(); fillWeak(L); fillCardBars(); installHint(); chipArrows(app.querySelector('.schips'));
   const q = document.getElementById('q');
   document.querySelectorAll('.schips button[data-g]').forEach(b => b.onclick = () => {
     if(q && q.value){ q.value = ''; q.oninput(); }
@@ -663,6 +684,57 @@ async function subjectRun(s, scope, fresh){
     },
     onBack(){ location.hash = home; }, backLabel: 'Back to '+S.subject,
     onNext: base==='mistakes' ? null : () => { location.hash = '#/subject/'+s+'/'+scope+'/new'; }, nextLabel: 'Next '+N+' questions ›'
+  });
+}
+// ---- weak spots (home): the lectures with the most saved mistakes, and one quiz of every mistake ----
+async function allMistakes(kind){
+  const L = await lectures(); let out = [];
+  for(const l of L){ const m = new Set(misses(l.slug)); if(!m.size) continue; let d; try{ d = await data(l.slug); }catch(e){ continue; }
+    out = out.concat(d.items.filter(x=>x.k===kind && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
+  return out;
+}
+async function fillWeak(L){
+  const el = document.getElementById('weak'); if(!el) return;
+  const rows = [];
+  for(const l of L){ const m = new Set(misses(l.slug)); if(!m.size) continue; let d; try{ d = await data(l.slug); }catch(e){ continue; }
+    const mc = d.items.filter(x=>x.k==='mcq' && m.has(x.id)).length, sq = d.items.filter(x=>x.k==='card' && m.has(x.id)).length;
+    if(mc + sq) rows.push({ l, mc, sq, n: mc + sq }); }
+  if(!document.body.contains(el)) return;
+  if(!rows.length){ el.remove(); return; }
+  rows.sort((a,b)=>b.n-a.n || a.l.lecture.localeCompare(b.l.lecture));
+  const tm = rows.reduce((a,r)=>a+r.mc,0), ts = rows.reduce((a,r)=>a+r.sq,0), pl = (n,w) => n+' '+w+(n===1?'':'s');
+  el.innerHTML = '<div class="wh">🎯 Your weak spots</div><div class="ws">Lectures where you got the most questions wrong</div>'
+    + rows.slice(0,3).map(r=>'<a class="wi" href="#/'+esc(r.l.slug)+'/'+(r.mc?'mistakes':'s-mistakes')+'"><span>'+(ICON[r.l.subject]||'📘')+'</span><span class="wt">'+esc(r.l.lecture)+'<small>'+esc(r.l.subject)+(r.mc&&r.sq?' · '+pl(r.mc,'MCQ')+', '+pl(r.sq,'SAQ'):'')+'</small></span><span class="wn">'+r.n+'</span></a>').join('')
+    + (tm ? '<a class="wgo" href="#/mistakes/all">Fix all '+pl(tm,'MCQ mistake')+' ›</a>' : '')
+    + (ts ? '<a class="wsaq" href="#/mistakes/s-all">'+(tm?'And your ':'Fix your ')+pl(ts,'SAQ mistake')+' ›</a>' : '');
+  el.hidden = false;
+}
+async function fillCardBars(){
+  if(!window.GNTCards) return;
+  for(const sp of document.querySelectorAll('.lec .lc[data-fc]')){
+    const slug = sp.dataset.fc; if(!GNTCards.isAdded(slug)) continue;
+    let info; try{ info = await GNTCards.lectureInfo(slug); }catch(e){ continue; }
+    if(!document.body.contains(sp)) return;
+    sp.querySelector('i').textContent = info.learned+'/'+info.total;
+    sp.querySelector('.lb b').style.width = Math.round(100*info.learned/Math.max(1,info.total))+'%';
+  }
+}
+async function mistakesRun(mode){
+  const kind = mode==='s-all' ? 'card' : 'mcq';
+  if(mode!=='all' && mode!=='s-all'){ location.replace('#/'); return; }
+  app.innerHTML = '<a class="back" href="#/">‹ All lectures</a>';
+  const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
+  root.innerHTML = '<div class="empty">Gathering your mistakes…</div>';
+  const items = await allMistakes(kind);
+  if(!items.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
+  const bySlug = {}; items.forEach(x=>{ bySlug[x.id] = x.slug; });
+  runQuiz({ slug: 'mistakes', mode, title: 'All my mistakes' + (kind==='card' ? ' · SAQs' : ' · MCQs'), lecture: 'Weak spots', notes: '',
+    mcq: kind==='mcq' ? items : [], cards: kind==='card' ? items : [] }, root, {
+    onFinish(wrong, right){
+      const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); const m = new Set(misses(sl)); per[sl].w.forEach(i=>m.add(i)); per[sl].r.forEach(i=>m.delete(i)); lsSet('gntp_miss_'+sl, [...m]); });
+    },
+    onBack(){ location.hash = '#/'; }, backLabel: 'Back to all lectures'
   });
 }
 // ---- flashcards: home card, lecture box, review, stats, card list ----
@@ -943,6 +1015,7 @@ function route(){
     : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : parts[1]==='redo' ? mockRun(!GNTMock.current(), +parts[2]) : mockHome())
     : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun())
     : parts[0]==='stats' ? statsPage()
+    : parts[0]==='mistakes' ? mistakesRun(parts[1])
     : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? cardsPage(parts[0]) : quiz(parts[0], parts[1]);
   job
     .then(()=>{ if(window.GNTX && GNTX.after) GNTX.after(parts); })
