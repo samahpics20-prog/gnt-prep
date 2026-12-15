@@ -269,6 +269,9 @@ window.GNTMock = (function () {
     const bk = btn('‹ Back', () => go(st.i - 1), { cls: 'navb' }); bk.disabled = st.i === 0;
     const last = st.i === n - 1;
     root.appendChild(h('div', { cls: 'nav' }, [bk, btn(last ? (st.instant ? 'Finish' : 'Review & submit') : 'Next ›', () => last ? (st.phase = 'check', draw(true)) : go(st.i + 1), { cls: 'navb primary' })]));
+    if (!st.instant) {   // exam mode: switch this mock to showing each answer as you go (one way)
+      root.appendChild(btn(st._sw ? 'Tap again: the answers you’ve picked show now, and it can’t switch back' : '👁 Show answers as I go from now on', () => { if (!st._sw) { st._sw = 1; draw(false); return; } delete st._sw; toInstant(st); draw(false); }, { cls: 'swbtn' + (st._sw ? ' sure' : '') }));
+    }
   }
   function whyNot(q) { // "Why not the others": one line per wrong option, matched by option text (options are shuffled)
     if (!q.w) return null;
@@ -322,6 +325,8 @@ window.GNTMock = (function () {
     lsSet('gntp_mock_last', st);
     draw(true);
   }
+  // an exam-mode mock becomes a practice one: answers show as you go, the timer becomes a stopwatch of the time used so far
+  function toInstant(s) { if (!s || s.instant) return false; const now = Date.now(); s.elapsed = Math.max(0, Math.min(now, s.deadline || now) - s.startedAt); s.instant = true; s.deadline = null; lsSet(K_CUR, s); return true; }
   function keepFlags() {   // write an unflag back to where this mock is kept
     if (!st.result) return;
     const H = ls(K_HIST, []), e = H.find(x => x.at === st.result.at);
@@ -415,6 +420,7 @@ window.GNTMock = (function () {
     },
     review(r, hk) { root = r; hooks = hk || {}; st = this.last(); if (!st) return false; draw(true); return true; },
     abandon() { try { localStorage.removeItem(K_CUR); } catch (e) { } },
+    toInstant() { const c = this.current(); if (!c || c.instant || (c.deadline && Date.now() >= c.deadline)) return false; return toInstant(c); },
     canRedo: at => !!redoIds(at),
     // start over: forget which questions were seen in mocks (score history is kept). The _reset time lets the
     // account backup tell a reset apart from an older copy that still has the old counts.

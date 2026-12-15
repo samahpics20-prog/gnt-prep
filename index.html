@@ -316,6 +316,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .hist .hrow{align-items:center;gap:10px}.hist .hl{flex:1;display:flex;flex-direction:column;gap:2px}.hist .hl .muted{font-size:12px}
 .mtag{font-style:normal;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px}
 .mredo{padding:6px 10px;font-size:13px;flex:none}
+.qz .swbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--text-secondary);font-size:13px;font-weight:700;min-height:0;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}.qz .swbtn.sure{color:#B45309;text-decoration:none;background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:10px;padding:8px 12px}
 .mreset{margin:18px 2px 6px}.mreset .muted{font-size:12.5px;margin-top:4px}
 .qz .whyn{margin:10px 0 2px;padding:9px 11px;border-radius:12px;background:rgba(100,116,139,.08);font-size:14px;line-height:1.45}
 .qz .whyn .whyh{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px}
@@ -405,7 +406,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
 <script src="engine.js?v=20261216f"></script>
-<script src="mock.js?v=20261216f"></script>
+<script src="mock.js?v=20261216g"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
@@ -670,7 +671,7 @@ async function mockHome(){
   let h = '<a class="back" href="#/">‹ All lectures</a><div class="mhero"><h1>📝 Mock midterm</h1><p>60 MCQs drawn from all the midterm lectures, spread by lecture size. 1 hour 30 minutes, answers after you submit, like the real exam. Or tick the box below to see each answer as you go.</p><div class="stats"><span><b>60</b> MCQs</span><span><b>1 h 30</b> min</span><span>New questions each time</span></div></div>';
   h += '<div class="seenbox" id="seen"><div class="muted">Counting the question pool…</div></div>';
   if(cur){ const t = cur.instant ? '⏱ '+fmtDur((cur.elapsed||0)/1000)+' so far' : Math.ceil(Math.max(0, cur.deadline-Date.now())/60000)+' min left';
-    h += '<button class="primary wide" onclick="location.hash=\'#/mock/run\'">▶ Resume '+(cur.instant?'practice ':'')+(cur.redo?'redo':'mock')+' · question '+(cur.i+1)+' of '+cur.items.length+' · '+t+'</button><button class="wide ghost" id="discard">Discard it and start a new mock</button>'; }
+    h += '<button class="primary wide" onclick="location.hash=\'#/mock/run\'">▶ Resume '+(cur.instant?'practice ':'')+(cur.redo?'redo':'mock')+' · question '+(cur.i+1)+' of '+cur.items.length+' · '+t+'</button>'+(!cur.instant && cur.deadline > Date.now() ? '<button class="wide ghost" id="toinst">👁 Show answers as I go in this mock</button>' : '')+'<button class="wide ghost" id="discard">Discard it and start a new mock</button>'; }
   else h += '<label class="mtick"><input type="checkbox" id="inst"'+(inst?' checked':'')+'><span><b>Show each answer right after I pick it</b><br><span class="muted">A stopwatch shows how long you take, instead of the 1 h 30 timer.</span></span></label>'
     + '<button class="primary wide" onclick="location.hash=\'#/mock/new\'">Start a mock</button>';
   h += '<div id="leftover"></div>';
@@ -691,6 +692,8 @@ async function mockHome(){
   const d = document.getElementById('discard');
   if(d) d.onclick = () => { if(d.dataset.sure){ GNTMock.abandon(); route(); } else { d.dataset.sure=1; d.textContent='Tap again to discard this mock'; } };
   const ib = document.getElementById('inst'); if(ib) ib.onchange = () => lsSet(K_INST, ib.checked);
+  const ti = document.getElementById('toinst');
+  if(ti) ti.onclick = () => { if(!ti.dataset.sure){ ti.dataset.sure = 1; ti.textContent = 'Tap again: answers you’ve picked show now, and it can’t switch back'; return; } GNTMock.toInstant(); location.hash = '#/mock/run'; };
   document.querySelectorAll('.mredo').forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = '#/mock/redo/'+b.dataset.at; });
   document.querySelectorAll('.hist .hrow[data-rv]').forEach(r => r.onclick = () => { location.hash = '#/mock/h/'+r.dataset.at; });
   // deleting: ask, and offer to undo what the mock(s) put in or took out of the weak spots
@@ -753,14 +756,14 @@ async function mockPerf(){
     const e = s2.lec[q.slug] = s2.lec[q.slug] || { n: 0, w: 0, l }; e.n++; if(!q.ok) e.w++; }));
   let h = '<a class="back" href="#/mock">‹ Mock midterm</a><div class="mhero"><h1>📊 My mock performance</h1><p>Every question from your past mocks, by subject. The lectures where you got questions wrong are highlighted, so you know what to go back to.</p>'
     + '<div class="stats"><span><b>'+D.mocks.length+'</b> mock'+(D.mocks.length===1?'':'s')+'</span><span><b>'+n+'</b> questions</span><span><b>'+(n?Math.round(100*r/n):0)+'%</b> right</span></div></div>';
-  if(!n) h += '<div class="empty">No mocks to add up yet.'+(D.old?' Mocks taken before today only kept their score.':'')+'</div>';
+  if(!n) h += '<div class="empty">No mocks to add up yet.'+(D.old?' Your '+D.old+' past mock'+(D.old===1?' was':'s were')+' taken before 15 Dec, 8:30 PM, when mocks started saving each answer, so '+(D.old===1?'it':'they')+' only kept '+(D.old===1?'its score':'their scores')+'. Your next mock will show up here.':'')+'</div>';
   h += '<div class="perf">' + Object.keys(S).sort((a,b)=>S[a].r/S[a].n - S[b].r/S[b].n || a.localeCompare(b)).map(sj => {
     const x = S[sj], p = Math.round(100*x.r/x.n), bad = Object.values(x.lec).filter(e=>e.w).sort((a,b)=>b.w/b.n - a.w/a.n || b.w - a.w);
     return '<div class="psub"><div class="ph"><span>'+(ICON[sj]||'📘')+'</span><span class="pn">'+esc(sj)+'</span><span class="pc">'+x.r+'/'+x.n+'</span><span class="pv">'+p+'%</span></div>'
       + '<div class="pbar'+(p<50?' low':p<75?' mid':'')+'"><i style="width:'+p+'%"></i></div>'
       + (bad.length ? '<div class="plec">'+bad.map(e=>'<a href="#/'+esc(e.l.slug)+'" title="'+e.w+' wrong of '+e.n+'">'+esc(shortTitle(e.l.lecture))+'<i>'+e.w+' of '+e.n+' wrong</i></a>').join('')+'</div>' : '<div class="pok">✓ No wrong answers in this subject</div>')
       + '</div>'; }).join('') + '</div>';
-  if(n) h += '<div class="muted" style="font-size:12.5px;margin:8px 2px">Red lectures had wrong answers: how many you got wrong out of the questions you’ve had from that lecture. Tap one to open the lecture.'+(D.old?' '+D.old+' older mock'+(D.old===1?' is':'s are')+' left out: mocks before today only kept their score.':'')+' Deleting a mock from your past mocks takes it out of here too.</div>';
+  if(n) h += '<div class="muted" style="font-size:12.5px;margin:8px 2px">Red lectures had wrong answers: how many you got wrong out of the questions you’ve had from that lecture. Tap one to open the lecture.'+(D.old?' '+D.old+' older mock'+(D.old===1?' is':'s are')+' left out: mocks taken before 15 Dec, 8:30 PM only kept their score.':'')+' Deleting a mock from your past mocks takes it out of here too.</div>';
   app.innerHTML = h;
 }
 const shortTitle = t => { t = String(t); const m = t.match(/^(?:Rev\.\d+\s+)?(L\.\d+(?:\s*&\s*L\.\d+)?)\s+(.*)$/); const cut = x => x.length > 30 ? x.slice(0, 28).replace(/[\s;,]+\S*$/, '') + '…' : x; return m ? m[1] + ' ' + cut(m[2]) : cut(t); };
