@@ -117,10 +117,11 @@ while i < len(els):
                               "b": bullets, "n": nts, **{k: v for k, v in info.items() if v}})
                 i = j; continue
             if kind == "Matching":
-                j, tbl, nts = i + 1, None, ""
+                j, tbl, nts, keyline = i + 1, None, "", ""
                 while j < len(els) and not (els[j].name == "p" and LABEL_RE.match(text(els[j]))) and els[j].name not in ("h3", "h4"):
                     if els[j].name == "table" and tbl is None: tbl = els[j]
                     elif els[j].name == "p":
+                        if re.match(r"^\s*Answers?\s*:", text(els[j])) and not keyline: keyline = text(els[j])
                         n2, _ = notes_of(text(els[j]))
                         if n2: nts = n2
                     j += 1
@@ -128,7 +129,24 @@ while i < len(els):
                     rows = [[clean(c.get_text(" ")) for c in tr.find_all(["td", "th"])] for tr in tbl.find_all("tr")]
                     head = rows[0] if tbl.find("th") else None
                     body = [r for r in rows[1 if head else 0:] if len(r) >= 2]
-                    rights = list(dict.fromkeys(r[-1] for r in body))
+                    # Two separate lists (1, 2, 3 on the left; a, b, c, d on the right, not paired by row) with the pairs in an
+                    # "Answer: 1-b, 2-c, 3-a" line: pair them by that key. Such a table with no readable key is left out, never
+                    # paired row by row (that is how "Lysozyme -> binds iron" got onto the site).
+                    lab = lambda x: (re.match(r"^\(?([A-Ha-h]|\d{1,2})[.)]\s", x or "") or [None, None])[1]
+                    key = {a.lower(): b.lower() for a, b in re.findall(r"\b(\d{1,2}|[A-Ha-h])\s*(?:-|–|→|->|=|:)\s*([A-Ha-h]|\d{1,2})\b", keyline)}
+                    labelled = len(body) > 1 and all(lab(r[-1]) for r in body) and all(lab(" ".join(r[:-1])) for r in body if " ".join(r[:-1]).strip())
+                    lists = labelled and (bool(key) or any(not " ".join(r[:-1]).strip() for r in body) or re.search(r"not used|more than once", stem, re.I))
+                    if lists:
+                        rlab = {lab(r[-1]).lower(): r[-1] for r in body if lab(r[-1])}
+                        lefts = [" · ".join(r[:-1]).strip() for r in body if " ".join(r[:-1]).strip()]
+                        pairs = [[l, rlab.get(key.get((lab(l) or "").lower(), ""))] for l in lefts]
+                        if not key or not all(p[1] for p in pairs):
+                            print(f"WARNING: matching table left out (two lists, no answer key that pairs them): {stem[:80]}", file=sys.stderr)
+                            i = j; continue
+                        rights = list(rlab.values())
+                        body = pairs
+                    else:
+                        rights = list(dict.fromkeys(r[-1] for r in body))
                     rnd = random.Random(qid(lecture, stem))
                     for r in body:
                         right = r[-1]
