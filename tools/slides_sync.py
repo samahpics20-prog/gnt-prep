@@ -173,9 +173,29 @@ def topic_refs(t):
     return '', [n for m in SLR.findall(body) for n in nums(m)]
 
 
-def map_topics(notes, decks, folder):
+ROMR = re.compile(r'\b(I|II|III|IV)\s*[\u2013-]\s*(\d+)(?:\s*(?:to|[\u2013-])\s*(?:(I|II|III|IV)\s*[\u2013-]\s*)?(\d+))?', re.I)
+RN = {'I': 1, 'II': 2, 'III': 3, 'IV': 4}
+
+
+def rom_refs(st):
+    """'Slides I-5 to I-7; II-3' -> [('I', 5), ('I', 6), ('I', 7), ('II', 3)] (notes built from several slide files
+    number each file's slides I-, II-..., in the order of the status line)."""
+    out = []
+    for m in ROMR.finditer(st or ''):
+        r1, a = m[1].upper(), int(m[2])
+        if m[3] and m[3].upper() != r1: out += [(r1, a), (m[3].upper(), int(m[4]))]; continue
+        b = int(m[4]) if m[4] else a
+        out += [(r1, n) for n in range(a, min(b, a + 40) + 1)]
+    return out
+
+
+def map_topics(notes, decks, folder, src=None):
     """decks: {key: {n, mds}} -> (tk, unclear list). Each topic goes to the deck whose slides (at its slide numbers)
-    share the most words with the topic; '-' when two decks are about as good."""
+    share the most words with the topic; '-' when two decks are about as good. A topic numbered "Slide II-4" goes
+    straight to the deck of the second slide file in src."""
+    def rkey(r):
+        f = (src or [])[RN[r] - 1] if src and RN[r] <= len(src) else None
+        return next((k for k, d in decks.items() if f in d['mds']), None) if f else None
     texts = {}
     for k, d in decks.items():
         tx = {}
@@ -187,6 +207,15 @@ def map_topics(notes, decks, folder):
     for g in notes['groups']:
         if g['k'] == 'extra': continue
         for t in g['topics']:
+            st0 = t.get('slides') or (re.search(r'\(([^()]*\bSlides?\s[^()]*)\)\s*$', t.get('title', ''), re.I) or [None, ''])[1]
+            rr = rom_refs(st0) if re.search(r'\bslides?\s', st0 or '', re.I) else []
+            if rr:
+                ks = [rkey(r) for r, n in rr]
+                if all(k is not None and n <= decks[k]['n'] for k, (r, n) in zip(ks, rr)):
+                    tk[t['title']] = ks[0]; count[ks[0]] = count.get(ks[0], 0) + 1
+                else:
+                    tk[t['title']] = '-'; unclear.append('%s (%s: no such slide)' % (t['title'], st0))
+                continue
             st, ns = topic_refs(t)
             if not ns: continue
             bw = W(t['title'] + ' ' + t['body']); sc = {}
@@ -243,7 +272,7 @@ def addmulti(man_path, plan_path, slug, notes_path, out, flat, folder, mod):
                 if any(wd.lower() in t.lower() for t in pt['titles']): d['lab'] = wd + ' deck'; e.setdefault('cue', []).append([wd + ' deck', k])
         e.setdefault('dk', {})[k] = d; decks[k] = d
         if w and not e.get('w'): e.update(w=w, h=h)
-    tk, unclear, count = map_topics(notes, decks, folder)
+    tk, unclear, count = map_topics(notes, decks, folder, P['src'])
     e['def'] = max(count, key=count.get) if count else ''
     if e['def'] == '': e.pop('def')
     if not e['n'] and 'def' not in e: e['def'] = next(iter(decks))
