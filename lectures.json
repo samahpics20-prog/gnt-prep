@@ -246,19 +246,19 @@
   "slug": "haematology-l7",
   "subject": "Haematology",
   "lecture": "L.7 Lymphoproliferative disorders",
-  "mcq": 65,
+  "mcq": 69,
   "cards": 12,
-  "gift": 16,
-  "fc": 42
+  "gift": 20,
+  "fc": 44
  },
  {
   "slug": "haematology-l8",
   "subject": "Haematology",
   "lecture": "L.8 Chronic Leukemia",
-  "mcq": 49,
+  "mcq": 45,
   "cards": 11,
-  "gift": 9,
-  "fc": 26
+  "gift": 5,
+  "fc": 24
  },
  {
   "slug": "haematology-l9",
