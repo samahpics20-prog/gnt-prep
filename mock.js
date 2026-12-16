@@ -285,7 +285,10 @@ window.GNTMock = (function () {
     if (q.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
     fb.appendChild(h('div', { cls: 'exp' }, [q.e]));
     const wn = whyNot(q); if (wn) fb.appendChild(wn);
-    if (q.notes && q.n && !/not covered/i.test(q.n)) fb.appendChild(h('a', { cls: 'notes', href: q.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + q.n + ' ↗']));
+    // the notes link: the in-site notes reader at this question's section (signed-in accounts), else the Google Doc
+    let nl = null; if (q.n && !/not covered/i.test(q.n) && window.GNTX && GNTX.notesLink) { try { nl = GNTX.notesLink(q, {}); } catch (err) { nl = null; } }
+    if (nl) fb.appendChild(nl);
+    else if (q.notes && q.n && !/not covered/i.test(q.n)) fb.appendChild(h('a', { cls: 'notes', href: q.notes, target: '_blank', rel: 'noopener' }, ['📖 Notes: ' + q.n + ' ↗']));
     return fb;
   }
   function drawCheck() {
@@ -323,6 +326,7 @@ window.GNTMock = (function () {
     }
     try { localStorage.removeItem(K_CUR); } catch (e) { }
     lsSet('gntp_mock_last', st);
+    if (hooks.onDone) hooks.onDone();   // the page's address moves to the results, so back or reload shows them again
     draw(true);
   }
   // an exam-mode mock becomes a practice one: answers show as you go, the timer becomes a stopwatch of the time used so far

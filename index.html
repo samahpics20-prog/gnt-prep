@@ -406,7 +406,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
 <script src="engine.js?v=20261216f"></script>
-<script src="mock.js?v=20261216g"></script>
+<script src="mock.js?v=20261216i"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
@@ -662,7 +662,8 @@ const mockHooks = {
   // how many of a mock's changes can still be undone
   undoable(at){ const L = ls(K_MLOG, {}) || {}; return Object.keys(L).filter(k => k!=='at' && Math.abs(L[k]) === at).length; },
   onUnflag(slug, id){ setUns(slug, [], [id]); },
-  onNew(){ location.hash = '#/mock/new'; }, onHome(){ location.hash = '#/'; }
+  onNew(){ location.hash = '#/mock/new'; }, onHome(){ location.hash = '#/'; },
+  onDone(){ if(/^#\/mock\/(run|new|redo)/.test(location.hash)) history.replaceState(null,'','#/mock/last'); }
 };
 const K_INST='gntp_mock_instant';
 const fmtDur = s => { s=Math.max(0,Math.round(s||0)); const m=Math.floor(s/60); return m>=60 ? Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min' : m+' min '+String(s%60).padStart(2,'0')+' s'; };
@@ -734,6 +735,7 @@ function leftoverBox(){
 async function showSeen(){ try{ const s = await GNTMock.stats(); const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
     el.innerHTML = '<b>'+s.seen+' of '+s.total+'</b> midterm questions seen in your mocks<div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted">About '+Math.max(0,Math.floor((s.total-s.seen)/s.n))+' more mocks before questions repeat.</div>'; }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
 async function mockRun(fresh, redoAt){
+  if(!fresh && !redoAt && !GNTMock.current()){ location.replace('#/mock'); return; }   // nothing in progress: never start a mock without being asked
   app.innerHTML = '<a class="back" href="#/mock">‹ Mock midterm</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   await GNTMock.start(root, mockHooks, fresh, { instant: !!ls(K_INST,false), redo: redoAt || null });
