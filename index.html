@@ -169,6 +169,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .schips .sca{display:none;position:sticky;z-index:2;flex:none;width:38px;min-height:36px;padding:0;border-radius:999px;font-size:18px;font-weight:800;color:var(--accent);background:var(--surface-2);box-shadow:0 0 0 8px var(--surface)}
 .schips .sca.l{left:0;box-shadow:0 0 0 8px var(--surface),-20px 0 0 8px var(--surface)}.schips .sca.r{right:0;margin-left:auto;box-shadow:0 0 0 8px var(--surface),20px 0 0 8px var(--surface)}
 @media (hover:hover) and (pointer:fine){.schips.ov .sca{display:inline-grid;place-items:center}.schips.ov.st .sca.l,.schips.ov.en .sca.r{visibility:hidden}}
+.mouse .schips.ov .sca{display:inline-grid;place-items:center}.mouse .schips.ov.st .sca.l,.mouse .schips.ov.en .sca.r{visibility:hidden}
 /* laptops, desktops and tablets held sideways: two columns */
 @media (min-width:1000px){
   main{max-width:1220px}
@@ -520,6 +521,11 @@ function syncWire(){
 }
 // wide screens (laptops, tablets sideways): split a page into a main column and a side column
 const WIDE = window.matchMedia ? matchMedia('(min-width:1000px)') : { matches: false };
+// a mouse in use on a touch device (a tablet with a mouse): <html class="mouse"> shows the arrow buttons a mouse needs;
+// the first finger tap hides them again. Computers already get them from their (hover:hover) and (pointer:fine) rules.
+(function(){ const d = document.documentElement;
+  addEventListener('pointermove', e => { if(e.pointerType === 'mouse' && (e.movementX || e.movementY)) d.classList.add('mouse'); }, { passive: true });
+  addEventListener('pointerdown', e => { if(e.pointerType === 'mouse') d.classList.add('mouse'); else d.classList.remove('mouse'); }, { passive: true }); })();
 window.GNTWide = {
   is: () => WIDE.matches,
   split(anchorSel, rightSel, keepSel, cls){   // move the page's blocks into .wcols > .wl / .wr (only on wide screens, once)
