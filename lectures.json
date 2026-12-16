@@ -162,6 +162,15 @@
   "fc": 40
  },
  {
+  "slug": "biochemistry-l11",
+  "subject": "Biochemistry",
+  "lecture": "L.11 G6PD",
+  "mcq": 50,
+  "cards": 20,
+  "gift": 22,
+  "fc": 24
+ },
+ {
   "slug": "embryology-l1",
   "subject": "Embryology",
   "lecture": "L.1 Embryology of the pancreas and small intestine",
@@ -223,6 +232,42 @@
   "cards": 13,
   "gift": 19,
   "fc": 30
+ },
+ {
+  "slug": "haematology-l6",
+  "subject": "Haematology",
+  "lecture": "L.6 Polycythemia",
+  "mcq": 54,
+  "cards": 13,
+  "gift": 13,
+  "fc": 30
+ },
+ {
+  "slug": "haematology-l7",
+  "subject": "Haematology",
+  "lecture": "L.7 Lymphoproliferative disorders",
+  "mcq": 65,
+  "cards": 12,
+  "gift": 16,
+  "fc": 42
+ },
+ {
+  "slug": "haematology-l8",
+  "subject": "Haematology",
+  "lecture": "L.8 Chronic Leukemia",
+  "mcq": 49,
+  "cards": 11,
+  "gift": 9,
+  "fc": 26
+ },
+ {
+  "slug": "haematology-l9",
+  "subject": "Haematology",
+  "lecture": "L.9 Acute leukemia I and II",
+  "mcq": 79,
+  "cards": 13,
+  "gift": 25,
+  "fc": 38
  },
  {
   "slug": "histology-l1",
