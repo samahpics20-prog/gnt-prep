@@ -315,6 +315,15 @@
   "fc": 24
  },
  {
+  "slug": "histology-l6",
+  "subject": "Histology",
+  "lecture": "L.6 Histology of the liver and spleen",
+  "mcq": 50,
+  "cards": 12,
+  "gift": 10,
+  "fc": 36
+ },
+ {
   "slug": "microbiology-l1",
   "subject": "Microbiology",
   "lecture": "L.1 H pylori and drugs used in treatment",
