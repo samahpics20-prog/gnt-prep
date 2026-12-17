@@ -71,6 +71,10 @@ window.runQuiz = function (D, root, hooks) {
   function next() { if (st.i < st.items.length - 1) go(st.i + 1); else { st.phase = 'summary'; st.grid = false; draw(true); } }
   function back() { go(st.i - 1); }
 
+  // the flag (same as the mock's): an MCQ the person isn't sure of goes to Unsure until they say they knew it.
+  // x.uns = it was already flagged when this quiz started; x.flag = flagged now (saved at once through hooks.onFlag)
+  function flagged(x) { return x.flag === undefined ? !!x.uns : !!x.flag; }
+  function toggleFlag(x) { if (x.k !== 'mcq' || !hooks.onFlag) return; x.flag = !flagged(x); hooks.onFlag(x, x.flag); draw(false); }
   function tags(x) {
     const r = h('div', { cls: 'chips' });
     if (x.lec) r.appendChild(h('span', { cls: 'chip' }, [x.lec]));
@@ -80,7 +84,7 @@ window.runQuiz = function (D, root, hooks) {
     if (!x.gift && x.p === 1) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it · not in the Gift']));
     if (x.giftonly) r.appendChild(h('span', { cls: 'chip' }, ['Gift only · not in this year’s lectures']));
     if (x.own) r.appendChild(h('span', { cls: 'chip own' }, ['⭐ The doctor’s own question']));
-    if (x.uns) r.appendChild(h('span', { cls: 'chip uns' }, ['🚩 Unsure · you flagged it in a mock']));
+    if (x.uns && flagged(x)) r.appendChild(h('span', { cls: 'chip uns' }, ['🚩 Unsure · you flagged it']));
     if (x.nm) { const c = h('span', { cls: 'chip nm' }, ['📅 Not in the midterm']); c.title = x.nm; r.appendChild(c); }
     return r.childNodes.length ? r : null;
   }
@@ -158,6 +162,7 @@ window.runQuiz = function (D, root, hooks) {
         ol.lastChild.querySelector('.otx').textContent = o;
       });
       c.appendChild(ol);
+      if (hooks.onFlag) c.appendChild(btn(flagged(x) ? '🚩 Flagged · not sure (tap to unflag)' : '⚐ Flag · not sure, come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
       if (x.done) {
         const ok = x.pick === x.a;
         const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? '🎉 Correct!' : 'Not quite. The answer is ' + L[x.a] + '.'])]);
@@ -166,15 +171,17 @@ window.runQuiz = function (D, root, hooks) {
         const wn = whyNot(x); if (wn) fb.appendChild(wn);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
-        // an Unsure question (flagged in a mock) or one in My mistakes, answered right: was it known, or a lucky pick?
+        // an Unsure question (flagged) or one in My mistakes, answered right: was it known, or a lucky pick?
         // Nothing leaves the person's lists without a tap on "Yes, I knew it".
-        if ((x.uns || x.mis) && ok && hooks.onSure) {
+        // (a question flagged during this quiz isn't asked: flagging it already said "not sure")
+        const un = x.uns && (flagged(x) || x.sure === 'yes');
+        if ((un || x.mis) && ok && hooks.onSure) {
           const sb = h('div', { cls: 'surebox' + (x.sure ? ' done' : '') });
-          const what = x.mis && x.uns ? 'My mistakes and Unsure' : x.mis ? 'My mistakes' : 'your Unsure list';
+          const what = x.mis && un ? 'My mistakes and Unsure' : x.mis ? 'My mistakes' : 'your Unsure list';
           if (!x.sure) {
             sb.appendChild(h('div', { cls: 'sh' }, ['Right ✓  Were you sure this time?']));
             sb.appendChild(h('div', { cls: 'sbb' }, [
-              btn('', () => { x.sure = 'yes'; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>' + (x.mis ? 'take it off ' + (x.uns ? 'my lists' : 'My mistakes') : 'remove the flag') + '</span>' }),
+              btn('', () => { x.sure = 'yes'; x.flag = false; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>' + (x.mis ? 'take it off ' + (un ? 'my lists' : 'My mistakes') : 'remove the flag') + '</span>' }),
               btn('', () => { x.sure = 'no'; hooks.onSure(x, false); draw(false); }, { cls: 'sn', html: 'Not really<span>keep practising it</span>' })]));
           } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? '✓ ' + (x.mis ? 'Taken off ' + what + '.' : 'Flag removed. It’s off your Unsure list.') : (x.mis ? '🔁 Kept in ' + what + '. It will come back.' : '🚩 Kept on your Unsure list. It will come back.')]));
           c.appendChild(sb);
@@ -257,7 +264,8 @@ window.runQuiz = function (D, root, hooks) {
     if (!st || st.phase !== 'run' || !root.isConnected || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     const x = st.items[st.i], k = e.key.toLowerCase();
     let idx = L.toLowerCase().indexOf(k); if (/^[1-9]$/.test(k)) idx = +k - 1;
-    if (x.k === 'mcq' && k.length === 1 && idx >= 0 && idx < x.o.length && !x.done) { e.preventDefault(); x.pick = idx; x.done = true; draw(false); }
+    if (k === 'f' && x.k === 'mcq' && hooks.onFlag && x.o.length < 6) { e.preventDefault(); toggleFlag(x); }   // F flags (unless F is an option)
+    else if (x.k === 'mcq' && k.length === 1 && idx >= 0 && idx < x.o.length && !x.done) { e.preventDefault(); x.pick = idx; x.done = true; draw(false); }
     else if (x.k !== 'mcq' && !x.shown && (k === ' ' || k === 'enter')) { e.preventDefault(); x.shown = true; draw(false); }
     else if (k === 'arrowright' || ((k === 'enter' || k === ' ') && answered(x))) { e.preventDefault(); restored = false; next(); }
     else if (k === 'arrowleft') { restored = false; back(); }

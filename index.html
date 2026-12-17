@@ -406,7 +406,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261217a"></script>
+<script src="engine.js?v=20261217b"></script>
 <script src="mock.js?v=20261217b"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261217a"></script>
@@ -431,7 +431,7 @@ const scope = () => SCOPEP || (SCOPEP = fetch('scope.json',{cache:'no-cache'}).t
 async function markScope(items){ const S = await scope(), q = {}; Object.keys(S).forEach(k => Object.assign(q, (S[k]||{}).q||{}));
   return items.map(x => q[x.id] ? Object.assign({}, x, { nm: q[x.id] }) : x); }
 const best = slug => ls('gntp_best_'+slug, {});
-// Unsure: MCQs flagged in a mock (right, wrong or not answered); cleared only when the person says they knew it
+// Unsure: MCQs flagged in a mock or a quiz (right, wrong or not answered); cleared only when the person says they knew it (or unflags it)
 // (or unflags it). A flagged question that is also in My mistakes counts as a mistake until it's answered right.
 const unsureAll = slug => ls('gntp_uns_'+slug, []);
 const unsure = slug => { const m = new Set(misses(slug)); return unsureAll(slug).filter(i => !m.has(i)); };
@@ -471,6 +471,8 @@ function markUns(items, slug){ const cache = {}; return items.map(x => { const s
   return c.u.has(x.id) || c.m.has(x.id) ? Object.assign({}, x, c.u.has(x.id) ? { uns: 1 } : {}, c.m.has(x.id) ? { mis: 1 } : {}) : x; }); }
 // "Yes, I knew it" is the only way an MCQ leaves My mistakes or Unsure in a quiz (a right answer alone never removes it)
 const sureHook = slug => (x, yes) => { if(yes){ const sl = x.slug || slug; setMiss(sl, [], [x.id]); setUns(sl, [], [x.id]); } };
+// the flag in quizzes (same as the mock's): flagging puts the MCQ on Unsure at once, unflagging takes it off
+const flagHook = slug => (x, on) => { const sl = x.slug || slug; if(sl) setUns(sl, on ? [x.id] : [], on ? [] : [x.id]); };
 function run(slug, mode){ const r = ls('gntp_run_'+slug+'_'+mode, null); return r && r.v===3 && Date.now()-r.at < 14*864e5 ? r : null; }
 function lastRun(){
   let b = null;
@@ -651,7 +653,7 @@ async function lecture(slug, tab){
     h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>'+(saq ? 'The ones you got wrong. Get them right to clear them' : 'The ones you got wrong. They stay until you say you knew them')+' · '+pl(mis)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   const uset = new Set(unsure(slug)), un = saq ? 0 : its.filter(x=>uset.has(x.id)).length;
   if(un){ const r = run(slug, 'unsure');
-    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/unsure\'"><span class="mi">🚩</span><span class="tx"><b>Unsure</b><span>Flagged in a mock. Tell it you knew them to clear them · '+pl(un)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
+    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/unsure\'"><span class="mi">🚩</span><span class="tx"><b>Unsure</b><span>Questions you flagged. Tell it you knew them to clear them · '+pl(un)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h;
   fcBox(slug);
@@ -664,7 +666,7 @@ async function quiz(slug, mode){
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   if(!p.mcq.length && !p.cards.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
   runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: markUns(await markScope(p.mcq), slug), cards: await markScope(p.cards) }, root, {
-    onSure: sureHook(slug),
+    onSure: sureHook(slug), onFlag: flagHook(slug),
     onFinish(wrong, right, info){
       setMiss(slug, wrong, isSAQ(mode) ? right : []);   // a right MCQ leaves My mistakes only through "Yes, I knew it"; a self-marked SAQ clears; a wrong answer keeps a flag
       if(window.GNTCards) GNTCards.bump(slug, wrong);
@@ -866,7 +868,7 @@ async function subjectRun(s, scope, fresh){
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
       Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, kind==='card' ? per[sl].r : []); });
     },
-    onSure: sureHook(),
+    onSure: sureHook(), onFlag: flagHook(),
     onBack(){ location.hash = home; }, backLabel: 'Back to '+S.subject,
     onNext: base==='mistakes' ? null : () => { location.hash = '#/subject/'+s+'/'+scope+'/new'; }, nextLabel: 'Next '+N+' questions ›'
   });
@@ -918,7 +920,7 @@ async function mistakesRun(mode){
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
       Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, kind==='card' ? per[sl].r : []); });
     },
-    onSure: sureHook(),
+    onSure: sureHook(), onFlag: flagHook(),
     onBack(){ location.hash = '#/'; }, backLabel: 'Back to all lectures'
   });
 }
