@@ -324,6 +324,15 @@
   "fc": 36
  },
  {
+  "slug": "medicine-l1",
+  "subject": "Medicine",
+  "lecture": "L.1 Pathophysiology of ascites",
+  "mcq": 42,
+  "cards": 11,
+  "gift": 5,
+  "fc": 26
+ },
+ {
   "slug": "microbiology-l1",
   "subject": "Microbiology",
   "lecture": "L.1 H pylori and drugs used in treatment",
@@ -412,6 +421,15 @@
   "cards": 14,
   "gift": 15,
   "fc": 30
+ },
+ {
+  "slug": "microbiology-l11",
+  "subject": "Microbiology",
+  "lecture": "L.11 Viral hepatitis B, C, D and G",
+  "mcq": 68,
+  "cards": 20,
+  "gift": 21,
+  "fc": 48
  },
  {
   "slug": "pathology-l1-l2",
@@ -638,6 +656,18 @@
   "cards": 15,
   "gift": 18,
   "fc": 25
+ },
+ {
+  "slug": "physiology-l11",
+  "subject": "Physiology",
+  "lecture": "L.11 Reticuloendothelial system and function of the spleen + MID Revision (questions)",
+  "mcq": 58,
+  "cards": 17,
+  "gift": 18,
+  "fc": 44,
+  "rv": [
+   "physiology-l8"
+  ]
  },
  {
   "slug": "radiology-l1",
