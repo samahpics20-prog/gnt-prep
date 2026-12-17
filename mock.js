@@ -317,10 +317,11 @@ window.GNTMock = (function () {
       q: st.items.map(q => [q.id, q.slug, q.pick === null ? -1 : q.oi ? q.oi[q.pick] : -2, q.flag ? 1 : 0, q.pick === q.a ? 1 : 0]) });
     lsSet(K_HIST, hist.slice(0, 50));
     if (hooks.onMistakes) {
-      // wrong -> My mistakes; flagged (right, wrong or not answered) -> Unsure, until they say they knew it; right and not flagged -> sure
+      // wrong -> My mistakes; flagged (right, wrong or not answered) -> Unsure, until they say they knew it;
+      // right and not flagged -> sure (clears a past mistake); right but flagged keeps a past mistake
       const by = {}; st.items.forEach(q => { const b = by[q.slug] = by[q.slug] || { wrong: [], right: [], uns: [], sure: [] };
         if (q.pick !== null && q.pick !== q.a) { b.wrong.push(q.id); if (q.flag) b.uns.push(q.id); }
-        else if (q.flag) { b.uns.push(q.id); if (q.pick !== null) b.right.push(q.id); }
+        else if (q.flag) b.uns.push(q.id);   // right but flagged: a past mistake stays in My mistakes
         else if (q.pick !== null) { b.right.push(q.id); b.sure.push(q.id); } });
       hooks.onMistakes(by, st.result.at);   // the mock's time is stamped on each change, so deleting it can undo them
     }

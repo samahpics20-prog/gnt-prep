@@ -166,15 +166,17 @@ window.runQuiz = function (D, root, hooks) {
         const wn = whyNot(x); if (wn) fb.appendChild(wn);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
-        // an Unsure question (flagged in a mock) answered right: was it known, or a lucky pick?
-        if (x.uns && ok && hooks.onSure) {
+        // an Unsure question (flagged in a mock) or one in My mistakes, answered right: was it known, or a lucky pick?
+        // Nothing leaves the person's lists without a tap on "Yes, I knew it".
+        if ((x.uns || x.mis) && ok && hooks.onSure) {
           const sb = h('div', { cls: 'surebox' + (x.sure ? ' done' : '') });
+          const what = x.mis && x.uns ? 'My mistakes and Unsure' : x.mis ? 'My mistakes' : 'your Unsure list';
           if (!x.sure) {
             sb.appendChild(h('div', { cls: 'sh' }, ['Right ✓  Were you sure this time?']));
             sb.appendChild(h('div', { cls: 'sbb' }, [
-              btn('', () => { x.sure = 'yes'; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>remove the flag</span>' }),
+              btn('', () => { x.sure = 'yes'; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>' + (x.mis ? 'take it off ' + (x.uns ? 'my lists' : 'My mistakes') : 'remove the flag') + '</span>' }),
               btn('', () => { x.sure = 'no'; hooks.onSure(x, false); draw(false); }, { cls: 'sn', html: 'Not really<span>keep practising it</span>' })]));
-          } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? '✓ Flag removed. It’s off your Unsure list.' : '🚩 Kept on your Unsure list. It will come back.']));
+          } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? '✓ ' + (x.mis ? 'Taken off ' + what + '.' : 'Flag removed. It’s off your Unsure list.') : (x.mis ? '🔁 Kept in ' + what + '. It will come back.' : '🚩 Kept on your Unsure list. It will come back.')]));
           c.appendChild(sb);
         }
       }

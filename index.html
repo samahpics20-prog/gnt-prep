@@ -406,8 +406,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261216f"></script>
-<script src="mock.js?v=20261217a"></script>
+<script src="engine.js?v=20261217a"></script>
+<script src="mock.js?v=20261217b"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261215d"></script>
 <script>
@@ -465,8 +465,12 @@ function setList(kind, slug, add, drop, t){
 const setMiss = (slug, add, drop, t) => setList('m', slug, add, drop, t);
 function setUns(slug, add, drop, t){ return setList('u', slug, add, drop, t); }
 window.GNTMiss = { set: setMiss };
-function markUns(items, slug){ const cache = {}; return items.map(x => { const sl = x.slug || slug; if(!sl || x.k!=='mcq') return x; const u = cache[sl] || (cache[sl] = new Set(unsureAll(sl))); return u.has(x.id) ? Object.assign({}, x, { uns: 1 }) : x; }); }
-const sureHook = slug => (x, yes) => { if(yes) setUns(x.slug || slug, [], [x.id]); };
+// marks MCQs that are Unsure (uns) or in My mistakes (mis): answering them right asks "Were you sure this time?"
+function markUns(items, slug){ const cache = {}; return items.map(x => { const sl = x.slug || slug; if(!sl || x.k!=='mcq') return x;
+  const c = cache[sl] || (cache[sl] = { u: new Set(unsureAll(sl)), m: new Set(misses(sl)) });
+  return c.u.has(x.id) || c.m.has(x.id) ? Object.assign({}, x, c.u.has(x.id) ? { uns: 1 } : {}, c.m.has(x.id) ? { mis: 1 } : {}) : x; }); }
+// "Yes, I knew it" is the only way an MCQ leaves My mistakes or Unsure in a quiz (a right answer alone never removes it)
+const sureHook = slug => (x, yes) => { if(yes){ const sl = x.slug || slug; setMiss(sl, [], [x.id]); setUns(sl, [], [x.id]); } };
 function run(slug, mode){ const r = ls('gntp_run_'+slug+'_'+mode, null); return r && r.v===3 && Date.now()-r.at < 14*864e5 ? r : null; }
 function lastRun(){
   let b = null;
@@ -644,7 +648,7 @@ async function lecture(slug, tab){
   h += tile('all', '', '📚', 'Everything', pl(its.length)+', most important first');
   h += '</div>';
   if(mis){ const full = P+'mistakes', r = run(slug, full);
-    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>The ones you got wrong. Get them right to clear them · '+pl(mis)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
+    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>'+(saq ? 'The ones you got wrong. Get them right to clear them' : 'The ones you got wrong. They stay until you say you knew them')+' · '+pl(mis)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   const uset = new Set(unsure(slug)), un = saq ? 0 : its.filter(x=>uset.has(x.id)).length;
   if(un){ const r = run(slug, 'unsure');
     h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/unsure\'"><span class="mi">🚩</span><span class="tx"><b>Unsure</b><span>Flagged in a mock. Tell it you knew them to clear them · '+pl(un)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
@@ -662,7 +666,7 @@ async function quiz(slug, mode){
   runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: markUns(await markScope(p.mcq), slug), cards: await markScope(p.cards) }, root, {
     onSure: sureHook(slug),
     onFinish(wrong, right, info){
-      setMiss(slug, wrong, right);   // a wrong answer keeps a flagged question's flag
+      setMiss(slug, wrong, isSAQ(mode) ? right : []);   // a right MCQ leaves My mistakes only through "Yes, I knew it"; a self-marked SAQ clears; a wrong answer keeps a flag
       if(window.GNTCards) GNTCards.bump(slug, wrong);
       if(info && !info.retry && info.complete && baseMode(mode)!=='mistakes'){ const b = best(slug); b._split = 1; if(b[mode]===undefined || info.pct>b[mode]) b[mode]=info.pct; lsSet('gntp_best_'+slug, b); }
     },
@@ -860,7 +864,7 @@ async function subjectRun(s, scope, fresh){
     onFinish(wrong, right){
       if(base!=='mistakes') GNTMock.subject.seen(wrong.concat(right));
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
-      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, per[sl].r); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, kind==='card' ? per[sl].r : []); });
     },
     onSure: sureHook(),
     onBack(){ location.hash = home; }, backLabel: 'Back to '+S.subject,
@@ -912,7 +916,7 @@ async function mistakesRun(mode){
     mcq: kind==='mcq' ? items : [], cards: kind==='card' ? items : [] }, root, {
     onFinish(wrong, right){
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });
-      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, per[sl].r); });
+      Object.keys(per).forEach(sl=>{ if(!sl || sl==='undefined') return; if(window.GNTCards) GNTCards.bump(sl, per[sl].w); setMiss(sl, per[sl].w, kind==='card' ? per[sl].r : []); });
     },
     onSure: sureHook(),
     onBack(){ location.hash = '#/'; }, backLabel: 'Back to all lectures'
