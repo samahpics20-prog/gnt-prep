@@ -144,8 +144,8 @@ window.GNTCards = (function () {
     const w = new Set(wrongIds), S = rawStates(), now = Date.now(); let ch = false;
     const hit = (id, src) => { const s = S[id]; if (s && !s.del && s.st === 2 && s.due > now && src && src.some(i => w.has(i))) { s.due = now; s.at = now; ch = true; } };
     if (isAdded(slug)) d.cards.forEach(x => hit(x.id, x.src));
-    // a revision lecture links its quiz questions to the cards of the lectures it revises (cover: [{s, ids}], links: {cardId: [quiz ids]})
-    if (d.links) (d.cover || []).forEach(c => { if (isAdded(c.s)) c.ids.forEach(id => hit(id, d.links[id])); });
+    // a revision lecture links its quiz questions to the cards of the lectures it revises (cover: [{s, ids}], links: {cardId: [quiz ids]}); a new lecture with some revision in it: also instead of cover
+    if (d.links) (d.cover || d.also || []).forEach(c => { if (isAdded(c.s)) c.ids.forEach(id => hit(id, d.links[id])); });
     if (ch) lsSet(K_ST, S);
   }
   function stats() {
