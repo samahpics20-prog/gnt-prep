@@ -317,9 +317,9 @@ window.GNTMock = (function () {
       q: st.items.map(q => [q.id, q.slug, q.pick === null ? -1 : q.oi ? q.oi[q.pick] : -2, q.flag ? 1 : 0, q.pick === q.a ? 1 : 0]) });
     lsSet(K_HIST, hist.slice(0, 50));
     if (hooks.onMistakes) {
-      // wrong -> My mistakes; flagged and right (or flagged and not answered) -> Unsure; right and not flagged -> sure
+      // wrong -> My mistakes; flagged (right, wrong or not answered) -> Unsure, until they say they knew it; right and not flagged -> sure
       const by = {}; st.items.forEach(q => { const b = by[q.slug] = by[q.slug] || { wrong: [], right: [], uns: [], sure: [] };
-        if (q.pick !== null && q.pick !== q.a) b.wrong.push(q.id);
+        if (q.pick !== null && q.pick !== q.a) { b.wrong.push(q.id); if (q.flag) b.uns.push(q.id); }
         else if (q.flag) { b.uns.push(q.id); if (q.pick !== null) b.right.push(q.id); }
         else if (q.pick !== null) { b.right.push(q.id); b.sure.push(q.id); } });
       hooks.onMistakes(by, st.result.at);   // the mock's time is stamped on each change, so deleting it can undo them
@@ -370,7 +370,7 @@ window.GNTMock = (function () {
     const fl = st.items.filter(q => q.flag), flR = fl.filter(q => q.pick !== null && q.pick === q.a).length, flW = fl.filter(q => q.pick !== null && q.pick !== q.a).length, flN = fl.length - flR - flW;
     if (fl.length) root.appendChild(h('div', { cls: 'flagsum' }, [h('div', { cls: 'fh' }, ['🚩 Your ' + fl.length + ' flagged question' + (fl.length > 1 ? 's' : '')]),
       h('div', { cls: 'fm' }, [h('div', null, [h('b', { cls: 'u' }, [String(flR + flN)]), h('span', null, [flN ? 'right or not answered, so unsure' : 'right, but unsure'])]), h('div', null, [h('b', { cls: 'w' }, [String(flW)]), h('span', null, ['wrong'])])]),
-      h('div', { cls: 'fx' }, [(flR + flN ? 'The ' + (flR + flN) + ' you didn’t get wrong are saved to Unsure in your weak spots, so you practise them again. ' : '') + (flW ? 'Wrong ones are in My mistakes. ' : '') + 'Flagged one by accident? Unflag it in the review below.'])]));
+      h('div', { cls: 'fx' }, [(flR + flN ? 'The ' + (flR + flN) + ' you didn’t get wrong are saved to Unsure in your weak spots, so you practise them again. ' : '') + (flW ? 'Wrong ones are in My mistakes, and stay in Unsure after you fix them, until you tell it you knew them. ' : '') + 'Flagged one by accident? Unflag it in the review below.'])]));
     root.appendChild(h('div', { cls: 'sumbtns' }, [btn('📝 Start another mock', () => hooks.onNew && hooks.onNew(), { cls: 'primary wide' }), btn('Back to home', () => hooks.onHome && hooks.onHome(), { cls: 'wide ghost' })]));
     // review
     const wrong = st.items.filter(q => q.pick !== q.a).length;
