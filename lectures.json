@@ -270,6 +270,20 @@
   "fc": 38
  },
  {
+  "slug": "haematology-rev1-l2",
+  "subject": "Haematology",
+  "lecture": "Rev.1 L.2 Megaloblastic Anemia",
+  "mcq": 65,
+  "cards": 13,
+  "gift": 13,
+  "fc": 7,
+  "rv": [
+   "haematology-l2",
+   "haematology-l4",
+   "haematology-l8"
+  ]
+ },
+ {
   "slug": "histology-l1",
   "subject": "Histology",
   "lecture": "L.1 Histology of salivary glands",
