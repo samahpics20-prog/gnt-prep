@@ -634,10 +634,10 @@
   "slug": "physiology-l8",
   "subject": "Physiology",
   "lecture": "L.8 Coagulation mechanisms",
-  "mcq": 64,
+  "mcq": 65,
   "cards": 23,
   "gift": 23,
-  "fc": 41
+  "fc": 42
  },
  {
   "slug": "physiology-l9",
@@ -660,11 +660,12 @@
  {
   "slug": "physiology-l11",
   "subject": "Physiology",
-  "lecture": "L.11 Reticuloendothelial system and function of the spleen + MID Revision (questions)",
-  "mcq": 58,
-  "cards": 17,
+  "lecture": "L.11 Reticuloendothelial system and function of the spleen",
+  "mcq": 49,
+  "cards": 16,
   "gift": 18,
-  "fc": 44
+  "fc": 43,
+  "doc": "L.11 Reticuloendothelial system and function of the spleen + MID Revision (questions)"
  },
  {
   "slug": "radiology-l1",
