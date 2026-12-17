@@ -406,8 +406,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261217b"></script>
-<script src="mock.js?v=20261217b"></script>
+<script src="engine.js?v=20261217c"></script>
+<script src="mock.js?v=20261217c"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261217a"></script>
 <script>
@@ -415,7 +415,7 @@ const app = document.getElementById('app');
 let LECS = null;
 const cache = {};
 const ICON = {Anatomy:'🦴',Biochemistry:'🧬',Embryology:'👶','Family & Community Medicine':'👨‍👩‍👧','Family Medicine':'👨‍👩‍👧',Haematology:'🩸',Histology:'🔬',Medicine:'🩺',Microbiology:'🦠',Pathology:'🧫',Pharmacology:'💊',Physiology:'❤️',Radiology:'🩻'};
-const MODES = {gift:['🎁','Gift questions'],p1:['⭐','Priority 1'],all:['📚','Everything'],mistakes:['🔁','My mistakes'],unsure:['🚩','Unsure']};
+const MODES = {gift:['🎁','Gift questions'],p1:['⭐','Priority 1'],all:['📚','Everything'],mistakes:['🔁','My mistakes'],unsure:['🚩','Flagged']};
 const isSAQ = m => /^s-/.test(m||''), baseMode = m => String(m||'').replace(/^s-/,'');
 const modeTitle = m => (MODES[baseMode(m)]||['',baseMode(m)])[1] + (isSAQ(m) ? ' · SAQs' : ' · MCQs');
 const slugS = s => String(s).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -653,7 +653,7 @@ async function lecture(slug, tab){
     h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>'+(saq ? 'The ones you got wrong. Get them right to clear them' : 'The ones you got wrong. They stay until you say you knew them')+' · '+pl(mis)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   const uset = new Set(unsure(slug)), un = saq ? 0 : its.filter(x=>uset.has(x.id)).length;
   if(un){ const r = run(slug, 'unsure');
-    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/unsure\'"><span class="mi">🚩</span><span class="tx"><b>Unsure</b><span>Questions you flagged. Tell it you knew them to clear them · '+pl(un)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
+    h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/unsure\'"><span class="mi">🚩</span><span class="tx"><b>Flagged</b><span>Questions you flagged to come back to. They stay until you unflag them · '+pl(un)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h;
   fcBox(slug);
@@ -727,7 +727,7 @@ async function mockHome(){
   const confirmBox = (after, text, n, onDel) => {
     document.querySelectorAll('.hconf').forEach(x=>x.remove());
     const d = document.createElement('div'); d.className = 'hconf';
-    d.innerHTML = '<div>'+text+(n ? ' It changed <b>'+n+' question'+(n===1?'':'s')+'</b> in your weak spots (My mistakes and Unsure).' : '')+'</div><div class="hb">'
+    d.innerHTML = '<div>'+text+(n ? ' It changed <b>'+n+' question'+(n===1?'':'s')+'</b> in your weak spots (My mistakes and Flagged).' : '')+'</div><div class="hb">'
       + (n ? '<button class="dd" data-u="1">Delete and undo those</button><button data-u="0">Delete, keep them</button>' : '<button class="dd" data-u="0">Delete</button>') + '<button class="cc">Cancel</button></div>';
     after.after(d);
     d.querySelectorAll('button').forEach(b2 => b2.onclick = e => { e.stopPropagation(); if(b2.classList.contains('cc')){ d.remove(); return; } onDel(b2.dataset.u === '1'); mockHome(); });
@@ -897,12 +897,12 @@ async function fillWeak(L){
   rows.sort((a,b)=>b.t-a.t || b.n-a.n || a.l.lecture.localeCompare(b.l.lecture));
   const tm = rows.reduce((a,r)=>a+r.mc,0), ts = rows.reduce((a,r)=>a+r.sq,0), tu = rows.reduce((a,r)=>a+r.un,0), pl = (n,w) => n+' '+w+(n===1?'':'s');
   const href = r => '#/'+esc(r.l.slug)+'/'+(r.mc ? 'mistakes' : r.un ? 'unsure' : 's-mistakes');
-  el.innerHTML = '<div class="wh">🎯 Your weak spots</div><div class="ws">Lectures where you got the most '+(tu ? 'wrong or weren’t sure' : 'questions wrong')+'</div>'
-    + (tu && (tm + ts) ? '<div class="wlg"><span><i></i>wrong</span><span><i class="u"></i>🚩 flagged, unsure</span></div>' : '')
+  el.innerHTML = '<div class="wh">🎯 Your weak spots</div><div class="ws">Lectures where you got the most '+(tu ? 'wrong, plus what you flagged' : 'questions wrong')+'</div>'
+    + (tu && (tm + ts) ? '<div class="wlg"><span><i></i>wrong</span><span><i class="u"></i>🚩 flagged</span></div>' : '')
     + rows.slice(0,3).map(r=>'<a class="wi" href="'+href(r)+'"><span>'+(ICON[r.l.subject]||'📘')+'</span><span class="wt">'+esc(r.l.lecture)+'<small>'+esc(r.l.subject)+(r.mc&&r.sq?' · '+pl(r.mc,'MCQ')+', '+pl(r.sq,'SAQ'):'')+'</small></span>'+(r.n?'<span class="wn">'+r.n+'</span>':'')+(r.un?'<span class="wn u">🚩'+r.un+'</span>':'')+'</a>').join('')
     + (tm ? '<a class="wgo" href="#/mistakes/all">Fix all '+pl(tm,'MCQ mistake')+' ›</a>' : '')
     + (ts ? '<a class="wsaq" href="#/mistakes/s-all">'+(tm?'And your ':'Fix your ')+pl(ts,'SAQ mistake')+' ›</a>' : '')
-    + (tu ? '<a class="wre" href="#/mistakes/unsure">🚩 Re-check '+pl(tu,'unsure question')+' ›</a>' : '');
+    + (tu ? '<a class="wre" href="#/mistakes/unsure">🚩 Go over '+pl(tu,'flagged question')+' ›</a>' : '');
   el.hidden = false;
 }
 async function mistakesRun(mode){
@@ -914,7 +914,7 @@ async function mistakesRun(mode){
   const items = markUns(await markScope(mode==='unsure' ? await allUnsure() : await allMistakes(kind)));
   if(!items.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
   const bySlug = {}; items.forEach(x=>{ bySlug[x.id] = x.slug; });
-  runQuiz({ slug: 'mistakes', mode, title: mode==='unsure' ? 'Re-check unsure · MCQs' : 'All my mistakes' + (kind==='card' ? ' · SAQs' : ' · MCQs'), lecture: 'Weak spots', notes: '',
+  runQuiz({ slug: 'mistakes', mode, title: mode==='unsure' ? 'Flagged · MCQs' : 'All my mistakes' + (kind==='card' ? ' · SAQs' : ' · MCQs'), lecture: 'Weak spots', notes: '',
     mcq: kind==='mcq' ? items : [], cards: kind==='card' ? items : [] }, root, {
     onFinish(wrong, right){
       const per = {}; wrong.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).w.push(i); }); right.forEach(i=>{ (per[bySlug[i]]=per[bySlug[i]]||{w:[],r:[]}).r.push(i); });

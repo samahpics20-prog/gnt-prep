@@ -84,7 +84,7 @@ window.runQuiz = function (D, root, hooks) {
     if (!x.gift && x.p === 1) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it · not in the Gift']));
     if (x.giftonly) r.appendChild(h('span', { cls: 'chip' }, ['Gift only · not in this year’s lectures']));
     if (x.own) r.appendChild(h('span', { cls: 'chip own' }, ['⭐ The doctor’s own question']));
-    if (x.uns && flagged(x)) r.appendChild(h('span', { cls: 'chip uns' }, ['🚩 Unsure · you flagged it']));
+    if (x.uns && flagged(x)) r.appendChild(h('span', { cls: 'chip uns' }, ['🚩 You flagged this']));
     if (x.nm) { const c = h('span', { cls: 'chip nm' }, ['📅 Not in the midterm']); c.title = x.nm; r.appendChild(c); }
     return r.childNodes.length ? r : null;
   }
@@ -162,7 +162,7 @@ window.runQuiz = function (D, root, hooks) {
         ol.lastChild.querySelector('.otx').textContent = o;
       });
       c.appendChild(ol);
-      if (hooks.onFlag) c.appendChild(btn(flagged(x) ? '🚩 Flagged · not sure (tap to unflag)' : '⚐ Flag · not sure, come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
+      if (hooks.onFlag) c.appendChild(btn(flagged(x) ? '🚩 Flagged (tap to unflag)' : '⚐ Flag · come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
       if (x.done) {
         const ok = x.pick === x.a;
         const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? '🎉 Correct!' : 'Not quite. The answer is ' + L[x.a] + '.'])]);
@@ -177,13 +177,16 @@ window.runQuiz = function (D, root, hooks) {
         const un = x.uns && (flagged(x) || x.sure === 'yes');
         if ((un || x.mis) && ok && hooks.onSure) {
           const sb = h('div', { cls: 'surebox' + (x.sure ? ' done' : '') });
-          const what = x.mis && un ? 'My mistakes and Unsure' : x.mis ? 'My mistakes' : 'your Unsure list';
+          // a mistake: "Were you sure this time?"; only flagged (could be unsure, tricky, a good question): "Done with this one?"
+          const what = x.mis && un ? 'My mistakes and Flagged' : 'My mistakes';
           if (!x.sure) {
-            sb.appendChild(h('div', { cls: 'sh' }, ['Right ✓  Were you sure this time?']));
-            sb.appendChild(h('div', { cls: 'sbb' }, [
-              btn('', () => { x.sure = 'yes'; x.flag = false; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>' + (x.mis ? 'take it off ' + (un ? 'my lists' : 'My mistakes') : 'remove the flag') + '</span>' }),
-              btn('', () => { x.sure = 'no'; hooks.onSure(x, false); draw(false); }, { cls: 'sn', html: 'Not really<span>keep practising it</span>' })]));
-          } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? '✓ ' + (x.mis ? 'Taken off ' + what + '.' : 'Flag removed. It’s off your Unsure list.') : (x.mis ? '🔁 Kept in ' + what + '. It will come back.' : '🚩 Kept on your Unsure list. It will come back.')]));
+            sb.appendChild(h('div', { cls: 'sh' }, [x.mis ? 'Right ✓  Were you sure this time?' : 'Right ✓  Done with this one?']));
+            sb.appendChild(h('div', { cls: 'sbb' }, x.mis ? [
+              btn('', () => { x.sure = 'yes'; x.flag = false; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Yes, I knew it<span>take it off ' + (un ? 'both lists' : 'My mistakes') + '</span>' }),
+              btn('', () => { x.sure = 'no'; hooks.onSure(x, false); draw(false); }, { cls: 'sn', html: 'Not really<span>keep practising it</span>' })] : [
+              btn('', () => { x.sure = 'yes'; x.flag = false; hooks.onSure(x, true); draw(false); }, { cls: 'sy', html: 'Unflag it<span>I’ve got it</span>' }),
+              btn('', () => { x.sure = 'no'; hooks.onSure(x, false); draw(false); }, { cls: 'sn', html: 'Keep it flagged<span>show me again</span>' })]));
+          } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? (x.mis ? '✓ Taken off ' + what + '.' : '✓ Unflagged.') : (x.mis ? '🔁 Kept in ' + what + '. It will come back.' : '🚩 Still flagged. It will come back.')]));
           c.appendChild(sb);
         }
       }

@@ -261,7 +261,7 @@ window.GNTMock = (function () {
       });
       c.appendChild(ol);
     }
-    c.appendChild(btn(x.flag ? '🚩 Flagged (tap to unflag)' : '⚐ Flag to come back to', () => { x.flag = !x.flag; draw(false); }, { cls: 'flagbtn' + (x.flag ? ' on' : '') }));
+    c.appendChild(btn(x.flag ? '🚩 Flagged (tap to unflag)' : '⚐ Flag · come back to it', () => { x.flag = !x.flag; draw(false); }, { cls: 'flagbtn' + (x.flag ? ' on' : '') }));
     let sx = 0, sy = 0, sw = true;
     c.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; /* no question change when the finger starts on a table or anything that scrolls sideways */ let el = e.target; sw = true; while (el && el !== c) { if (el.classList && el.classList.contains('tblwrap') || el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX !== 'visible') { sw = false; break; } el = el.parentElement; } }, { passive: true });
     c.addEventListener('touchend', e => { if (!sw) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) dx < 0 ? (st.i < n - 1 ? go(st.i + 1) : 0) : go(st.i - 1); }, { passive: true });
@@ -370,8 +370,8 @@ window.GNTMock = (function () {
     root.appendChild(sb);
     const fl = st.items.filter(q => q.flag), flR = fl.filter(q => q.pick !== null && q.pick === q.a).length, flW = fl.filter(q => q.pick !== null && q.pick !== q.a).length, flN = fl.length - flR - flW;
     if (fl.length) root.appendChild(h('div', { cls: 'flagsum' }, [h('div', { cls: 'fh' }, ['🚩 Your ' + fl.length + ' flagged question' + (fl.length > 1 ? 's' : '')]),
-      h('div', { cls: 'fm' }, [h('div', null, [h('b', { cls: 'u' }, [String(flR + flN)]), h('span', null, [flN ? 'right or not answered, so unsure' : 'right, but unsure'])]), h('div', null, [h('b', { cls: 'w' }, [String(flW)]), h('span', null, ['wrong'])])]),
-      h('div', { cls: 'fx' }, [(flR + flN ? 'The ' + (flR + flN) + ' you didn’t get wrong are saved to Unsure in your weak spots, so you practise them again. ' : '') + (flW ? 'Wrong ones are in My mistakes, and stay in Unsure after you fix them, until you tell it you knew them. ' : '') + 'Flagged one by accident? Unflag it in the review below.'])]));
+      h('div', { cls: 'fm' }, [h('div', null, [h('b', { cls: 'u' }, [String(flR + flN)]), h('span', null, [flN ? 'right or not answered' : 'right'])]), h('div', null, [h('b', { cls: 'w' }, [String(flW)]), h('span', null, ['wrong'])])]),
+      h('div', { cls: 'fx' }, [(flR + flN ? 'The ' + (flR + flN) + ' you didn’t get wrong are saved to Flagged in your weak spots, so you can go over them again. ' : '') + (flW ? 'Wrong ones are in My mistakes, and stay flagged after you fix them, until you unflag them. ' : '') + 'Flagged one by accident? Unflag it in the review below.'])]));
     root.appendChild(h('div', { cls: 'sumbtns' }, [btn('📝 Start another mock', () => hooks.onNew && hooks.onNew(), { cls: 'primary wide' }), btn('Back to home', () => hooks.onHome && hooks.onHome(), { cls: 'wide ghost' })]));
     // review
     const wrong = st.items.filter(q => q.pick !== q.a).length;
