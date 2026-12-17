@@ -236,7 +236,7 @@ def match(repo, doc_title):
     m = re.match(r"^(.*?)\s+–\s+Notes$", doc_title.strip())
     if not m or re.match(r"^(OLD|TEST)\b", doc_title.strip()): return None
     title = re.sub(r"\s{2,}", ": ", m.group(1).strip())
-    hits = [l['slug'] for l in json.load(open(os.path.join(repo, 'lectures.json'), encoding='utf-8')) if l['lecture'] == title]
+    hits = [l['slug'] for l in json.load(open(os.path.join(repo, 'lectures.json'), encoding='utf-8')) if title in (l['lecture'], l.get('doc'))]   # doc: the docs' name when the site shows a shorter title
     return hits[0] if len(hits) == 1 else None
 
 
