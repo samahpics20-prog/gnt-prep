@@ -406,7 +406,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261217c"></script>
+<script src="engine.js?v=20261218a"></script>
 <script src="mock.js?v=20261217c"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261217a"></script>
@@ -466,9 +466,23 @@ const setMiss = (slug, add, drop, t) => setList('m', slug, add, drop, t);
 function setUns(slug, add, drop, t){ return setList('u', slug, add, drop, t); }
 window.GNTMiss = { set: setMiss };
 // marks MCQs that are Unsure (uns) or in My mistakes (mis): answering them right asks "Were you sure this time?"
-function markUns(items, slug){ const cache = {}; return items.map(x => { const sl = x.slug || slug; if(!sl || x.k!=='mcq') return x;
+function markUns(items, slug){ const cache = {}, fo = flagOrigins(); return items.map(x => { const sl = x.slug || slug; if(!sl || x.k!=='mcq') return x;
   const c = cache[sl] || (cache[sl] = { u: new Set(unsureAll(sl)), m: new Set(misses(sl)) });
-  return c.u.has(x.id) || c.m.has(x.id) ? Object.assign({}, x, c.u.has(x.id) ? { uns: 1 } : {}, c.m.has(x.id) ? { mis: 1 } : {}) : x; }); }
+  return c.u.has(x.id) || c.m.has(x.id) ? Object.assign({}, x, c.u.has(x.id) ? { uns: 1, unsFrom: fo(sl, x.id) } : {}, c.m.has(x.id) ? { mis: 1 } : {}) : x; }); }
+// where and when an MCQ was flagged, for its tag ("in a mock (15 Dec)" / "in a quiz (17 Dec)"): a mock stamps its own
+// time in the change log, a quiz the moment of the tap; flags older than the log are found in the saved mocks
+function flagOrigins(){
+  const L = ls(K_MLOG, {}) || {}; let H = [];
+  try { H = (JSON.parse(localStorage.getItem('gntp_mock_hist') || '[]') || []).filter(e => e && e.at && !(window.GNTMock && GNTMock.isDeleted(e.at))); } catch(e){}
+  const ats = new Set(H.map(e => e.at));
+  const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return (sl, id) => {
+    const t = L['u|'+sl+'|'+id];
+    if(t > 0) return (ats.has(t) ? 'in a mock' : 'in a quiz') + ' (' + day(t) + ')';
+    const e = H.filter(e => (e.q || []).some(r => r[0] === id && r[1] === sl && r[3])).sort((a, b) => b.at - a.at)[0];
+    return e ? 'in a mock (' + day(e.at) + ')' : '';
+  };
+}
 // "Yes, I knew it" is the only way an MCQ leaves My mistakes or Unsure in a quiz (a right answer alone never removes it)
 const sureHook = slug => (x, yes) => { if(yes){ const sl = x.slug || slug; setMiss(sl, [], [x.id]); setUns(sl, [], [x.id]); } };
 // the flag in quizzes (same as the mock's): flagging puts the MCQ on Unsure at once, unflagging takes it off
