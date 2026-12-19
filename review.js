@@ -68,20 +68,35 @@ window.GNTCards = (function () {
       learning_steps: steps(c.ls), relearning_steps: steps(c.rls) })) }));
     return fsrsP;
   }
+  // a card caught mid-learning when the steps were shortened goes on the last step, as in Anki (otherwise every button skips to days)
+  const stepIx = x => { const c = cfg(), n = steps(x.st === 3 ? c.rls : c.ls).length, i = x.ls || 0; return (x.st === 1 || x.st === 3) && n && i >= n ? n - 1 : i; };
   const toCard = (F, x, now) => x ? { due: new Date(x.due), stability: x.s, difficulty: x.d, elapsed_days: 0, scheduled_days: x.sd, reps: x.r, lapses: x.l,
-    learning_steps: x.ls || 0, state: x.st, last_review: x.lr ? new Date(x.lr) : undefined } : F.createEmptyCard(now);
+    learning_steps: stepIx(x), state: x.st, last_review: x.lr ? new Date(x.lr) : undefined } : F.createEmptyCard(now);
+  // all four outcomes, kept in order like Anki: when Hard, Good and Easy go to days, Good is at least a day after Hard and Easy a day after Good
+  // (the library only does this for cards already in review; learning cards could show Hard 2d, Good 2d)
+  function outcomes(F, f, x, now) {
+    const r = f.repeat(toCard(F, x, now), now), c = cfg(), day = 864e5;
+    let prev = 0;
+    [2, 3, 4].forEach(g => {
+      const k = r[g].card, inDays = k.state === 2 && k.scheduled_days >= 1;
+      if (!inDays) { prev = 0; return; }
+      if (prev && k.scheduled_days <= prev) { const d = Math.min(c.max, prev + 1); if (d > k.scheduled_days) { k.scheduled_days = d; k.due = new Date(+now + d * day); } }
+      prev = k.scheduled_days;
+    });
+    return r;
+  }
   const fromCard = c => ({ due: +c.due, s: c.stability, d: c.difficulty, sd: c.scheduled_days, r: c.reps, l: c.lapses, ls: c.learning_steps || 0, st: c.state,
     lr: c.last_review ? +c.last_review : Date.now(), at: Date.now() });
   const fmtIv = ms => { const m = ms / 60000; return m < 60 ? Math.max(1, Math.round(m)) + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : m < 43200 ? Math.round(m / 1440) + 'd' : m < 525600 ? (m / 43200).toFixed(m < 129600 ? 1 : 0).replace('.0', '') + 'mo' : (m / 525600).toFixed(1).replace('.0', '') + 'y'; };
   async function preview(card) {   // the interval each button would give (no card: a brand-new one)
     const { F, f } = await fsrs(), now = new Date(), st = card ? states()[card.id] : null;
-    const r = f.repeat(toCard(F, st, now), now);
+    const r = outcomes(F, f, st, now);
     return [1, 2, 3, 4].map(g => fmtIv(r[g].card.due - now));
   }
   async function rate(card, grade) {   // grade 1 Forgot, 2 Hard, 3 Good, 4 Easy; returns the new state and an undo token
     const { F, f } = await fsrs(), now = new Date(), S = rawStates(), prev = S[card.id] && !S[card.id].del ? S[card.id] : null;
     const L = ls(K_LOG, {}), day = dayKey(), logPrev = L[day] ? Object.assign({}, L[day]) : null;
-    const next = f.next(toCard(F, prev, now), now, grade).card;
+    const next = outcomes(F, f, prev, now)[grade].card;
     S[card.id] = fromCard(next); lsSet(K_ST, S);
     if (!prev) logAdd('n'); else if (prev.st === 2) logAdd('r', grade > 1);
     return { st: S[card.id], undo: { id: card.id, prev, day, logPrev } };
