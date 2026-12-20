@@ -654,6 +654,15 @@
   "fc": 42
  },
  {
+  "slug": "physiology-l8-cont",
+  "subject": "Physiology",
+  "lecture": "L.8 Coagulation mechanisms (continued)",
+  "mcq": 30,
+  "cards": 11,
+  "gift": 6,
+  "fc": 22
+ },
+ {
   "slug": "physiology-l9",
   "subject": "Physiology",
   "lecture": "L.9 Bilirubin metabolism",
