@@ -171,6 +171,21 @@
   "fc": 24
  },
  {
+  "slug": "biochemistry-rev1-l2-l3-l7-l8",
+  "subject": "Biochemistry",
+  "lecture": "Rev.1 L.2, L.3, L.7 & L.8 Dr. Khalid Sumaily",
+  "mcq": 98,
+  "cards": 22,
+  "gift": 56,
+  "fc": 6,
+  "rv": [
+   "biochemistry-l2",
+   "biochemistry-l3",
+   "biochemistry-l7",
+   "biochemistry-l8"
+  ]
+ },
+ {
   "slug": "embryology-l1",
   "subject": "Embryology",
   "lecture": "L.1 Embryology of the pancreas and small intestine",
