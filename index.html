@@ -315,6 +315,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .mtick input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
 .mtick .muted{font-size:12.5px}
 .hist .hrow{align-items:center;gap:10px}.hist .hl{flex:1;display:flex;flex-direction:column;gap:2px}.hist .hl .muted{font-size:12px}
+.mmode{margin:12px 0 6px}.mmhint{font-size:12.5px;margin:0 4px 4px}
 .mtag{font-style:normal;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px}
 .mredo{padding:6px 10px;font-size:13px;flex:none}
 .qz .swbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--text-secondary);font-size:13px;font-weight:700;min-height:0;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}.qz .swbtn.sure{color:#B45309;text-decoration:none;background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:10px;padding:8px 12px}
@@ -407,7 +408,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
 <script src="engine.js?v=20261218a"></script>
-<script src="mock.js?v=20261217c"></script>
+<script src="mock.js?v=20261220a"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261219a"></script>
 <script>
@@ -706,33 +707,45 @@ const mockHooks = {
   onDone(){ if(/^#\/mock\/(run|new|redo)/.test(location.hash)) history.replaceState(null,'','#/mock/last'); }
 };
 const K_INST='gntp_mock_instant';
+// which questions a new mock draws from; back to All every time a mock starts (not remembered)
+let mockMode = 'all';
+window.addEventListener('hashchange', () => { if(!/^#\/mock(\/new)?$/.test(location.hash)) mockMode = 'all'; });   // leaving the mock page: next time it opens on All
+const MOCK_HINT = { all: 'Everything from the midterm lectures, most important first, like the real exam.',
+  gift: 'Only past-exam (Gift) questions, split by lecture size. Gift questions on things not taught this year are in too, tagged “not in this year’s lectures”, so this can stand in for the Gift itself.',
+  focus: 'Only what the doctors stressed: their “for the midterm” points, what they highlighted, and the Gift questions they stressed too.' };
+const mockModeTag = m => (GNTMock.modes||{})[m] ? '<i class="mtag">'+GNTMock.modes[m]+'</i>' : '';
 const fmtDur = s => { s=Math.max(0,Math.round(s||0)); const m=Math.floor(s/60); return m>=60 ? Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min' : m+' min '+String(s%60).padStart(2,'0')+' s'; };
 async function mockHome(){
   const cur = GNTMock.current(), hist = GNTMock.history(), inst = !!ls(K_INST,false);
   let h = '<a class="back" href="#/">‹ All lectures</a><div class="mhero"><h1>📝 Mock midterm</h1><p>60 MCQs drawn from all the midterm lectures, spread by lecture size. 1 hour 30 minutes, answers after you submit, like the real exam. Or tick the box below to see each answer as you go.</p><div class="stats"><span><b>60</b> MCQs</span><span><b>1 h 30</b> min</span><span>New questions each time</span></div></div>';
   h += '<div class="seenbox" id="seen"><div class="muted">Counting the question pool…</div></div>';
   if(cur){ const t = cur.instant ? '⏱ '+fmtDur((cur.elapsed||0)/1000)+' so far' : Math.ceil(Math.max(0, cur.deadline-Date.now())/60000)+' min left';
-    h += '<button class="primary wide" onclick="location.hash=\'#/mock/run\'">▶ Resume '+(cur.instant?'practice ':'')+(cur.redo?'redo':'mock')+' · question '+(cur.i+1)+' of '+cur.items.length+' · '+t+'</button>'+(!cur.instant && cur.deadline > Date.now() ? '<button class="wide ghost" id="toinst">👁 Show answers as I go in this mock</button>' : '')+'<button class="wide ghost" id="discard">Discard it and start a new mock</button>'; }
-  else h += '<label class="mtick"><input type="checkbox" id="inst"'+(inst?' checked':'')+'><span><b>Show each answer right after I pick it</b><br><span class="muted">A stopwatch shows how long you take, instead of the 1 h 30 timer.</span></span></label>'
+    h += '<button class="primary wide" onclick="location.hash=\'#/mock/run\'">▶ Resume '+(cur.instant?'practice ':'')+(cur.redo?'redo':'mock')+((GNTMock.modes||{})[cur.mode]?' ('+GNTMock.modes[cur.mode]+')':'')+' · question '+(cur.i+1)+' of '+cur.items.length+' · '+t+'</button>'+(!cur.instant && cur.deadline > Date.now() ? '<button class="wide ghost" id="toinst">👁 Show answers as I go in this mock</button>' : '')+'<button class="wide ghost" id="discard">Discard it and start a new mock</button>'; }
+  else h += '<div class="tabs mmode" role="tablist">'+[['all','All'],['gift','🎁 Gift only'],['focus','📌 Doctors’ focus']].map(([m,t])=>'<button type="button" role="tab" data-m="'+m+'" aria-selected="'+(mockMode===m)+'" class="'+(mockMode===m?'on':'')+'">'+t+'</button>').join('')+'</div>'
+    + '<div class="muted mmhint" id="mmhint">'+MOCK_HINT[mockMode]+'</div>'
+    + '<label class="mtick"><input type="checkbox" id="inst"'+(inst?' checked':'')+'><span><b>Show each answer right after I pick it</b><br><span class="muted">A stopwatch shows how long you take, instead of the 1 h 30 timer.</span></span></label>'
     + '<button class="primary wide" onclick="location.hash=\'#/mock/new\'">Start a mock</button>';
   h += '<div id="leftover"></div>';
   if(hist.length){
     const all = !!window._histAll, show = all ? hist : hist.slice(0,10);
     h += '<button class="wide ghost" style="margin-top:10px" onclick="location.hash=\'#/mock/stats\'">📊 My mock performance</button>';
     h += '<div class="sech">Your past mocks <button type="button" class="hclr" id="hclr">Clear all</button></div><div class="hist">'+show.map(x=>{
-      const tags = (x.practice?'<i class="mtag">practice</i>':'')+(x.redo?'<i class="mtag">redo</i>':'');
+      const tags = mockModeTag(x.md)+(x.practice?'<i class="mtag">practice</i>':'')+(x.redo?'<i class="mtag">redo</i>':'');
       const time = x.secs!=null ? fmtDur(x.secs) : x.mins!=null ? x.mins+' min' : '';
       const redo = !cur && GNTMock.canRedo(x.at) ? '<button class="mredo" data-at="'+x.at+'">↻ Redo</button>' : '';
       const can = GNTMock.hasDetail(x.at);
       return '<div class="hrow" data-at="'+x.at+'"'+(can?' data-rv="1"':'')+'><span class="hl"><span>'+fmtDate(x.at)+' '+tags+'</span><span class="muted">'+time+(can?' · tap to review':'')+'</span></span><b>'+x.right+'/'+x.n+' · '+x.pct+'%</b>'+redo+'<button type="button" class="hdel" data-at="'+x.at+'" aria-label="Delete this mock">✕</button></div>'; }).join('')+'</div>';
     if(hist.length > 10) h += '<button class="lnk" id="hall" style="margin:0 2px 8px">'+(all?'Show fewer':'Show all '+hist.length+' mocks')+'</button>';
     h += '<div class="muted" style="font-size:12.5px;margin:-4px 2px 10px">Tap a mock to review it. “Redo” brings back the same 60 questions (in a new order) without using up new questions. ✕ deletes a mock; you choose whether to undo what it put in your weak spots.'+(cur?' Finish or discard your current mock to redo one.':'')+'</div>'; }
-  h += '<div class="sech">How it works</div><ul class="how2"><li>Each mock starts with what matters most: Gift questions he also stressed, then what he highlighted, then the other Gift questions. Lower-priority questions only appear once you’ve seen all of those.</li><li>Questions you’ve already had in a mock don’t come back until you’ve been through the whole pool.</li><li>Pathology comes from the doctor’s midterm revision first.</li><li>Flag questions and jump around with the question grid, like the real exam.</li><li>When time runs out, the mock submits itself. With answers shown as you go, a stopwatch counts up instead.</li><li>Wrong answers go to each lecture’s “My mistakes”. Everything is saved on this phone, and backed up to your account if you’re signed in.</li></ul>';
+  h += '<div class="sech">How it works</div><ul class="how2"><li>Each mock starts with what matters most: Gift questions he also stressed, then what he highlighted, then the other Gift questions. Lower-priority questions only appear once you’ve seen all of those.</li><li>Questions you’ve already had in a mock don’t come back until you’ve been through the whole pool.</li><li>Choose <b>All</b>, <b>🎁 Gift only</b> or <b>📌 Doctors’ focus</b> before you start. Each mode is spread by lecture size like the real exam, and a question seen in one mode counts as seen in the others.</li><li>Pathology comes from the doctor’s midterm revision first.</li><li>Flag questions and jump around with the question grid, like the real exam.</li><li>When time runs out, the mock submits itself. With answers shown as you go, a stopwatch counts up instead.</li><li>Wrong answers go to each lecture’s “My mistakes”. Everything is saved on this phone, and backed up to your account if you’re signed in.</li></ul>';
   h += '<div class="mreset"><button class="lnk" id="mreset">Reset my mock progress</button><div class="muted" id="mresetmsg">Start again from the most important questions, as if you’d never done a mock. Your past scores stay.</div></div>';
   app.innerHTML = h;
   const d = document.getElementById('discard');
   if(d) d.onclick = () => { if(d.dataset.sure){ GNTMock.abandon(); route(); } else { d.dataset.sure=1; d.textContent='Tap again to discard this mock'; } };
   const ib = document.getElementById('inst'); if(ib) ib.onchange = () => lsSet(K_INST, ib.checked);
+  document.querySelectorAll('.mmode button').forEach(b => b.onclick = () => { mockMode = b.dataset.m;
+    document.querySelectorAll('.mmode button').forEach(x => { const on = x.dataset.m === mockMode; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+    document.getElementById('mmhint').textContent = MOCK_HINT[mockMode]; showSeen(); });
   const ti = document.getElementById('toinst');
   if(ti) ti.onclick = () => { if(!ti.dataset.sure){ ti.dataset.sure = 1; ti.textContent = 'Tap again: answers you’ve picked show now, and it can’t switch back'; return; } GNTMock.toInstant(); location.hash = '#/mock/run'; };
   document.querySelectorAll('.mredo').forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = '#/mock/redo/'+b.dataset.at; });
@@ -772,13 +785,14 @@ function leftoverBox(){
     lsSet('gntp_mock_leftok', at); el.innerHTML = '<div class="leftover">✓ Removed. Your weak spots no longer include that mock.</div>'; };
   document.getElementById('lfk').onclick = () => { lsSet('gntp_mock_leftok', at); el.innerHTML = ''; };
 }
-async function showSeen(){ try{ const s = await GNTMock.stats(); const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
-    el.innerHTML = '<b>'+s.seen+' of '+s.total+'</b> midterm questions seen in your mocks<div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted">About '+Math.max(0,Math.floor((s.total-s.seen)/s.n))+' more mocks before questions repeat.</div>'; }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
+async function showSeen(){ try{ const m = GNTMock.current() ? 'all' : mockMode, s = await GNTMock.stats(m); if(m !== (GNTMock.current() ? 'all' : mockMode)) return; const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
+    el.innerHTML = '<b>'+s.seen+' of '+s.total+'</b> '+({gift:'Gift questions',focus:'doctors’ focus questions'}[m]||'midterm questions')+' seen in your mocks<div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted">About '+Math.max(0,Math.floor((s.total-s.seen)/s.n))+' more mocks before questions repeat.</div>'; }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
 async function mockRun(fresh, redoAt){
   if(!fresh && !redoAt && !GNTMock.current()){ location.replace('#/mock'); return; }   // nothing in progress: never start a mock without being asked
   app.innerHTML = '<a class="back" href="#/mock">‹ Mock midterm</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
-  await GNTMock.start(root, mockHooks, fresh, { instant: !!ls(K_INST,false), redo: redoAt || null });
+  await GNTMock.start(root, mockHooks, fresh, { instant: !!ls(K_INST,false), redo: redoAt || null, mode: mockMode });
+  mockMode = 'all';
   if(fresh) history.replaceState(null,'','#/mock/run');
 }
 async function mockPast(at){

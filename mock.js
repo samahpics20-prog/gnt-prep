@@ -29,6 +29,14 @@ window.GNTMock = (function () {
   async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); }
 
   // ---- building a mock -------------------------------------------------------------
+  // Mock modes (chosen on the mock page; All is the default): 'all' = today's mock; 'gift' = Gift questions only,
+  // including the Gift questions on things not taught this year (tagged, with the Gift's own answer); 'focus' = what the
+  // doctors stressed (his "for the midterm" points, what he highlighted, and the Gift questions he stressed too).
+  // Every mode splits the 60 by lecture size (the lecture's this-year questions) and shares one record of seen questions.
+  const MODES = { all: '', gift: '🎁 Gift only', focus: '📌 Doctors’ focus' };
+  const modeOf = m => Object.prototype.hasOwnProperty.call(MODES, m) ? m : 'all';
+  const inMode = (m, x) => m === 'any' ? true : m === 'gift' ? !!x.gift : m === 'focus' ? !x.giftonly && (x.mid || x.stressed || (x.p === 1 && !x.gift)) : !x.giftonly;
+  const GO_TAG = 'Gift only · not in this year’s lectures';
   // ---- practise one subject (untimed sets with instant answers; run by the lecture engine) ----
   const K_SSEEN = 'gntp_subj_seen';
   // question ids that scope.json marks as not in the midterm (left out of the mock and the subject midterm sets)
@@ -85,7 +93,8 @@ window.GNTMock = (function () {
   }
   function subjectSeen(ids) { const s = ls(K_SSEEN, {}); ids.forEach(i => { s[i] = (s[i] || 0) + 1; }); lsSet(K_SSEEN, s); }
 
-  async function loadPool(cfg) {
+  async function loadPool(cfg, mode) {
+    mode = mode === 'any' ? 'any' : modeOf(mode);
     const lecs = await getJSON('lectures.json');
     const isMid = l => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()));
     const path = cfg.pathology;
@@ -93,20 +102,35 @@ window.GNTMock = (function () {
     const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
     const nm = await notMid();
     const units = {}; // unit name -> {weight, tiers:[[items]...]}
-    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !i.giftonly && !nm[i.id] && !/are both accepted/.test(i.e || ''))
-      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, w: i.w || null, gift: i.gift || null, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
+    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !nm[i.id] && !/are both accepted/.test(i.e || ''))
+      .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, e: i.e, n: i.n, w: i.w || null, gift: i.gift || null, giftonly: !!i.giftonly, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
         slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
-    let prim = [], fall = [], pathWeight = 0;
+    // a lecture's weight is its size (this year's questions), whatever the mode; the mode only narrows what it can give
+    let prim = [], fall = [], pathWeight = 0, primSize = 0;
     data.filter(Boolean).forEach(([l, d]) => {
-      const it = usable(l, d);
-      if (l.slug === path.primary) prim = it;
-      else if (path.fallback.includes(l.slug)) { fall = fall.concat(it); pathWeight += it.length; }
-      else if (isMid(l) && it.length) units[l.slug] = { weight: it.length, tiers: [it] };
+      const all = usable(l, d), size = all.filter(x => !x.giftonly).length, it = all.filter(x => inMode(mode, x));
+      if (l.slug === path.primary) { prim = it; primSize = size; }
+      else if (path.fallback.includes(l.slug)) { fall = fall.concat(it); pathWeight += size; }
+      else if (isMid(l) && size) units[l.slug] = { weight: size, tiers: [it] };
     });
     const primStems = new Set(prim.map(x => norm(x.q)));
     fall = fall.filter(x => !primStems.has(norm(x.q)));
-    if (prim.length || fall.length) units['_pathology'] = { weight: pathWeight || prim.length, tiers: [prim, fall] };
+    if (pathWeight || primSize) units['_pathology'] = { weight: pathWeight || primSize, tiers: [prim, fall] };
     return units;
+  }
+  // allocate, but a lecture never gets more than it has of the mode's questions: its leftover places go to the
+  // other lectures, again by size (in the All mode nothing runs short, so this is the same as allocate)
+  function allocateCapped(units, n) {
+    const cap = {}, out = {}; Object.keys(units).forEach(k => { cap[k] = units[k].tiers.flat().length; out[k] = 0; });
+    let left = Math.min(n, Object.values(cap).reduce((a, c) => a + c, 0)), open = Object.keys(units).filter(k => cap[k] > 0);
+    while (left > 0 && open.length) {
+      const sub = {}; open.forEach(k => { sub[k] = units[k]; });
+      const a = allocate(sub, left); let given = 0;
+      open.forEach(k => { const add = Math.min(a[k] || 0, cap[k] - out[k]); out[k] += add; given += add; });
+      left -= given; open = open.filter(k => out[k] < cap[k]);
+      if (!given) break;
+    }
+    return out;
   }
   function allocate(units, n) {
     const names = Object.keys(units), W = names.reduce((s, k) => s + units[k].weight, 0);
@@ -149,7 +173,9 @@ window.GNTMock = (function () {
   async function build(opt) {
     opt = opt || {};
     const cfg = await getJSON('mock.json');
-    const units = await loadPool(cfg);
+    let mode = modeOf(opt.mode);
+    if (opt.redo) { const e = ls(K_HIST, []).find(x => x.at === opt.redo); mode = modeOf(e && e.md); }
+    const units = await loadPool(cfg, opt.redo ? 'any' : mode);   // a redo finds its questions whatever mode they came from
     let qs = [];
     if (opt.redo) {
       const ids = redoIds(opt.redo) || [], by = {};
@@ -158,7 +184,7 @@ window.GNTMock = (function () {
       qs = ids.map(i => by[i]).filter(Boolean);
     } else {
       const seen = ls(K_SEEN, {}), taken = new Set();
-      const alloc = allocate(units, cfg.questions);
+      const alloc = allocateCapped(units, cfg.questions);
       Object.keys(alloc).forEach(k => { qs = qs.concat(pickFrom(units[k], alloc[k], seen, taken)); });
     }
     qs = rand(qs).map(x => {
@@ -168,10 +194,10 @@ window.GNTMock = (function () {
     });
     const now = Date.now();
     return { v: 1, title: cfg.title, minutes: cfg.minutes, startedAt: now, deadline: opt.instant ? null : now + cfg.minutes * 60000,
-      instant: !!opt.instant, elapsed: 0, redo: opt.redo || null, items: qs, i: 0, phase: 'run', grid: false };
+      instant: !!opt.instant, elapsed: 0, redo: opt.redo || null, mode, items: qs, i: 0, phase: 'run', grid: false };
   }
-  async function poolStats() {
-    const cfg = await getJSON('mock.json'); const units = await loadPool(cfg); const seen = ls(K_SEEN, {});
+  async function poolStats(mode) {
+    const cfg = await getJSON('mock.json'); const units = await loadPool(cfg, modeOf(mode)); const seen = ls(K_SEEN, {});
     const ids = Object.values(units).flatMap(u => u.tiers.flat().map(x => x.id));
     return { total: ids.length, seen: ids.filter(i => seen[i]).length, n: cfg.questions, minutes: cfg.minutes };
   }
@@ -244,7 +270,8 @@ window.GNTMock = (function () {
     const chips = h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [x.subject])]);
     if (x.gift) chips.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n]));
     if (x.gift && x.stressed) chips.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it too']));
-    else if (x.p === 1) chips.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it']));
+    else if (x.p === 1 && !x.gift) chips.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it']));
+    if (x.giftonly) chips.appendChild(h('span', { cls: 'chip' }, [GO_TAG]));
     c.appendChild(chips);
     c.appendChild(h('div', { cls: 'stem' }, [x.q]));
     const ol = h('div', { cls: 'opts' });
@@ -313,7 +340,7 @@ window.GNTMock = (function () {
     if (!st.redo) { const seen = ls(K_SEEN, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(K_SEEN, seen); } // a redo uses no new questions
     const hist = ls(K_HIST, []);
     // q: one row per question [id, lecture slug, picked option in its original order (-1 none, -2 not known), flagged, right]
-    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id), chg: 1,
+    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id), chg: 1, ...(st.mode && st.mode !== 'all' ? { md: st.mode } : {}),
       q: st.items.map(q => [q.id, q.slug, q.pick === null ? -1 : q.oi ? q.oi[q.pick] : -2, q.flag ? 1 : 0, q.pick === q.a ? 1 : 0]) });
     lsSet(K_HIST, hist.slice(0, 50));
     if (hooks.onMistakes) {
@@ -346,9 +373,9 @@ window.GNTMock = (function () {
     const slugs = [...new Set(e.q.map(r => r[1]))], files = {};
     await Promise.all(slugs.map(sl => getJSON('q-' + sl + '.json').then(d => { files[sl] = d; }).catch(() => {})));
     const items = e.q.map(r => { const d = files[r[1]]; const x = d && d.items.find(i => i.id === r[0]); if (!x) return null; const L0 = bySlug[r[1]] || {};
-      return { id: x.id, q: x.q, o: x.o.slice(), a: x.a, e: x.e, n: x.n, w: x.w || null, gift: x.gift || null, own: !!x.own, p: x.p, stressed: !!x.stressed, slug: r[1], subject: L0.subject || d.subject, lecture: L0.lecture || d.lecture, notes: d.notes,
+      return { id: x.id, q: x.q, o: x.o.slice(), a: x.a, e: x.e, n: x.n, w: x.w || null, gift: x.gift || null, giftonly: !!x.giftonly, own: !!x.own, p: x.p, stressed: !!x.stressed, slug: r[1], subject: L0.subject || d.subject, lecture: L0.lecture || d.lecture, notes: d.notes,
         pick: r[2] >= 0 ? r[2] : null, flag: !!r[3], gone: r[2] === -2, ok: !!r[4] }; }).filter(Boolean);
-    return { v: 1, title: 'Mock midterm', instant: e.practice, redo: e.redo, items, phase: 'done', filter: 'wrong', result: { right: e.right, n: e.n, pct: e.pct, used: (e.secs || (e.mins || 0) * 60) * 1000, at: e.at }, past: 1 };
+    return { v: 1, title: 'Mock midterm', instant: e.practice, redo: e.redo, mode: modeOf(e.md), items, phase: 'done', filter: 'wrong', result: { right: e.right, n: e.n, pct: e.pct, used: (e.secs || (e.mins || 0) * 60) * 1000, at: e.at }, past: 1 };
   }
   function ring(p) {
     const r = 46, c = 2 * Math.PI * r, off = c * (1 - p / 100);
@@ -357,7 +384,7 @@ window.GNTMock = (function () {
   function drawResult() {
     const R = st.result;
     const msg = R.pct >= 85 ? 'Excellent. Exam-ready on these.' : R.pct >= 70 ? 'Good. Review the ones you missed.' : R.pct >= 50 ? 'Getting there. The review below will help.' : 'Keep going. Use the review and the notes links.';
-    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + 'Mock midterm' + (st.instant ? ' · practice' : '') + (st.redo ? ' · redo' : '') + (st.past ? ' · ' + new Date(R.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + new Date(R.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ' · finished')]), ring(R.pct), h('div', { cls: 'summsg' }, [msg]),
+    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + 'Mock midterm' + (MODES[modeOf(st.mode)] ? ' · ' + MODES[modeOf(st.mode)] : '') + (st.instant ? ' · practice' : '') + (st.redo ? ' · redo' : '') + (st.past ? ' · ' + new Date(R.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + new Date(R.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ' · finished')]), ring(R.pct), h('div', { cls: 'summsg' }, [msg]),
       h('div', { cls: 'mets' }, [h('div', { cls: 'met' }, [h('b', null, [R.right + ' / ' + R.n]), h('span', null, ['correct'])]),
         h('div', { cls: 'met' }, [h('b', null, [fmt(R.used)]), h('span', null, [st.instant ? 'time taken' : 'time used'])])])]));
     // by subject
@@ -384,7 +411,7 @@ window.GNTMock = (function () {
       if (st.filter === 'wrong' && q.pick === q.a) return;
       if (st.filter === 'flag' && !q.flag) return;
       const c = h('div', { cls: 'qcard rq' });
-      c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : null, q.gift && q.stressed ? h('span', { cls: 'chip star' }, ['📌 He stressed it too']) : !q.gift && q.p === 1 ? h('span', { cls: 'chip star' }, ['📌 He stressed it']) : null]));
+      c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : null, q.gift && q.stressed ? h('span', { cls: 'chip star' }, ['📌 He stressed it too']) : !q.gift && q.p === 1 ? h('span', { cls: 'chip star' }, ['📌 He stressed it']) : null, q.giftonly ? h('span', { cls: 'chip' }, [GO_TAG]) : null]));
       c.appendChild(h('div', { cls: 'stem' }, [q.q]));
       q.o.forEach((o, i) => {
         const cls = 'opt' + (i === q.a ? ' ok' : i === q.pick ? ' bad' : ' dim');
@@ -399,6 +426,7 @@ window.GNTMock = (function () {
 
   return {
     stats: poolStats,
+    modes: MODES,
     subject: { slugify, lectures: subjectLectures, pick: subjectPick, stats: subjectStats, items: subjectItems, seen: subjectSeen, units: subjectUnits },
     current: () => { const c = ls(K_CUR, null); return c && c.v === 1 && c.phase !== 'done' ? c : null; },
     history: hist,
