@@ -402,13 +402,29 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .perf .pok{font-size:12.5px;color:#15803D;font-weight:700;margin-top:6px}
 @media (prefers-color-scheme:dark){.perf .plec a{background:#3B0A0A;color:#FCA5A5;border-color:#7F1D1D}.perf .plec a i{background:#1F0505}.perf .pok{color:#4ADE80}}
 @media (prefers-color-scheme:dark){.lec .lk{color:#4ADE80}}
+/* Study settings: doctors' emphasis */
+.emrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 0 0;margin:12px 0 0;min-height:0;text-align:left;color:var(--text-primary);font-weight:400;text-decoration:none}
+.emrow .ei{font-size:18px}.emrow .tx{flex:1;min-width:0}.emrow .tx b{display:block;font-size:14.5px;font-weight:700}.emrow .tx span{font-size:12.5px;color:var(--text-secondary)}
+.emcard{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:14px 0 0;box-shadow:var(--shadow)}
+.emcard>b{display:block;font-size:16px;font-weight:800}.emcard .muted{line-height:1.5;margin-top:4px}
+.emoff{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--gift-bg);color:var(--gift-fg);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
+.emoff span{flex:1}.emoff small{display:block;font-weight:600;font-size:12.5px;margin-top:2px}
+.emoff button{background:none;border:0;padding:0;min-height:0;color:inherit;font-weight:800;text-decoration:underline;font-size:13px}
+.emgrp{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:2px 14px}
+.emdoc{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}.emdoc:last-child{border-bottom:0}
+.emdoc .tx{flex:1;min-width:0}.emdoc .tx b{display:block;font-size:14.5px;font-weight:700}.emdoc .tx span{font-size:12.5px;color:var(--text-secondary)}.emdoc.off .tx span{color:var(--gift-fg)}
+.emsw{width:48px;height:30px;min-height:0;border-radius:999px;border:0;padding:3px;display:flex;align-items:center;justify-content:flex-end;flex:none;background:var(--brand)}
+.emsw span{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3)}
+.emsw[aria-checked="false"]{justify-content:flex-start;background:var(--border-strong)}
+.emnote{display:flex;align-items:flex-start;gap:10px;margin:2px 2px 8px;font-size:12.5px;color:var(--text-secondary);line-height:1.45}.emnote span{flex:1}.emnote a{font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
+<script src="emph.js?v=20261221a"></script>
 <script src="engine.js?v=20261221a"></script>
-<script src="mock.js?v=20261221a"></script>
+<script src="mock.js?v=20261221b"></script>
 <script src="sync.js?v=20261221b"></script>
 <script src="review.js?v=20261219a"></script>
 <script>
@@ -424,7 +440,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;
 function ls(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 async function lectures(){ if(!LECS){ LECS = await (await fetch('lectures.json',{cache:'no-cache'})).json(); } return LECS; }
-async function data(slug){ if(!cache[slug]){ cache[slug] = await (await fetch('q-'+slug+'.json',{cache:'no-cache'})).json(); } return cache[slug]; }
+async function data(slug){ if(!cache[slug]){ cache[slug] = await (await fetch('q-'+slug+'.json',{cache:'no-cache'})).json(); } return window.GNTEmph ? GNTEmph.apply(slug, cache[slug]) : cache[slug]; }   // a doctor's emphasis switched off in Study settings changes only that person's view
 const misses = slug => ls('gntp_miss_'+slug, []);
 // scope.json: what is not in the midterm (per lecture: notes sections and question ids, each with a short note)
 let SCOPEP = null;
@@ -623,7 +639,7 @@ async function home(){
   });
   h += '</div>';
   if(window.GNTSync){ const me = GNTSync.user();
-    h += me ? '<div class="synccard"><div class="sctop">☁️ <span>Signed in as</span><span class="cd">'+esc(me)+'</span><button class="cp" id="acctout">Sign out</button></div><div class="muted">Your progress is backed up automatically. Log in with this username on any phone to get it back.</div><div class="muted" id="syncst"></div></div>'
+    h += me ? '<div class="synccard"><div class="sctop">☁️ <span>Signed in as</span><span class="cd">'+esc(me)+'</span><button class="cp" id="acctout">Sign out</button></div><div class="muted">Your progress is backed up automatically. Log in with this username on any phone to get it back.</div><div class="muted" id="syncst"></div>'+emphRow()+'</div>'
       : GNTSync.promptHidden() ? '<div class="synccard"><button class="lnk" id="acctopen" style="margin:0">☁️ Create an account or log in to back up your progress<span class="bonus2">📖 Bonus: it unlocks the lecture notes</span></button><div id="acctbot" style="display:none">'+acctForm('bot')+'</div></div>' : ''; }
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
     + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
@@ -658,12 +674,13 @@ async function lecture(slug, tab){
     return '<button class="m3'+cls+'" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="e">'+ic+'</span>'+(tag||'')+'<b>'+title+'</b><span>'+desc+'</span>'+(status?'<i>'+status+'</i>':'')+'</button>';
   };
   h += '<div class="modes3">';
-  h += (G.length + S) ? tile('p1', ' p1', '⭐', 'Priority 1', pl(G.length+S)+' · '+(G.length ? 'all Gift + what he stressed' : 'what he stressed'), '<span class="st">START HERE</span>')
-    : '<div class="m3 off"><span class="e">⭐</span><b>Priority 1</b><span>Nothing marked for this lecture</span></div>';
+  h += (G.length + S) ? tile('p1', ' p1', '⭐', 'Priority 1', pl(G.length+S)+' · '+(d.emph ? 'Gift only' : G.length ? 'all Gift + what he stressed' : 'what he stressed'), '<span class="st">START HERE</span>')
+    : '<div class="m3 off"><span class="e">⭐</span><b>Priority 1</b><span>'+(d.emph ? 'No Gift questions here' : 'Nothing marked for this lecture')+'</span></div>';
   h += G.length ? tile('gift', '', '🎁', 'Gift questions', pl(G.length)+' from past exams')
     : '<div class="m3 off"><span class="e">🎁</span><b>Gift questions</b><span>'+(saq?'No past-exam SAQs':'No Gift questions')+'</span></div>';
   h += tile('all', '', '📚', 'Everything', pl(its.length)+', most important first');
   h += '</div>';
+  if(d.emph) h += '<div class="emnote"><span>'+esc(d.emphName)+'’s emphasis is off for you, so Priority 1 is his Gift questions. What he stressed is still in Everything.</span><a href="#/settings">Change</a></div>';
   if(mis){ const full = P+'mistakes', r = run(slug, full);
     h += '<button class="mode" onclick="location.hash=\'#/'+slug+'/'+full+'\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>'+(saq ? 'The ones you got wrong. Get them right to clear them' : 'The ones you got wrong. They stay until you say you knew them')+' · '+pl(mis)+'</span>'+(r?'<i>▶ Resume · question '+(r.pos+1)+' of '+r.total+'</i>':'')+'</span><span class="chev">›</span></button>'; }
   const uset = new Set(unsure(slug)), un = saq ? 0 : its.filter(x=>uset.has(x.id)).length;
@@ -737,6 +754,7 @@ async function mockHome(){
       return '<div class="hrow" data-at="'+x.at+'"'+(can?' data-rv="1"':'')+'><span class="hl"><span>'+fmtDate(x.at)+' '+tags+'</span><span class="muted">'+time+(can?' · tap to review':'')+'</span></span><b>'+x.right+'/'+x.n+' · '+x.pct+'%</b>'+redo+'<button type="button" class="hdel" data-at="'+x.at+'" aria-label="Delete this mock">✕</button></div>'; }).join('')+'</div>';
     if(hist.length > 10) h += '<button class="lnk" id="hall" style="margin:0 2px 8px">'+(all?'Show fewer':'Show all '+hist.length+' mocks')+'</button>';
     h += '<div class="muted" style="font-size:12.5px;margin:-4px 2px 10px">Tap a mock to review it. “Redo” brings back the same 60 questions (in a new order) without using up new questions. ✕ deletes a mock; you choose whether to undo what it put in your weak spots.'+(cur?' Finish or discard your current mock to redo one.':'')+'</div>'; }
+  h += emphLine();
   h += '<div class="sech">How it works</div><ul class="how2"><li>Each mock starts with what matters most: Gift questions he also stressed, then what he highlighted, then the other Gift questions. Lower-priority questions only appear once you’ve seen all of those.</li><li>Questions you’ve already had in a mock don’t come back until you’ve been through the whole pool.</li><li>Choose <b>All</b>, <b>🎁 Gift only</b> or <b>📌 Doctors’ focus</b> before you start. Each mode is spread by lecture size like the real exam, and a question seen in one mode counts as seen in the others.</li><li>Pathology comes from the doctor’s midterm revision first.</li><li>Flag questions and jump around with the question grid, like the real exam.</li><li>When time runs out, the mock submits itself. With answers shown as you go, a stopwatch counts up instead.</li><li>Wrong answers go to each lecture’s “My mistakes”. Everything is saved on this phone, and backed up to your account if you’re signed in.</li></ul>';
   h += '<div class="mreset"><button class="lnk" id="mreset">Reset my mock progress</button><div class="muted" id="mresetmsg">Start again from the most important questions, as if you’d never done a mock. Your past scores stay.</div></div>';
   app.innerHTML = h;
@@ -845,6 +863,7 @@ async function subjectHome(s, tab){
   scopes.forEach(sc => { h += '<div class="scope" id="sc-'+sc+'"><h2>'+SCOPE[sc][0]+' '+SCOPE[sc][1]+'</h2><div class="muted">'+SCOPE[sc][2]+' · '+(sc==='midterm'?S.midterm:S.all).length+' lectures</div><div class="st muted" style="margin-top:8px">Counting questions…</div><div class="bt"></div></div>'; });
   const ids = new Set(); S.all.forEach(l=>misses(l.slug).forEach(i=>ids.add(i)));
   h += '<div id="mist"></div>';
+  h += emphLine(S.subject);
   h += '<div class="sech">How it works</div><ul class="how2"><li>Order inside each lecture: the doctor’s midterm focus first, then Gift questions he stressed, then what he stressed that isn’t in the Gift, then the other Gift questions, then the rest.</li><li>Questions you’ve answered here don’t come back until you’ve been through the whole subject. This is tracked apart from the mock, so your mocks stay fresh.</li><li>Pathology uses the doctor’s midterm revision first.</li><li>Wrong answers go to “My mistakes” here and in each lecture.</li></ul>';
   app.innerHTML = h;
   for(const sc of scopes){
@@ -1217,6 +1236,39 @@ function loadExt(){
   })().finally(() => { extWait = null; });
   return extWait;
 }
+// Study settings (from the account card): switch a doctor's emphasis off for your own account (emph.js)
+function emphRow(){
+  if(!window.GNTEmph) return '';
+  const n = GNTEmph.offIds().length;
+  return '<a class="emrow" href="#/settings"><span class="ei">⚙️</span><span class="tx"><b>Study settings</b><span>'+(n ? n+(n===1?' doctor’s':' doctors’')+' emphasis off: their lectures go by the Gift' : 'Following every doctor’s emphasis')+'</span></span><span class="chev">›</span></a>';
+}
+function emphLine(subject){   // on the mock and subject pages, only when it changes something there
+  if(!window.GNTEmph) return '';
+  const ids = GNTEmph.offIds().filter(id => !subject || GNTEmph.GROUPS.some(g => g[0]===subject && g[1].includes(id)));
+  return ids.length ? '<div class="emnote"><span>Following your Study settings: Gift first for '+ids.map(id=>esc(GNTEmph.name(id))).join(', ')+'.</span><a href="#/settings">Change</a></div>' : '';
+}
+async function settingsPage(){
+  const L = await lectures(), cnt = GNTEmph.counts(L), off = GNTEmph.offIds();
+  let h = '<a class="back" href="#/">‹ Back</a><h1 style="margin:0 0 4px;font-size:22px;font-weight:800">Study settings</h1>'
+    + '<div class="muted">'+(window.GNTSync && GNTSync.user() ? 'Saved with your account, on every phone.' : 'Saved on this phone. Log in to keep it on every phone.')+'</div>'
+    + '<div class="emcard"><b>Doctors’ emphasis</b><div class="muted">Normally, what a doctor stressed in his lecture counts as Priority 1, next to the Gift. Switch a doctor off and his lectures go by the Gift: Priority 1 becomes his Gift questions only, and the rest stay in “Everything”. Mocks and subject practice follow it too. Nothing is deleted.</div>'
+    + (off.length ? '<div class="emoff"><span>'+off.length+(off.length===1?' doctor':' doctors')+' off<small>'+off.map(id=>esc(GNTEmph.name(id))).join(', ')+'</small></span><button id="emall">Turn all on</button></div>' : '')
+    + '</div>';
+  GNTEmph.GROUPS.forEach(([sub, ids]) => {
+    h += '<div class="sech">'+esc(sub)+'</div><div class="emgrp">';
+    ids.forEach(id => {
+      const on = GNTEmph.isOn(id), n = cnt[id] || 0, also = GNTEmph.GROUPS.filter(g => g[0]!==sub && g[1].includes(id)).map(g=>g[0]);
+      const lec = n ? n+(n===1?' lecture':' lectures')+(also.length ? ' (with '+esc(also.join(', '))+')' : '') : 'No lectures on the site yet';
+      h += '<div class="emdoc'+(on?'':' off')+'"><span class="tx"><b>'+esc(GNTEmph.name(id))+'</b><span>'+(on?'Follows his emphasis':'Off · Gift first')+' · '+lec+'</span></span>'
+        + '<button class="emsw" role="switch" aria-checked="'+on+'" aria-label="'+esc(GNTEmph.name(id))+(on?': following his emphasis':': Gift first')+'" data-d="'+id+'"><span></span></button></div>';
+    });
+    h += '</div>';
+  });
+  h += '<p class="muted" style="margin-top:14px;line-height:1.5">A doctor’s revision lectures follow his switch too.</p>';
+  app.innerHTML = h;
+  app.querySelectorAll('.emsw').forEach(b => b.onclick = () => { GNTEmph.toggle(b.dataset.d); settingsPage(); });
+  const all = document.getElementById('emall'); if(all) all.onclick = () => { GNTEmph.allOn(); settingsPage(); };
+}
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   if(parts[0]==='x'){ window.scrollTo(0,0);
@@ -1230,6 +1282,7 @@ function route(){
     : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : parts[1]==='h' ? mockPast(+parts[2]) : parts[1]==='stats' ? mockPerf() : parts[1]==='redo' ? mockRun(!GNTMock.current(), +parts[2]) : mockHome())
     : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun())
     : parts[0]==='stats' ? statsPage()
+    : parts[0]==='settings' ? settingsPage()
     : parts[0]==='mistakes' ? mistakesRun(parts[1])
     : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? cardsPage(parts[0]) : quiz(parts[0], parts[1]);
   job

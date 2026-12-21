@@ -26,7 +26,11 @@ window.GNTMock = (function () {
   const btn = (label, fn, extra) => h('button', Object.assign({ type: 'button', on: { click: fn } }, extra || {}), [label]);
   const rand = arr => { for (let k = arr.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [arr[k], arr[j]] = [arr[j], arr[k]]; } return arr; };
 
-  async function getJSON(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u); return r.json(); }
+  async function getJSON(u) {
+    const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u);
+    const j = await r.json(), m = /(?:^|\/)q-([^\/]+)\.json$/.exec(u);
+    return m && window.GNTEmph ? GNTEmph.apply(m[1], j) : j;   // a doctor's emphasis switched off in Study settings (emph.js)
+  }
 
   // ---- building a mock -------------------------------------------------------------
   // Mock modes (chosen on the mock page; All is the default): 'all' = today's mock; 'gift' = Gift questions only,
