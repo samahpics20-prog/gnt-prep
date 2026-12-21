@@ -104,9 +104,9 @@ while i < len(els):
                     letters = re.findall(r"[A-H]", ans)
                     a = "ABCDEFGH".index(letters[0])
                     if len(letters) > 1:
-                        expl = "(" + " and ".join(letters) + " are both accepted.) " + expl
+                        expl = ("(Two answers are accepted.) " if len(letters) == 2 else "(%d answers are accepted.) " % len(letters)) + expl   # no letters: the site shuffles the options
                     items.append({"id": qid(lecture, "mcq", stem), "k": "mcq", "p": prio, "part": part, "q": stem,
-                                  "o": opts, "a": a, "e": expl, "n": nts, **({"w": w} if w else {}), **{k: v for k, v in info.items() if v}})
+                                  "o": opts, "a": a, **({"acc": ["ABCDEFGH".index(x) for x in letters]} if len(letters) > 1 else {}), "e": expl, "n": nts, **({"w": w} if w else {}), **{k: v for k, v in info.items() if v}})
                 i = j; continue
             if kind == "SAQ":
                 bullets, nts, j = [], "", i + 1
