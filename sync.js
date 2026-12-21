@@ -62,6 +62,7 @@ window.GNTSync = (function () {
     if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
       const o = Object.assign({}, b); for (const d in a) { const x = a[d] || {}, y = b[d] || {}; o[d] = { n: Math.max(x.n || 0, y.n || 0), r: Math.max(x.r || 0, y.r || 0), ok: Math.max(x.ok || 0, y.ok || 0) }; } return o;
     }
+    if (k === 'gntp_fc_wx' && obj(a) && obj(b)) return Object.assign({}, b, a);   // widget ratings already added: keep every one
     if (k === 'gntp_mock_hdel' && a && b && typeof a === 'object' && typeof b === 'object') {   // deleted past mocks: keep every deletion
       return { c: Math.max(a.c || 0, b.c || 0), x: Object.assign({}, b.x || {}, a.x || {}), at: Math.max(a.at || 0, b.at || 0) };
     }
@@ -189,15 +190,52 @@ window.GNTSync = (function () {
     setMeta(Object.assign(meta(), { sig, keys: Object.keys(merged.data), del: merged.del }));
     emit('saved');
   }
+  // ---- flashcard ratings made in Claude (Home Screen widget / chats) through the GNT Prep connector ----------------------------
+  // The connector never writes the progress record: it leaves each rating in a separate inbox, wq/<username>. Only the accounts
+  // below look for one (the connector is in testing); for everyone else nothing here runs.
+  const WX = new Set(['hamad', 'widgettest']);
+  let inboxSeen = null;
+  async function fetchInbox(u) {
+    if (!WX.has(u)) return null;
+    try {
+      const r = await api('wq/' + encodeURIComponent(u));
+      if (!r.ok) return null;
+      const j = await r.json(), f = j.fields || {};
+      const v = f.j ? JSON.parse(f.j.stringValue) : {};
+      return { r: Array.isArray(v.r) ? v.r : [], t: j.updateTime };
+    } catch (e) { return null; }   // the inbox never stops a sync
+  }
+  function addInbox(merged, list) {   // each rating once: the card's state if it is newer, and today's counts
+    const D = merged.data, done = Object.assign({}, D.gntp_fc_wx || {}), S = Object.assign({}, D.gntp_fc_st || {}), L = Object.assign({}, D.gntp_fc_log || {});
+    let n = 0;
+    list.slice().sort((a, b) => a.at - b.at).forEach(e => {
+      if (!e || !e.rid || !e.id || !e.st || done[e.rid]) return;
+      if (!S[e.id] || (S[e.id].at || 0) < e.at) S[e.id] = e.st;
+      if (e.day && (e.kind === 'n' || e.kind === 'r')) { const x = Object.assign({ n: 0, r: 0, ok: 0 }, L[e.day]); x[e.kind]++; if (e.ok) x.ok++; L[e.day] = x; }
+      done[e.rid] = e.at; n++;
+    });
+    if (!n) return;
+    const now = Date.now(); Object.keys(done).forEach(k => { if (now - done[k] > 40 * 864e5) delete done[k]; });
+    D.gntp_fc_st = S; D.gntp_fc_log = L; D.gntp_fc_wx = done;
+  }
+  async function clearInbox() {   // after the ratings are saved in the progress record; only if nothing new arrived meanwhile
+    const s = inboxSeen; inboxSeen = null; if (!s) return;
+    try { await api('wq/' + encodeURIComponent(s.u) + '?currentDocument.updateTime=' + encodeURIComponent(s.t), { method: 'DELETE' }); } catch (e) { }
+  }
   async function pullMerge(u) { // bring the account's copy in, merged with this browser's; returns the merged set
     const local = snapshot(), doc = await fetchDoc(u);
     let merged = local;
     if (doc) {
       const cloud = await dec(doc.d); // throws on an old browser: never overwrite what we can't read
       merged = merge(local, cloud);
+    }
+    const wx = await fetchInbox(u);
+    if (wx) addInbox(merged, wx.r);
+    if (doc || (wx && wx.r.length)) {
       applying = true; let ch; try { ch = apply(merged, local); } finally { applying = false; }
       if (ch && onChange) { try { onChange(); } catch (e) { } }
     }
+    inboxSeen = wx && wx.r.length ? { u, t: wx.t } : null;
     setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
     return merged;
   }
@@ -215,7 +253,7 @@ window.GNTSync = (function () {
     if (busy || !a || !window.fetch) return;
     busy = true;
     const t0 = Date.now();
-    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); saved(t0); }
+    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); saved(t0); await clearInbox(); }
     catch (e) { if (acct()) emit(/old browser|format/.test(e.message) ? 'oldbrowser' : navigator.onLine === false ? 'offline' : 'error'); }
     finally { busy = false; }
   }
@@ -245,7 +283,7 @@ window.GNTSync = (function () {
       setAcct({ u, rt: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 });
       setMeta({}); set(K_HIDE, '1');
       const t0 = Date.now();
-      try { const merged = await pullMerge(u); await push(merged, u); saved(t0); }
+      try { const merged = await pullMerge(u); await push(merged, u); saved(t0); await clearInbox(); }
       catch (e) { if (/old browser|format/.test(e.message)) { setAcct(null); return { ok: false, msg: 'This browser is too old to load your saved progress. Try Chrome or update Safari.' }; } emit('error'); }
       return { ok: true, msg: kind === 'signup' ? 'Account created ✓ Your progress is saved to it.' : 'Welcome back, ' + u + ' ✓' };
     } finally { busy = false; }
