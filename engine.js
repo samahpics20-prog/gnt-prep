@@ -17,12 +17,15 @@ window.runQuiz = function (D, root, hooks) {
   function shuffled(x) {
     const idx = x.o.map((_, k) => k);
     for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
-    return Object.assign({}, x, { o: idx.map(k => x.o[k]), a: idx.indexOf(x.a) });
+    return Object.assign({}, x, { o: idx.map(k => x.o[k]), a: idx.indexOf(x.a) }, x.acc ? { acc: x.acc.map(k => idx.indexOf(k)) } : {});
   }
+  // a question can accept more than one answer (acc: the accepted option numbers); otherwise only a
+  const isOk = (x, k) => x.acc ? x.acc.indexOf(k) >= 0 : k === x.a;
+  const answerText = x => x.acc ? x.acc.map(k => L[k]).join(' or ') : L[x.a];
   function whyNot(x) { // "Why not the others": one line per wrong option, matched by option text (options are shuffled)
     if (!x.w) return null;
     const rows = [];
-    x.o.forEach((o, k) => { if (k !== x.a && x.w[o]) rows.push(h('div', { cls: 'wn' }, [h('b', null, ['✗ ' + L[k] + ' ']), x.w[o]])); });
+    x.o.forEach((o, k) => { if (!isOk(x, k) && x.w[o]) rows.push(h('div', { cls: 'wn' }, [h('b', null, ['✗ ' + L[k] + ' ']), x.w[o]])); });
     return rows.length ? h('div', { cls: 'whyn' }, [h('div', { cls: 'whyh' }, ['Why not the others'])].concat(rows)) : null;
   }
   function init(mcq, cards, retry) {
@@ -44,7 +47,7 @@ window.runQuiz = function (D, root, hooks) {
     draw(true);
   }
   const answered = x => x.k === 'mcq' ? x.done : !!x.rate;
-  const right = x => x.k === 'mcq' ? (x.done && x.pick === x.a) : x.rate === 'got';
+  const right = x => x.k === 'mcq' ? (x.done && isOk(x, x.pick)) : x.rate === 'got';
 
   function h(tag, attrs, kids) {
     const e = document.createElement(tag);
@@ -156,16 +159,16 @@ window.runQuiz = function (D, root, hooks) {
       const ol = h('div', { cls: 'opts' });
       x.o.forEach((o, k) => {
         let cls = 'opt';
-        if (x.done) cls += k === x.a ? ' ok' : (k === x.pick ? ' bad' : ' dim');
+        if (x.done) cls += isOk(x, k) ? ' ok' : (k === x.pick ? ' bad' : ' dim');
         ol.appendChild(btn('', () => { if (x.done) return; x.pick = k; x.done = true; draw(false); setTimeout(() => { const f = root.querySelector('.fb'); if (f && f.getBoundingClientRect().bottom > window.innerHeight - 90) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); },
-          { cls, html: '<span class="ltr">' + (x.done && k === x.a ? '✓' : x.done && k === x.pick ? '✕' : L[k]) + '</span><span class="otx"></span>' }));
+          { cls, html: '<span class="ltr">' + (x.done && isOk(x, k) ? '✓' : x.done && k === x.pick ? '✕' : L[k]) + '</span><span class="otx"></span>' }));
         ol.lastChild.querySelector('.otx').textContent = o;
       });
       c.appendChild(ol);
       if (hooks.onFlag) c.appendChild(btn(flagged(x) ? '🚩 Flagged (tap to unflag)' : '⚐ Flag · come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
       if (x.done) {
-        const ok = x.pick === x.a;
-        const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? '🎉 Correct!' : 'Not quite. The answer is ' + L[x.a] + '.'])]);
+        const ok = isOk(x, x.pick);
+        const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? '🎉 Correct!' : 'Not quite. The answer is ' + answerText(x) + '.'])]);
         if (x.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
         fb.appendChild(h('div', { cls: 'exp' }, [x.e]));
         const wn = whyNot(x); if (wn) fb.appendChild(wn);

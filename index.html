@@ -407,8 +407,8 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <body>
 <div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
-<script src="engine.js?v=20261218a"></script>
-<script src="mock.js?v=20261220a"></script>
+<script src="engine.js?v=20261221a"></script>
+<script src="mock.js?v=20261221a"></script>
 <script src="sync.js?v=20261216c"></script>
 <script src="review.js?v=20261219a"></script>
 <script>
@@ -776,7 +776,7 @@ function leftoverBox(){
   const el = document.getElementById('leftover'), l = GNTMock.rawLast(); if(!el || !l || !l.result || !l.items) return;
   const at = l.result.at; if(!GNTMock.isDeleted(at) || ls('gntp_mock_leftok', 0) === at) return;
   const wrong = {}, uns = {}; let n = 0;
-  l.items.forEach(q => { if(q.pick !== null && q.pick !== q.a){ if(misses(q.slug).includes(q.id)){ (wrong[q.slug]=wrong[q.slug]||[]).push(q.id); n++; } }
+  l.items.forEach(q => { if(q.pick !== null && !GNTMock.isOk(q, q.pick)){ if(misses(q.slug).includes(q.id)){ (wrong[q.slug]=wrong[q.slug]||[]).push(q.id); n++; } }
     else if(q.flag && unsure(q.slug).includes(q.id)){ (uns[q.slug]=uns[q.slug]||[]).push(q.id); n++; } });
   const viaLog = mockHooks.undoable(at);
   if(!n && !viaLog) return;
