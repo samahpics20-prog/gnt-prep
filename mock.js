@@ -191,8 +191,15 @@ window.GNTMock = (function () {
       qs = ids.map(i => by[i]).filter(Boolean);
     } else {
       const seen = ls(K_SEEN, {}), taken = new Set();
-      const alloc = allocateCapped(units, cfg.questions);
-      Object.keys(alloc).forEach(k => { qs = qs.concat(pickFrom(units[k], alloc[k], seen, taken)); });
+      // New questions first, across every lecture: a lecture that has none left gives its places to the lectures that still
+      // do, by size as always. Seen ones come back (least seen first) only once there are not enough new ones for the mock.
+      const left = keep => { const o = {}; Object.keys(units).forEach(k => { const t = units[k].tiers.map(a => a.filter(x => keep(x) && !taken.has(norm(x.q)))); if (t.some(a => a.length)) o[k] = { weight: units[k].weight, tiers: t }; }); return o; };
+      for (const keep of [x => !seen[x.id], () => true]) for (;;) {
+        const U = left(keep), need = cfg.questions - qs.length, before = qs.length; if (need <= 0 || !Object.keys(U).length) break;
+        const alloc = allocateCapped(U, need);
+        Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(U[k], alloc[k], seen, taken)); });
+        if (qs.length === before) break;   // (a second round is only needed when the same question sits in two lectures)
+      }
     }
     qs = rand(qs).map(x => {
       const idx = rand(x.o.map((_, i) => i));
