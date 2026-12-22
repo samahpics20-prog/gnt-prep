@@ -172,7 +172,8 @@ window.GNTSync = (function () {
   }
   async function putDoc(u, d, keep) {
     const body = JSON.stringify({ fields: { d: { stringValue: d }, at: { integerValue: String(Date.now()) }, v: { integerValue: '1' } } });
-    const r = await fetch(FS + encodeURIComponent(u), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await idToken() }, body, keepalive: !!keep && body.length < 60000 });
+    // 'mask' only shortens the reply: the whole record is saved, and the database answers with the time instead of sending the record back
+    const r = await fetch(FS + encodeURIComponent(u) + '?mask.fieldPaths=at', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await idToken() }, body, keepalive: !!keep && body.length < 60000 });
     if (!r.ok) throw new Error('put ' + r.status);
   }
   async function pack(merged) {
