@@ -12,6 +12,10 @@ window.GNTMock = (function () {
   const lastMock = () => { const l = ls('gntp_mock_last', null); return l && l.result && hidden(hdel(), l.result.at) ? null : l; };
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  // Seen questions: one record for all the modes, until someone starts a mode over. From then on that mode has a record of its own
+  // (gntp_mock_<mode>_seen, with the time of the reset, which the account backup already knows how to merge); the others keep theirs.
+  const ownSeen = m => 'gntp_mock_' + m + '_seen';
+  const seenOf = m => { const o = ls(ownSeen(m), null); return o && o._reset ? o : ls(K_SEEN, {}); };
   const norm = s => String(s).toLowerCase().replace(/\W+/g, '');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function h(tag, attrs, kids) {
@@ -190,7 +194,7 @@ window.GNTMock = (function () {
       const last = ls('gntp_mock_last', null); if (last && last.items) last.items.forEach(x => { if (!by[x.id]) by[x.id] = x; });
       qs = ids.map(i => by[i]).filter(Boolean);
     } else {
-      const seen = ls(K_SEEN, {}), taken = new Set();
+      const seen = seenOf(mode), taken = new Set();
       // New questions first, across every lecture: a lecture that has none left gives its places to the lectures that still
       // do, by size as always. Seen ones come back (least seen first) only once there are not enough new ones for the mock.
       const left = keep => { const o = {}; Object.keys(units).forEach(k => { const t = units[k].tiers.map(a => a.filter(x => keep(x) && !taken.has(norm(x.q)))); if (t.some(a => a.length)) o[k] = { weight: units[k].weight, tiers: t }; }); return o; };
@@ -211,7 +215,7 @@ window.GNTMock = (function () {
       instant: !!opt.instant, elapsed: 0, redo: opt.redo || null, mode, items: qs, i: 0, phase: 'run', grid: false };
   }
   async function poolStats(mode) {
-    const cfg = await getJSON('mock.json'); const units = await loadPool(cfg, modeOf(mode)); const seen = ls(K_SEEN, {});
+    const cfg = await getJSON('mock.json'); const units = await loadPool(cfg, modeOf(mode)); const seen = seenOf(modeOf(mode));
     const ids = Object.values(units).flatMap(u => u.tiers.flat().map(x => x.id));
     return { total: ids.length, seen: ids.filter(i => seen[i]).length, n: cfg.questions, minutes: cfg.minutes };
   }
@@ -351,7 +355,7 @@ window.GNTMock = (function () {
     const right = st.items.filter(q => isOk(q, q.pick)).length, n = st.items.length;
     st.result = { right, n, pct: Math.round(100 * right / n), used, timeUp: !!timeUp, at: Date.now() };
     st.phase = 'done'; st.filter = 'wrong';
-    if (!st.redo) { const seen = ls(K_SEEN, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(K_SEEN, seen); } // a redo uses no new questions
+    if (!st.redo) [K_SEEN].concat(Object.keys(MODES).map(ownSeen).filter(k => (ls(k, null) || {})._reset)).forEach(k => { const seen = ls(k, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(k, seen); }); // a redo uses no new questions
     const hist = ls(K_HIST, []);
     // q: one row per question [id, lecture slug, picked option in its original order (-1 none, -2 not known), flagged, right]
     hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id), chg: 1, ...(st.mode && st.mode !== 'all' ? { md: st.mode } : {}),
@@ -470,8 +474,8 @@ window.GNTMock = (function () {
     abandon() { try { localStorage.removeItem(K_CUR); } catch (e) { } },
     toInstant() { const c = this.current(); if (!c || c.instant || (c.deadline && Date.now() >= c.deadline)) return false; return toInstant(c); },
     canRedo: at => !!redoIds(at),
-    // start over: forget which questions were seen in mocks (score history is kept). The _reset time lets the
+    // start one mode over: it forgets which questions were seen in mocks (the other modes and the scores are kept). The _reset time lets the
     // account backup tell a reset apart from an older copy that still has the old counts.
-    resetSeen() { lsSet(K_SEEN, { _reset: Date.now() }); }
+    resetSeen(mode) { lsSet(ownSeen(modeOf(mode)), { _reset: Date.now() }); }
   };
 })();

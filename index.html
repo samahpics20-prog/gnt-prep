@@ -319,7 +319,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .mtag{font-style:normal;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px}
 .mredo{padding:6px 10px;font-size:13px;flex:none}
 .qz .swbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--text-secondary);font-size:13px;font-weight:700;min-height:0;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}.qz .swbtn.sure{color:#B45309;text-decoration:none;background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:10px;padding:8px 12px}
-.mreset{margin:18px 2px 6px}.mreset .muted{font-size:12.5px;margin-top:4px}
+.seentop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.seentop .sover{flex:none;width:auto;min-height:32px;margin:-3px -4px 0 0;padding:4px 12px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sconf{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:14px;line-height:1.45}.sconf .hb{display:flex;gap:8px;margin-top:10px}.sconf .hb button{flex:1;margin:0;min-height:44px;font-size:14.5px}
 .qz .whyn{margin:10px 0 2px;padding:9px 11px;border-radius:12px;background:rgba(100,116,139,.08);font-size:14px;line-height:1.45}
 .qz .whyn .whyh{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-secondary);margin-bottom:4px}
 .qz .whyn .wn{margin:3px 0}.qz .whyn .wn b{color:var(--text-secondary)}
@@ -424,7 +424,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 <main id="app"></main>
 <script src="emph.js?v=20261221a"></script>
 <script src="engine.js?v=20261221a"></script>
-<script src="mock.js?v=20261222a"></script>
+<script src="mock.js?v=20261222b"></script>
 <script src="sync.js?v=20261221b"></script>
 <script src="review.js?v=20261219a"></script>
 <script>
@@ -755,8 +755,7 @@ async function mockHome(){
     if(hist.length > 10) h += '<button class="lnk" id="hall" style="margin:0 2px 8px">'+(all?'Show fewer':'Show all '+hist.length+' mocks')+'</button>';
     h += '<div class="muted" style="font-size:12.5px;margin:-4px 2px 10px">Tap a mock to review it. “Redo” brings back the same 60 questions (in a new order) without using up new questions. ✕ deletes a mock; you choose whether to undo what it put in your weak spots.'+(cur?' Finish or discard your current mock to redo one.':'')+'</div>'; }
   h += emphLine();
-  h += '<div class="sech">How it works</div><ul class="how2"><li>Each mock starts with what matters most: Gift questions he also stressed, then what he highlighted, then the other Gift questions. Lower-priority questions only appear once you’ve seen all of those.</li><li>Questions you’ve already had in a mock don’t come back until you’ve been through the whole pool.</li><li>Choose <b>All</b>, <b>🎁 Gift only</b> or <b>📌 Doctors’ focus</b> before you start. Each mode is spread by lecture size like the real exam, and a question seen in one mode counts as seen in the others.</li><li>Pathology comes from the doctor’s midterm revision first.</li><li>Flag questions and jump around with the question grid, like the real exam.</li><li>When time runs out, the mock submits itself. With answers shown as you go, a stopwatch counts up instead.</li><li>Wrong answers go to each lecture’s “My mistakes”. Everything is saved on this phone, and backed up to your account if you’re signed in.</li></ul>';
-  h += '<div class="mreset"><button class="lnk" id="mreset">Reset my mock progress</button><div class="muted" id="mresetmsg">Start again from the most important questions, as if you’d never done a mock. Your past scores stay.</div></div>';
+  h += '<div class="sech">How it works</div><ul class="how2"><li>Each mock starts with what matters most: Gift questions he also stressed, then what he highlighted, then the other Gift questions. Lower-priority questions only appear once you’ve seen all of those.</li><li>Questions you’ve already had in a mock don’t come back until you’ve been through the whole pool.</li><li>Choose <b>All</b>, <b>🎁 Gift only</b> or <b>📌 Doctors’ focus</b> before you start. Each mode is spread by lecture size like the real exam, and a question seen in one mode counts as seen in the others. You can start one mode over (in the box at the top) without touching the others.</li><li>Pathology comes from the doctor’s midterm revision first.</li><li>Flag questions and jump around with the question grid, like the real exam.</li><li>When time runs out, the mock submits itself. With answers shown as you go, a stopwatch counts up instead.</li><li>Wrong answers go to each lecture’s “My mistakes”. Everything is saved on this phone, and backed up to your account if you’re signed in.</li></ul>';
   app.innerHTML = h;
   const d = document.getElementById('discard');
   if(d) d.onclick = () => { if(d.dataset.sure){ GNTMock.abandon(); route(); } else { d.dataset.sure=1; d.textContent='Tap again to discard this mock'; } };
@@ -784,10 +783,19 @@ async function mockHome(){
     confirmBox(document.querySelector('.hist'), 'Delete all '+hist.length+' past mock'+(hist.length===1?'':'s')+'?', n, u => { if(u) hist.forEach(x=>mockHooks.undo(x.at)); else { const l = GNTMock.rawLast(); if(l && l.result) lsSet('gntp_mock_leftok', l.result.at); } GNTMock.clearHistory(); }); };
   leftoverBox();
   const ha = document.getElementById('hall'); if(ha) ha.onclick = () => { window._histAll = !window._histAll; mockHome(); };
-  const rs = document.getElementById('mreset');
-  rs.onclick = () => { if(!rs.dataset.sure){ rs.dataset.sure=1; rs.textContent='Tap again to reset'; document.getElementById('mresetmsg').textContent='This forgets which questions you’ve seen in mocks. Your scores and history are kept.'; return; }
-    GNTMock.resetSeen(); rs.remove(); document.getElementById('mresetmsg').textContent='✓ Done. Your next mock starts from the most important questions again.'; showSeen(); };
   showSeen();
+}
+// the mode the page is about: the one in progress, or the one chosen
+const mockModeNow = () => { const c = GNTMock.current(); return c ? c.mode || 'all' : mockMode; };
+const MOCK_NAME = { all: 'All', gift: 'Gift only', focus: 'Doctors’ focus' };
+function askReset(m){   // start one mode over; the other modes keep their seen questions, and mistakes, flags and scores are not touched
+  const box = document.getElementById('seen'), name = MOCK_NAME[m]; if(!box) return;
+  const old = box.querySelector('.sconf'); if(old){ old.remove(); return; }
+  const d = document.createElement('div'); d.className = 'sconf';
+  d.innerHTML = '<div>Start <b>'+name+'</b> over from 0 seen? Your mistakes, flags, scores and the other modes stay as they are.</div><div class="hb"><button type="button" class="primary" id="mreset">Start over</button><button type="button" class="ghost" id="mresetno">Cancel</button></div>';
+  box.appendChild(d);
+  document.getElementById('mresetno').onclick = () => d.remove();
+  document.getElementById('mreset').onclick = async () => { GNTMock.resetSeen(m); await showSeen(); const b = document.getElementById('seenmsg'); if(b) b.textContent = '✓ Done. Your next '+name+' mock starts from the most important questions again.'; };
 }
 // a mock deleted before deleting could undo its changes: offer to take its wrong and flagged questions out of the weak spots
 function leftoverBox(){
@@ -803,8 +811,9 @@ function leftoverBox(){
     lsSet('gntp_mock_leftok', at); el.innerHTML = '<div class="leftover">✓ Removed. Your weak spots no longer include that mock.</div>'; };
   document.getElementById('lfk').onclick = () => { lsSet('gntp_mock_leftok', at); el.innerHTML = ''; };
 }
-async function showSeen(){ try{ const m = GNTMock.current() ? 'all' : mockMode, s = await GNTMock.stats(m); if(m !== (GNTMock.current() ? 'all' : mockMode)) return; const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
-    el.innerHTML = '<b>'+s.seen+' of '+s.total+'</b> '+({gift:'Gift questions',focus:'doctors’ focus questions'}[m]||'midterm questions')+' seen in your mocks<div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted">About '+Math.max(0,Math.floor((s.total-s.seen)/s.n))+' more mocks before questions repeat.</div>'; }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
+async function showSeen(){ try{ const m = mockModeNow(), s = await GNTMock.stats(m); if(m !== mockModeNow()) return; const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
+    el.innerHTML = '<div class="seentop"><div><b>'+s.seen+' of '+s.total+'</b> '+({gift:'Gift questions',focus:'doctors’ focus questions'}[m]||'midterm questions')+' seen in your mocks</div>'+(s.seen ? '<button type="button" class="sover" id="seenover">↺ Start over</button>' : '')+'</div><div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted" id="seenmsg">'+(s.seen >= s.total ? 'You’ve seen them all, so they now come back.' : 'About '+Math.max(0,Math.floor((s.total-s.seen)/s.n))+' more mocks before questions repeat.')+'</div>';
+    const so = document.getElementById('seenover'); if(so) so.onclick = () => askReset(m); }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
 async function mockRun(fresh, redoAt){
   if(!fresh && !redoAt && !GNTMock.current()){ location.replace('#/mock'); return; }   // nothing in progress: never start a mock without being asked
   app.innerHTML = '<a class="back" href="#/mock">‹ Mock midterm</a>';
