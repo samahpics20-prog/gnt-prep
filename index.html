@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GNT Prep – by Hamad Almuzaini 446</title>
-<meta name="description" content="Practice questions for every GNT lecture: what the doctors stressed, plus real past-exam questions from the Gift.">
+<title>Block Prep – by Hamad Almuzaini 446</title>
+<meta name="description" content="Practice questions for every lecture of the block: what the doctors stressed, plus real past-exam questions from the Gift.">
 <meta name="theme-color" content="#0F766E">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GNT Prep"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Block Prep"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230F766E'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>G</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,11 +37,25 @@ button.wide{display:block;width:100%;margin:10px 0}
 button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-height:0;font-size:14px}
 .muted{font-size:13.5px;color:var(--text-secondary)}
 /* home */
-.hero{background:linear-gradient(135deg,#0F766E 0%,#0E7490 100%);color:#fff;border-radius:22px;padding:22px 20px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08)}
-.hero .hi{font-size:14px;opacity:.9;font-weight:600}
-.hero h1{margin:4px 0 6px;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.3px}
-.hero p{margin:0;font-size:14.5px;opacity:.92;max-width:30em}
+.hm{margin:-14px -16px 0;padding:18px 16px 0;border-radius:0 0 28px 28px;overflow:hidden;color:#134E4A;background:linear-gradient(170deg,#FFEDC9,#E4F7EC 58%,#D3F2EF)}.hm.day{background:linear-gradient(170deg,#D9F7EE,#DCEEFF)}.hm.eve{background:linear-gradient(170deg,#FFE1CF,#F3E3FA 60%,#E3E4FF)}.hm.night{background:linear-gradient(170deg,#E2E3FF,#DCEFFB 60%,#D5F3EE)}
+.hm .hi{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}.hm .hi a{min-height:40px;display:flex;align-items:center;padding:0 13px;margin:-6px 0;border-radius:99px;background:rgba(255,255,255,.7);color:inherit;font-size:13.5px;font-weight:700;text-decoration:none}.hm h1{margin:8px 0 0;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.6px}.hm p{margin:6px 0 0;font-size:15px;line-height:1.45;text-wrap:pretty}
+/* the Home Screen widget: a small drawing of it, one line, one button */
+.getw{position:relative;display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;margin:10px 0 0;padding:16px;border-radius:20px;background:linear-gradient(135deg,#0F766E,#0B4F4A);color:#fff;box-shadow:var(--shadow)}
+.getw .tx{padding-right:26px}.getw .tx b{display:block;font-size:16.5px;font-weight:800;line-height:1.25}.getw .tx span{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:#CFF5EC}
+.getw .x{position:absolute;right:8px;top:8px;width:34px;min-height:34px;padding:0;border:0;background:none;color:#CFF5EC;font-size:13px;box-shadow:none}
+.getw .gwb{grid-column:1/-1;margin-top:10px;width:100%;min-height:46px;border:0;border-radius:14px;background:#fff;color:#0F766E;font-weight:800;font-size:15.5px;box-shadow:none}.getw p{grid-column:1/-1;margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#CFF5EC}
+.gwp{width:64px;height:66px;border-radius:15px;overflow:hidden;background:#E4573D;display:flex;flex-direction:column;box-shadow:0 6px 16px #0003}.gwp .a{flex:1;position:relative}.gwp .a:after{content:"";position:absolute;left:9px;top:10px;width:32px;height:5px;border-radius:9px;background:#fff;box-shadow:0 9px 0 -0.5px #ffffff9c}
+.gwp .b{background:#fff;border-radius:9px 9px 0 0;padding:7px 8px;display:grid;gap:4px}.gwp u{height:5px;border-radius:9px;background:#E2E8F0}.gwp u:first-child{background:#34D399}
+#tkhome{margin-top:14px}#tkhome .tknext{margin:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}.duo>a{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0;padding:14px;border-radius:20px;text-decoration:none;box-shadow:var(--shadow)}.duo .pic{position:absolute;right:9px;top:28px;font-size:30px;line-height:1}@media (max-width:365px){.duo .pic{display:none}}.duo .k{font-size:13px;line-height:1.3;font-weight:700}.duo b{margin:2px 0 14px;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.4px}.duo .go{margin-top:auto;padding:12px 6px;border-radius:13px;text-align:center;font-size:15px;font-weight:800}.duo>a:active{filter:brightness(.96)}
+.rvw{background:linear-gradient(160deg,#E3FCF5,#D5EEFF);color:#134E4A}.rvw .k{color:#3F6B67}.rvw .go{background:#5EEAD4;color:#134E4A}.mockc{background:linear-gradient(150deg,#7C3AED,#4F46E5);color:#fff}.mockc .k{color:#E4DDFF}.mockc .go{background:rgba(255,255,255,.2)}
+.hm~.subjgrid .sbtn,.wl .subjgrid .sbtn{background:color-mix(in srgb,var(--h) 11%,var(--surface-2));border-color:transparent;box-shadow:none}
+@media (prefers-color-scheme:dark){.hm,.hm.day{color:#CCFBF1;background:linear-gradient(170deg,#12403A,#0C2A3A)}.hm.morn{background:linear-gradient(170deg,#4A3818,#14352F 60%,#0C2A33)}.hm.eve{background:linear-gradient(170deg,#4A2A2A,#2C2147 65%,#1B2148)}.hm.night{background:linear-gradient(170deg,#23235A,#13304A 60%,#0E332F)}.hm .hi a{background:rgba(255,255,255,.12)}.rvw{background:linear-gradient(160deg,#124039,#0F2F44);color:#CCFBF1}.rvw .k{color:#99D5CF}}
+.hm~.cont,.hm~.syncask{margin-top:10px}.hm~.cont{border-left:1px solid var(--border);border-radius:18px;padding:12px 14px 12px 16px}.hm~.cont .tx b,.hm~.cont .tx span{display:block;line-height:1.35}
+.hm~.subjgrid .sbtn{gap:9px;padding:12px 8px 12px 11px}.hm~.subjgrid .sbtn b{font-size:14.5px;letter-spacing:-.1px}
+.hs{margin:26px 2px 10px;font-size:19px;font-weight:800;letter-spacing:-.2px}.schips.low{margin:10px -16px 4px;border-bottom:0}
+.synccard .sctop{flex-wrap:wrap}.askb{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:12px}.askb button{min-height:46px;font-weight:800}
+.instc summary{list-style:none;cursor:pointer;padding-right:30px}.instc summary::-webkit-details-marker{display:none}.instc summary span{display:block;font-size:13.5px;color:var(--accent);font-weight:700;margin-top:2px}.instc details[open] ol{margin-top:10px}
 .stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .stats span{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:13px}
 .stats b{font-weight:800}
@@ -88,15 +102,6 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .mode .tx .rec{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gift-fg);background:#FDE68A;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 @media (prefers-color-scheme:dark){.mode.gift .mi,.mode .tx .rec{background:#78350F}}
 /* flashcards: home row, lecture box, review, stats */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
-.duo>a{border-radius:18px;padding:14px 13px;box-shadow:var(--shadow);text-decoration:none;display:flex;flex-direction:column;min-width:0}
-.duo .ic{font-size:22px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px}
-.duo b{font-size:15.5px;font-weight:800;line-height:1.2}.duo .ln{font-size:12.5px;line-height:1.45;margin-top:4px}
-.duo .go{margin-top:auto;padding-top:12px}.duo .go span{display:block;text-align:center;border-radius:12px;padding:10px 6px;font-weight:800;font-size:14px}
-.rvw{background:linear-gradient(160deg,#F0FDFA,#E0F2FE);border:1px solid #99F6E4;color:#134E4A}
-.rvw .ic{background:#CCFBF1}.rvw .ln{color:#3F6B67}.rvw .st{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:14px;color:#0F766E;font-weight:800;margin-top:10px;padding:9px 14px;min-height:40px;border-radius:12px;background:#FFFFFFCC;border:1.5px solid #5EEAD4}.rvw .go span{background:#5EEAD4;color:#134E4A}
-.mck{background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#fff}.mck .ic{background:rgba(255,255,255,.18)}.mck .ln{opacity:.88}.mck .go span{background:rgba(255,255,255,.2);color:#fff}
-@media (prefers-color-scheme:dark){.rvw{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.rvw .ln{color:#99D5CF}.rvw .st{color:#5EEAD4;background:#0F2E2BCC;border-color:#134E4A}.rvw .ic{background:#134E4A}}
 .lec .rb{font-size:11.5px;font-weight:700;color:#0F766E;background:#CCFBF1;border-radius:999px;padding:3px 8px;white-space:nowrap}
 .fcard{margin:14px 0 0;border-radius:18px;padding:14px;border:1px solid #99F6E4;background:linear-gradient(160deg,#F0FDFA,#E0F2FE);color:#134E4A;box-shadow:var(--shadow)}
 .fcard .t{display:flex;gap:10px;align-items:center}.fcard .ic{width:40px;height:40px;border-radius:12px;background:#CCFBF1;display:grid;place-items:center;font-size:20px;flex:none}
@@ -109,6 +114,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .cl .clh{font-size:14px;font-weight:800;color:#0F766E;margin:18px 2px 6px}.cl .clh a{color:inherit;text-decoration:none}
 .fcard .done{font-weight:800;font-size:14px;margin:10px 0 6px}
 .fcard .pb,.ss .pb{height:8px;border-radius:9px;background:#CCFBF1;overflow:hidden}.fcard .pb i,.ss .pb i{display:block;height:100%;background:#14B8A6;border-radius:9px}
+@media (prefers-color-scheme:dark){.fcard .pb,.ss .pb{background:#1F3B40}}
 .fcard .ps{font-size:12.5px;color:#3F6B67;margin-top:6px}
 @media (prefers-color-scheme:dark){.fcard{background:linear-gradient(160deg,#0F2E2B,#0C2533);border-color:#134E4A;color:#CCFBF1}.fcard .s,.fcard p,.fcard .ps{color:#99D5CF}.fcard .ic{background:#134E4A}.fcard .row a,.fcard .row button{color:#5EEAD4}}
 .rv .keys{display:none;margin-top:14px;text-align:center;font-size:12.5px;color:var(--text-secondary)}
@@ -118,7 +124,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .rv .card{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:18px 16px;box-shadow:var(--shadow)}
 .rv .chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary);margin:0 6px 10px 0}
 .rv .chip.new{background:#CCFBF1;color:#0F766E}.rv .chip.g{background:var(--gift-bg);color:var(--gift-fg)}
-.rv .front{font-size:18px;line-height:1.45;font-weight:600}.rv .front .blank{display:inline-block;min-width:60px;border-bottom:2.5px solid #14B8A6;margin:0 2px}
+.rv .front{font-size:18px;line-height:1.45;font-weight:600}.blank{display:inline-block;min-width:60px;border-bottom:2.5px solid #14B8A6;margin:0 2px}
 .rv .ans{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
 .rv .ans .a{font-size:17px;font-weight:800;color:#0F766E;line-height:1.45}.rv .ans ul{margin:0;padding-left:20px}.rv .ans li{margin:3px 0}
 .rv .ans .w{font-size:14px;color:var(--text-secondary);margin-top:10px;line-height:1.45}.rv .ans .k{font-size:13px;color:#B45309;margin-top:6px}
@@ -178,6 +184,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
   .wcols>.wr{position:sticky;top:calc(var(--toph,52px) + 70px);display:flex;flex-direction:column;gap:14px}
   .lecw>.wr{top:calc(var(--toph,52px) + 16px)}
   .wr .duo{display:flex;flex-direction:column;gap:14px;margin:0}
+  .wr #tkhome,.wr .duo,.wr .weak{margin:0}.hm{margin:0;border-radius:24px;padding-top:22px}
   .wr .synccard,.wr .how,.wr .rec,.wr .duo2{margin:0}
   .wr .sech{margin-top:0}
   .wr .duo2{grid-template-columns:1fr}
@@ -195,6 +202,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .tabs{display:flex;gap:4px;padding:4px;margin:18px 0 2px;border-radius:14px;background:var(--bg-neutral)}
 .tabs button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--text-secondary);font-weight:800;padding:8px}
 .tabs button.on{background:var(--surface-2);color:var(--text-primary);box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.tabs button.on,.tkf button[aria-selected=true]{background:#33445A}}
 .tabs .tc{font-weight:600;opacity:.75;margin-left:6px}
 .mode.off{opacity:.55;box-shadow:none;cursor:default}
 .notesbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;padding:13px;border-radius:14px;border:1.5px dashed var(--border-strong);color:var(--accent);text-decoration:none;font-weight:700}
@@ -316,7 +324,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .mtick .muted{font-size:12.5px}
 .hist .hrow{align-items:center;gap:10px}.hist .hl{flex:1;display:flex;flex-direction:column;gap:2px}.hist .hl .muted{font-size:12px}
 .mmode{margin:12px 0 6px}.mmhint{font-size:12.5px;margin:0 4px 4px}
-.mtag{font-style:normal;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px}
+.mtag{display:inline-block;white-space:nowrap;font-style:normal;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px;margin-left:0}
 .mredo{padding:6px 10px;font-size:13px;flex:none}
 .qz .swbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--text-secondary);font-size:13px;font-weight:700;min-height:0;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}.qz .swbtn.sure{color:#B45309;text-decoration:none;background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:10px;padding:8px 12px}
 .seentop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.seentop .sover{flex:none;width:auto;min-height:32px;margin:-3px -4px 0 0;padding:4px 12px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.sconf{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:14px;line-height:1.45}.sconf .hb{display:flex;gap:8px;margin-top:10px}.sconf .hb button{flex:1;margin:0;min-height:44px;font-size:14.5px}
@@ -420,13 +428,19 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 </style>
 </head>
 <body>
-<div class="top"><a href="#/"><span class="lg">🩺</span>GNT Prep</a><span class="by">by Hamad Almuzaini · 446</span></div>
+<div class="top"><a href="#/"><span class="lg">🩺</span><span id="brand">Block Prep</span></a><span class="by">by Hamad Almuzaini · 446</span></div>
 <main id="app"></main>
+<script src="current.js?v=20261222a"></script>
+<script>
+const BRAND = ((window.BLOCK && window.BLOCK.name) || 'Block') + ' Prep';   // current.js names the block; everything below shows it
+document.getElementById('brand').textContent = BRAND; document.title = document.title.replace('Block Prep', BRAND);
+</script>
 <script src="emph.js?v=20261221a"></script>
 <script src="engine.js?v=20261221a"></script>
 <script src="mock.js?v=20261222b"></script>
-<script src="sync.js?v=20261221b"></script>
+<script src="sync.js?v=20261222L"></script>
 <script src="review.js?v=20261219a"></script>
+<script src="trk.js?v=20261222L"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -436,6 +450,7 @@ const MODES = {gift:['🎁','Gift questions'],p1:['⭐','Priority 1'],all:['📚
 const isSAQ = m => /^s-/.test(m||''), baseMode = m => String(m||'').replace(/^s-/,'');
 const modeTitle = m => (MODES[baseMode(m)]||['',baseMode(m)])[1] + (isSAQ(m) ? ' · SAQs' : ' · MCQs');
 const slugS = s => String(s).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+window.GNTIcons = ICON;
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function ls(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -608,23 +623,46 @@ function chipArrows(nav){   // on a computer: arrows and the mouse wheel move th
   st();
 }
 const meter = (name, v, tip) => '<span title="'+tip+'"><span class="lt"><span>'+name+' <small>⭐ P1</small></span><i>'+(typeof v==='number' ? v+'%' : '–')+'</i></span><span class="lb"><b style="width:'+(typeof v==='number' ? v : 0)+'%"></b></span></span>';
+// The Home Screen widget: one tap opens the right page for this phone (iPhone or Android), so nobody needs a link sent to them.
+const K_WHIDE = 'gntp_widget_hide', phoneKind = () => { const ua = navigator.userAgent; return /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(ua) ? 'android' : ''; };
+function widgetCard(){
+  if(ls(K_WHIDE, 0) || !window.GNTSync) return '';
+  const k = phoneKind(), me = GNTSync.user();
+  return '<section class="getw" id="getw"><button type="button" class="x" id="gwx" aria-label="Hide this">✕</button><span class="gwp" aria-hidden="true"><i class="a"></i><i class="b"><u></u><u></u><u></u></i></span>'
+    + '<div class="tx"><b>'+BRAND+' on your Home Screen</b><span>Do your cards and quizzes without opening anything.</span></div>'
+    + (k ? '<button type="button" class="gwb" id="gwgo">Get the widget</button>' + (me ? '' : '<p>You need a '+BRAND+' account first. It’s free.</p>') : '<p>For iPhone and Android: open '+BRAND+' on your phone and tap the button here.</p>') + '</section>';
+}
+function widgetWire(){
+  const x = document.getElementById('gwx'), go = document.getElementById('gwgo');
+  if(x) x.onclick = () => { lsSet(K_WHIDE, Date.now()); document.getElementById('getw').remove(); };
+  if(go) go.onclick = () => {
+    if(GNTSync.user()){ go.textContent = 'Opening…'; GNTSync.widget(phoneKind()==='ios'); return; }
+    const t = document.getElementById('acctask'), o = document.getElementById('acctopen');   // no account yet: straight to the form
+    if(t){ const b = t.querySelector('[data-ask=signup]'); t.scrollIntoView({block:'center'}); if(b) b.click(); } else if(o){ o.click(); o.scrollIntoView({block:'center'}); }
+  };
+}
 async function home(){
   const L = await lectures(); const by = {};
   L.forEach(l=>{ (by[l.subject]=by[l.subject]||[]).push(l); });
   const tot = k => L.reduce((a,l)=>a+(l[k]||0),0);
   const subs = Object.keys(by).sort();
-  let h = '<nav class="schips" aria-label="Jump to a subject"><button type="button" class="sca l" aria-label="Scroll left">‹</button>' + subs.map(s=>'<button type="button" data-g="g-'+slugS(s)+'">'+(ICON[s]||'📘')+' '+esc(s)+'</button>').join('') + '<button type="button" class="sca r" aria-label="Scroll right">›</button></nav>';
-  h += '<section class="hero"><div class="hi">'+hello()+'</div><h1>Ready to practise?</h1><p>Questions for every GNT lecture: what the doctors stressed, plus real past-exam questions from the Gift. Tap an answer and see right away if it’s right and why.</p>'
-    + '<div class="stats"><span><b>'+L.length+'</b> lectures</span><span><b>'+tot('mcq')+'</b> MCQs</span><span><b>'+tot('gift')+'</b> from the Gift</span></div></section>';
+  const CHIPS = low => '<nav class="schips'+(low?' low':'')+'" aria-label="Jump to a subject"><button type="button" class="sca l" aria-label="Scroll left">‹</button>' + subs.map(s=>'<button type="button" data-g="g-'+slugS(s)+'">'+(ICON[s]||'📘')+' '+esc(s)+'</button>').join('') + '<button type="button" class="sca r" aria-label="Scroll right">›</button></nav>';
+  const isNew = !(window.GNTSync && GNTSync.user()) && !lastRun() && !(window.GNTSync && GNTSync.hasProgress());
+  let h = GNTWide.is() ? CHIPS() : '';   // on a phone the subject chips sit with the list of lectures, further down
+  const hr = new Date().getHours(), sky = hr < 5 || hr >= 20 ? 'night' : hr < 12 ? 'morn' : hr < 17 ? 'day' : 'eve';
+  h += '<section class="hm '+sky+'"><div class="hi"><span>'+hello()+'</span><a href="#/stats">📊 My progress</a></div><h1>Ready to practise?</h1>' + (isNew ? '<p>'+tot('mcq').toLocaleString('en-US')+' questions on what the doctors stressed and from the Gift, each with its answer explained.</p>' : '')
+    + (window.GNTTrk ? GNTTrk.wave() : '') + '</section>' + (window.GNTTrk ? GNTTrk.card(L) : '');
   const r = lastRun();
-  if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="ic">▶️</span><span class="tx"><b>Continue where you left off</b><span>'+esc(r.lecture||'')+' · '+esc(r.title||'')+' · question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
+  if(r) h += '<a class="cont" href="#/'+esc(r.slug)+'/'+esc(r.m)+'"><span class="tx"><b>Continue: '+esc(r.lecture||'')+'</b><span>'+esc(r.title||'')+', question '+(r.pos+1)+' of '+r.total+'</span></span><span class="chev">›</span></a>';
   if(window.GNTSync && !GNTSync.user() && !GNTSync.promptHidden())
-    h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>☁️ Keep your progress safe</b><div class="bonus"><span>📖</span><span><b>Bonus: the lecture notes.</b> With an account you can read the full notes for every lecture, in short pages linked to the questions.</span></div><div class="muted">'+(GNTSync.hasProgress()?'Make a free account: just a username and a password. Log in on any phone to get your progress back.':'Used GNT Prep before? Log in to get your progress back. New here? Make an account, or just close this and start.')+'</div>'+acctForm('top')+'</div>';
+    h += '<div class="syncask" id="acctask"><button class="x" id="acctx" aria-label="Close">✕</button><b>'+(GNTSync.hasProgress()?'Keep your progress safe':'Make a free account')+'</b><div class="muted">It saves your progress on any phone and opens the lecture notes.</div><div class="askb"><button type="button" class="primary" data-ask="signup">Create account</button><button type="button" data-ask="login">Log in</button></div><div id="askf" hidden>'+acctForm('top')+'</div></div>';
   const mc = window.GNTMock && GNTMock.current();
-  const MOCKC = '<a class="mck" href="#/mock"><span class="ic">📝</span><b>Mock midterm</b>'+(mc?'<span class="ln">▶ Resume: question '+(mc.i+1)+' of '+mc.items.length+'</span><span class="go"><span>Resume mock</span></span>':'<span class="ln">60 MCQs from all midterm lectures</span><span class="ln">1 h 30 min</span><span class="go"><span>Start mock</span></span>')+'</a>';
-  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="ic">🧠</span><b>Today’s review</b><span class="ln">Counting your cards…</span><span class="go"><span>Open</span></span></a>'+MOCKC+'</div>'+(L.some(l=>misses(l.slug).length || unsure(l.slug).length) ? '<div class="weak" id="weak" hidden></div>' : '')+'<div id="inst"></div>';
-  h += '<div class="sech">Practise a subject</div><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><div class="sech">Or pick a lecture</div>';
+  h += '<div class="duo"><a class="rvw" id="revcard" href="#/review"><span class="pic">🧠</span><span class="k">Today’s review</span><b>…</b><span class="go">Start</span></a>'
+    + '<a class="mockc" href="#/mock"><span class="pic">📝</span><span class="k">Mock midterm</span><b>'+(mc?'Question '+(mc.i+1):'60 MCQs')+'</b><span class="go">'+(mc?'Resume':'Start mock')+'</span></a></div>'
+    + weakCard(L) + widgetCard() + '<div id="inst"></div>';
+  h += '<h2 class="hs">Practise a subject</h2><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" style="--h:'+(window.GNTTrk?GNTTrk.hue(s):'#14B8A6')+'" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><h2 class="hs">Lectures</h2>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures" autocomplete="off">';
+  if(!GNTWide.is()) h += CHIPS(1);
   h += '<div id="list">';
   Object.keys(by).sort().forEach(s=>{
     h += '<div class="sgrp" id="g-'+slugS(s)+'"><div class="subj"><span class="se">'+(ICON[s]||'📘')+'</span><b>'+esc(s)+'</b><span class="cn">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></div>';
@@ -642,9 +680,12 @@ async function home(){
     h += me ? '<div class="synccard"><div class="sctop">☁️ <span>Signed in as</span><span class="cd">'+esc(me)+'</span><button class="cp" id="acctout">Sign out</button></div><div class="muted">Your progress is backed up automatically. Log in with this username on any phone to get it back.</div><div class="muted" id="syncst"></div>'+emphRow()+'</div>'
       : GNTSync.promptHidden() ? '<div class="synccard"><button class="lnk" id="acctopen" style="margin:0">☁️ Create an account or log in to back up your progress<span class="bonus2">📖 Bonus: it unlocks the lecture notes</span></button><div id="acctbot" style="display:none">'+acctForm('bot')+'</div></div>' : ''; }
   h += '<div class="how"><div><b>1</b>Pick a lecture</div><div><b>2</b>Choose a mode</div><div><b>3</b>Tap, learn, repeat</div></div>'
-    + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>GNT Prep – by Hamad Almuzaini 446</b></p>';
+    + '<p class="foot">Your progress is saved on this phone, and backed up when you’re signed in.<br>Questions come from the lectures and past exams. They are practice, not the real exam.<br><b>'+BRAND+' – by Hamad Almuzaini 446</b></p>';
   app.innerHTML = h;
-  GNTWide.split('.hero', '.duo,.weak,.synccard,.how', '.schips');
+  GNTWide.split('.hm', '#tkhome,.duo,.getw,.weak,.synccard,.how', '.schips');
+  if(window.GNTTrk) GNTTrk.wireHome(L);
+  widgetWire();
+  app.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { document.getElementById('askf').hidden = false; b.parentNode.remove(); app.querySelector('#acctabs-top [data-k='+b.dataset.ask+']').click(); document.getElementById('acctu-top').focus(); });
   syncWire(); fillReviewCard(); fillWeak(L); installHint(); chipArrows(app.querySelector('.schips'));
   const q = document.getElementById('q');
   document.querySelectorAll('.schips button[data-g]').forEach(b => b.onclick = () => {
@@ -664,7 +705,7 @@ async function lecture(slug, tab){
   const pl = n => n+' '+word+(n===1?'':'s');
   let h = '<a class="back" href="#/">‹ All lectures</a><div class="lhero"><span class="sp">'+(ICON[d.subject]||'📘')+' '+esc(d.subject)+'</span><h1>'+esc(d.lecture)+'</h1>'
     + '<div class="nums"><div><b>'+nM+'</b><span>MCQs</span></div><div><b>'+nS+'</b><span>SAQs</span></div><div><b>'+giftAll+'</b><span>from the Gift</span></div></div></div>'
-    + '<div id="fcbox"></div>'
+    + '<div id="trkbox"></div><div id="fcbox"></div>'
     + '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!saq+'" class="'+(saq?'':'on')+'" onclick="location.replace(\'#/'+slug+'\')">MCQs<span class="tc">'+nM+'</span></button>'
     + '<button type="button" role="tab" aria-selected="'+saq+'" class="'+(saq?'on':'')+'" onclick="location.replace(\'#/'+slug+'/saq\')">SAQs<span class="tc">'+nS+'</span></button></div>'
     + '<div class="sech">Choose how to practise</div>';
@@ -689,6 +730,7 @@ async function lecture(slug, tab){
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h;
   fcBox(slug);
+  if(window.GNTTrk) GNTTrk.lectureTick(document.getElementById('trkbox'), slug, await lectures());
 }
 
 async function quiz(slug, mode){
@@ -870,11 +912,12 @@ async function subjectHome(s, tab){
     + '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+!saq+'" class="'+(saq?'':'on')+'" onclick="location.replace(\'#/subject/'+s+'\')">MCQs<span class="tc" id="tc-mcq"></span></button>'
     + '<button type="button" role="tab" aria-selected="'+saq+'" class="'+(saq?'on':'')+'" onclick="location.replace(\'#/subject/'+s+'/saq\')">SAQs<span class="tc" id="tc-card"></span></button></div>';
   scopes.forEach(sc => { h += '<div class="scope" id="sc-'+sc+'"><h2>'+SCOPE[sc][0]+' '+SCOPE[sc][1]+'</h2><div class="muted">'+SCOPE[sc][2]+' · '+(sc==='midterm'?S.midterm:S.all).length+' lectures</div><div class="st muted" style="margin-top:8px">Counting questions…</div><div class="bt"></div></div>'; });
-  const ids = new Set(); S.all.forEach(l=>misses(l.slug).forEach(i=>ids.add(i)));
-  h += '<div id="mist"></div>';
+  const mist = checked => { const rows = weakRows(S.all, checked), n = rows ? rows.reduce((a,r)=>a+(saq ? r.sq : r.mc),0) : 0; return n ? '<button class="mode" onclick="location.hash=\'#/subject/'+s+'/'+pre+'mistakes\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>Every '+(saq?'SAQ':'MCQ')+' you got wrong in '+esc(S.subject)+' · '+n+' '+(saq?'SAQ':'MCQ')+(n===1?'':'s')+'</span></span><span class="chev">›</span></button>' : ''; };
+  h += '<div id="mist">'+mist()+'</div>';
   h += emphLine(S.subject);
   h += '<div class="sech">How it works</div><ul class="how2"><li>Order inside each lecture: the doctor’s midterm focus first, then Gift questions he stressed, then what he stressed that isn’t in the Gift, then the other Gift questions, then the rest.</li><li>Questions you’ve answered here don’t come back until you’ve been through the whole subject. This is tracked apart from the mock, so your mocks stay fresh.</li><li>Pathology uses the doctor’s midterm revision first.</li><li>Wrong answers go to “My mistakes” here and in each lecture.</li></ul>';
   app.innerHTML = h;
+  if(S.all.some(l=>misses(l.slug).length)){ const el = document.getElementById('mist'), was = mist(); learnKinds(S.all).then(() => { const now = mist(true); if(now !== was && el.isConnected) el.innerHTML = now; }); }
   for(const sc of scopes){
     const box = document.getElementById('sc-'+sc); if(!box) continue;
     try{
@@ -886,17 +929,10 @@ async function subjectHome(s, tab){
     }catch(e){ box.querySelector('.st').textContent = 'Couldn’t count the questions.'; }
   }
   ['mcq','card'].forEach(k => GNTMock.subject.stats(s, 'all', k).then(st => { const el = document.getElementById('tc-'+k); if(el) el.textContent = st.total; }).catch(()=>{}));
-  if(ids.size){
-    const its = await subjMistakes(s, kind);
-    if(its.length) document.getElementById('mist').innerHTML = '<button class="mode" onclick="location.hash=\'#/subject/'+s+'/'+pre+'mistakes\'"><span class="mi">🔁</span><span class="tx"><b>My mistakes</b><span>Every '+(saq?'SAQ':'MCQ')+' you got wrong in '+esc(S.subject)+' · '+its.length+' '+(saq?'SAQ':'MCQ')+(its.length===1?'':'s')+'</span></span><span class="chev">›</span></button>';
-  }
 }
 async function subjMistakes(s, kind){
   kind = kind || 'mcq';
-  const S = await GNTMock.subject.lectures(s); let out = [];
-  for(const l of S.all){ const m = new Set(misses(l.slug)); if(!m.size) continue; const d = await data(l.slug);
-    out = out.concat(d.items.filter(x=>x.k===kind && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
-  return out;
+  return savedItems(misses, kind, (await GNTMock.subject.lectures(s)).all);
 }
 async function subjectRun(s, scope, fresh){
   const kind = subjKind(scope), base = subjBase(scope), N = kind==='card' ? SET_S : SET_N, home = '#/subject/'+s+(kind==='card'?'/saq':'');
@@ -930,36 +966,56 @@ async function subjectRun(s, scope, fresh){
   });
 }
 // ---- weak spots (home): the lectures with the most saved mistakes, and one quiz of every mistake ----
-async function allUnsure(){
-  const L = await lectures(); let out = [];
-  for(const l of L){ const m = new Set(unsure(l.slug)); if(!m.size) continue; let d; try{ d = await data(l.slug); }catch(e){ continue; }
-    out = out.concat(d.items.filter(x=>x.k==='mcq' && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
-  return out;
+// Which of the saved questions are MCQs and which SAQs, remembered on this device ("<slug>|<id>": m, c, or 0 when it is no longer on the site),
+// so the card is there at once instead of after every lecture's file. Not progress: it isn't backed up, and it is made again when missing.
+const K_KIND = 'gnt_kinds';
+let KINDS = null;
+const kinds = () => KINDS || (KINDS = ls(K_KIND, null) || {});
+const savedIds = slug => [...new Set(misses(slug).concat(unsureAll(slug)))];
+async function learnKinds(L){   // reads the lectures that have saved questions, all at the same time
+  const now = Object.assign({}, kinds());
+  await Promise.all(L.map(async l => { const ids = savedIds(l.slug); if(!ids.length) return; let d; try{ d = await data(l.slug); }catch(e){ return; }
+    const k = {}; d.items.forEach(x => { k[x.id] = (k[x.id] || '') + (x.k==='mcq' ? 'm' : x.k==='card' ? 'c' : ''); });   // two questions can share an id: "mm"
+    ids.forEach(id => { now[l.slug+'|'+id] = k[id] || 0; }); }));
+  const keep = {}; ((LECS || L)).forEach(l => savedIds(l.slug).forEach(id => { const k = l.slug+'|'+id; if(k in now) keep[k] = now[k]; }));
+  KINDS = keep; lsSet(K_KIND, keep);
 }
-async function allMistakes(kind){
-  const L = await lectures(); let out = [];
-  for(const l of L){ const m = new Set(misses(l.slug)); if(!m.size) continue; let d; try{ d = await data(l.slug); }catch(e){ continue; }
-    out = out.concat(d.items.filter(x=>x.k===kind && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes}))); }
-  return out;
-}
-async function fillWeak(L){
-  const el = document.getElementById('weak'); if(!el) return;
-  const rows = [];
-  for(const l of L){ const m = new Set(misses(l.slug)), u = new Set(unsure(l.slug)); if(!m.size && !u.size) continue; let d; try{ d = await data(l.slug); }catch(e){ continue; }
-    const mc = d.items.filter(x=>x.k==='mcq' && m.has(x.id)).length, sq = d.items.filter(x=>x.k==='card' && m.has(x.id)).length, un = d.items.filter(x=>x.k==='mcq' && u.has(x.id) && !m.has(x.id)).length;
+const many = (k, c) => String(k || '').split(c).length - 1;
+function weakRows(L, checked){   // the lectures with saved questions; null when a question here is new to this device
+  const K = kinds(), rows = [];
+  for(const l of L){ const m = new Set(misses(l.slug)), u = new Set(unsure(l.slug)); if(!m.size && !u.size) continue; let mc = 0, sq = 0, un = 0;
+    for(const id of m){ const k = K[l.slug+'|'+id]; if(k===undefined && !checked) return null; mc += many(k, 'm'); sq += many(k, 'c'); }
+    for(const id of u){ const k = K[l.slug+'|'+id]; if(k===undefined && !checked) return null; un += many(k, 'm'); }
     if(mc + sq + un) rows.push({ l, mc, sq, un, n: mc + sq, t: mc + sq + un }); }
-  if(!document.body.contains(el)) return;
-  if(!rows.length){ el.remove(); return; }
-  rows.sort((a,b)=>b.t-a.t || b.n-a.n || a.l.lecture.localeCompare(b.l.lecture));
+  return rows.sort((a,b)=>b.t-a.t || b.n-a.n || a.l.lecture.localeCompare(b.l.lecture));
+}
+async function savedItems(list, kind, among){   // the saved questions themselves, in the order of the lectures
+  const L = among || await lectures();
+  return (await Promise.all(L.map(async l => { const m = new Set(list(l.slug)); if(!m.size) return []; let d; try{ d = await data(l.slug); }catch(e){ return []; }
+    return d.items.filter(x=>x.k===kind && m.has(x.id)).map(x=>Object.assign({}, x, {slug:l.slug, lec:l.lecture, notes:d.notes})); }))).flat();
+}
+const allUnsure = () => savedItems(unsure, 'mcq'), allMistakes = kind => savedItems(misses, kind);
+function weakHTML(rows){
+  if(!rows || !rows.length) return '';
   const tm = rows.reduce((a,r)=>a+r.mc,0), ts = rows.reduce((a,r)=>a+r.sq,0), tu = rows.reduce((a,r)=>a+r.un,0), pl = (n,w) => n+' '+w+(n===1?'':'s');
   const href = r => '#/'+esc(r.l.slug)+'/'+(r.mc ? 'mistakes' : r.un ? 'unsure' : 's-mistakes');
-  el.innerHTML = '<div class="wh">🎯 Your weak spots</div><div class="ws">Lectures where you got the most '+(tu ? 'wrong, plus what you flagged' : 'questions wrong')+'</div>'
+  return '<div class="wh">🎯 Your weak spots</div><div class="ws">Lectures where you got the most '+(tu ? 'wrong, plus what you flagged' : 'questions wrong')+'</div>'
     + (tu && (tm + ts) ? '<div class="wlg"><span><i></i>wrong</span><span><i class="u"></i>🚩 flagged</span></div>' : '')
     + rows.slice(0,3).map(r=>'<a class="wi" href="'+href(r)+'"><span>'+(ICON[r.l.subject]||'📘')+'</span><span class="wt">'+esc(r.l.lecture)+'<small>'+esc(r.l.subject)+(r.mc&&r.sq?' · '+pl(r.mc,'MCQ')+', '+pl(r.sq,'SAQ'):'')+'</small></span>'+(r.n?'<span class="wn">'+r.n+'</span>':'')+(r.un?'<span class="wn u">🚩'+r.un+'</span>':'')+'</a>').join('')
     + (tm ? '<a class="wgo" href="#/mistakes/all">Fix all '+pl(tm,'MCQ mistake')+' ›</a>' : '')
     + (ts ? '<a class="wsaq" href="#/mistakes/s-all">'+(tm?'And your ':'Fix your ')+pl(ts,'SAQ mistake')+' ›</a>' : '')
     + (tu ? '<a class="wre" href="#/mistakes/unsure">🚩 Go over '+pl(tu,'flagged question')+' ›</a>' : '');
-  el.hidden = false;
+}
+function weakCard(L){   // in the page from the first moment when this device knows the questions
+  if(!L.some(l=>misses(l.slug).length || unsure(l.slug).length)) return '';
+  const h = weakHTML(weakRows(L)); return '<div class="weak" id="weak"'+(h ? '' : ' hidden')+'>'+h+'</div>';
+}
+async function fillWeak(L){   // then checked against the lectures' files; drawn again only if something is different
+  const el = document.getElementById('weak'); if(!el) return;
+  const was = weakHTML(weakRows(L)); await learnKinds(L);
+  if(!document.body.contains(el)) return;
+  const h = weakHTML(weakRows(L, true)); if(!h){ el.remove(); return; }
+  if(h !== was || el.hidden){ el.innerHTML = h; el.hidden = false; }
 }
 async function mistakesRun(mode){
   const kind = mode==='s-all' ? 'card' : 'mcq';
@@ -986,13 +1042,15 @@ function fcBack(c){ return c.l ? '<ul>'+c.b.split('\n').map(x=>'<li>'+fcEsc(x)+'
 function fcFront(t){ return fcEsc(t).replace(/_{3,}/g,'<span class="blank"></span>'); }
 async function fillReviewCard(){
   const el = document.getElementById('revcard'); if(!el || !window.GNTCards) return;
-  let s; try{ s = await GNTCards.summary(); }catch(e){ el.querySelector('.ln').textContent = 'Couldn’t load your cards.'; return; }
-  if(s.empty){ el.href = '#/review/help';
-    el.innerHTML = '<span class="ic">🧠</span><b>Today’s review</b><span class="ln">No cards yet.</span><span class="ln">Open a lecture and tap “Add to my daily review”.</span><span class="go"><span>How it works</span></span>'; return; }
-  if(!s.n){ el.href = '#/stats';
-    el.innerHTML = '<span class="ic">🧠</span><b>Today’s review</b><span class="ln">✓ Done for today</span><span class="st">📊 See how you’re doing</span><span class="go"><span>Your progress</span></span>'; return; }
-  el.innerHTML = '<span class="ic">🧠</span><b>Today’s review</b><span class="ln">'+s.n+' card'+(s.n===1?'':'s')+' · about '+s.minutes+' min</span>'
-    + '<span class="st" onclick="event.preventDefault();location.hash=\'#/stats\'">📊 '+(s.behind?'A bit behind':'My progress')+'</span><span class="go"><span>Start review</span></span>';
+  let day = ''; try{ day = new Date().toDateString() + '|' + ['st','add','hide','log','cfg'].map(k => { const v = localStorage.getItem('gntp_fc_'+k) || ''; let h = 0; for(let i = 0; i < v.length; i++) h = (h*31 + v.charCodeAt(i)) | 0; return h; }).join(); }catch(e){}
+  const old = ls('gnt_rev', null);   // the same cards and the same day as last time: show that number at once, then check it
+  const put = (k, b, go, last) => { if(!last) lsSet('gnt_rev', { day, k, b, go, href: el.getAttribute('href') }); el.querySelector('.k').textContent = k; el.querySelector('b').textContent = b; el.querySelector('.go').textContent = go; };
+  if(old && old.day === day && old.b){ el.setAttribute('href', old.href); put(old.k, old.b, old.go, true); }
+  let s; try{ s = await GNTCards.summary(); }catch(e){ if(!old || old.day !== day) put('Couldn’t load', 'Your cards', 'Open', true); return; }
+  el.setAttribute('href', '#/review');
+  if(s.empty){ el.href = '#/review/help'; put('A little every day', 'Flashcards', 'How it works'); return; }
+  if(!s.n){ el.href = '#/stats'; put('Today’s review', 'All done ✓', 'See my progress'); return; }
+  put('Today’s review', s.n+' card'+(s.n===1?'':'s'), 'Start, '+s.minutes+' min');
 }
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; installHint(); });
@@ -1004,12 +1062,12 @@ function installHint(){   // near the top of the home page until it's added (or 
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const close = '<button type="button" class="x" id="instx" aria-label="Close">✕</button>';
   if(deferredInstall){
-    el.innerHTML = '<div class="instc">'+close+'<b>📲 Get GNT Prep as an app</b><div class="muted">Opens full screen from your home screen, like any app.</div><button type="button" class="primary wide" id="instb">Add to home screen</button></div>';
+    el.innerHTML = '<div class="instc">'+close+'<b>📲 Get Block Prep as an app</b><div class="muted">Opens full screen from your home screen, like any app.</div><button type="button" class="primary wide" id="instb">Add to home screen</button></div>';
     document.getElementById('instb').onclick = async () => { deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; installHint(); };
   } else if(ios){
     const share = '<span class="shr" aria-label="Share"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span>';
-    el.innerHTML = '<div class="instc">'+close+'<b>📲 Get GNT Prep as an app</b><div class="muted">iPhone adds websites to the home screen from Safari’s menu (no App Store needed):</div>'
-      + '<ol><li>Tap the Share button '+share+' (newer iPhones: tap <b>•••</b> first, then Share).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. GNT Prep now opens from its own icon.</li></ol></div>';
+    el.innerHTML = '<div class="instc">'+close+'<details><summary><b>📲 Get Block Prep as an app</b><span>How to add it on iPhone</span></summary>'
+      + '<ol><li>Tap the Share button '+share+' (newer iPhones: tap <b>•••</b> first, then Share).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Block Prep now opens from its own icon.</li></ol></details></div>';
   } else { el.innerHTML = ''; return; }
   document.getElementById('instx').onclick = () => { try{ localStorage.setItem('gntp_inst_off', '1'); }catch(e){} el.innerHTML = ''; };
 }
@@ -1292,6 +1350,7 @@ function route(){
     : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun())
     : parts[0]==='stats' ? statsPage()
     : parts[0]==='settings' ? settingsPage()
+    : parts[0]==='lectures' && window.GNTTrk ? lectures().then(L => GNTTrk.page(app, L))
     : parts[0]==='mistakes' ? mistakesRun(parts[1])
     : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? cardsPage(parts[0]) : quiz(parts[0], parts[1]);
   job
@@ -1306,7 +1365,7 @@ if(window.GNTSync){
   setInterval(syncStatus, 30000);
   GNTSync.start(() => { // progress came in from another device: refresh pages that show it (never a quiz in progress)
     const p = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
-    const idle = p[0]==='stats' || p.length===2 && p[1]==='cards' || p.length===0 || (p.length===1 && p[0]!=='mock' && p[0]!=='review') || p.length===2 && p[1]==='saq' && p[0]!=='subject' || p[0]==='mock' && p.length===1 || p[0]==='subject' && (p.length===2 || p.length===3 && p[2]==='saq');
+    const idle = p[0]==='stats' || p[0]==='lectures' || p.length===2 && p[1]==='cards' || p.length===0 || (p.length===1 && p[0]!=='mock' && p[0]!=='review') || p.length===2 && p[1]==='saq' && p[0]!=='subject' || p[0]==='mock' && p.length===1 || p[0]==='subject' && (p.length===2 || p.length===3 && p[2]==='saq');
     if(idle && window.scrollY < 150) route();
   });
 }

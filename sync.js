@@ -62,6 +62,12 @@ window.GNTSync = (function () {
     if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
       const o = Object.assign({}, b); for (const d in a) { const x = a[d] || {}, y = b[d] || {}; o[d] = { n: Math.max(x.n || 0, y.n || 0), r: Math.max(x.r || 0, y.r || 0), ok: Math.max(x.ok || 0, y.ok || 0) }; } return o;
     }
+    if (k === 'gntp_trk' && obj(a) && obj(b)) {   // My lectures: per lecture the newer tick wins; the settings go with the newer copy
+      const n = (a.at || 0) >= (b.at || 0) ? a : b, x = Object.assign({}, b.x || {}), ax = a.x || {};
+      for (const i in ax) if (!x[i] || (ax[i].at || 0) > (x[i].at || 0)) x[i] = ax[i];
+      return Object.assign({}, n, { x });
+    }
+    if (k === 'gntp_qz_wx' && obj(a) && obj(b)) return Object.assign({}, b, a, { at: Math.max(a.at || 0, b.at || 0) });   // widget quiz answers already added
     if (k === 'gntp_fc_wx' && obj(a) && obj(b)) return Object.assign({}, b, a);   // widget ratings already added: keep every one
     if (k === 'gntp_mock_hdel' && a && b && typeof a === 'object' && typeof b === 'object') {   // deleted past mocks: keep every deletion
       return { c: Math.max(a.c || 0, b.c || 0), x: Object.assign({}, b.x || {}, a.x || {}), at: Math.max(a.at || 0, b.at || 0) };
@@ -191,15 +197,17 @@ window.GNTSync = (function () {
     emit('saved');
   }
   // ---- flashcard ratings made in Claude (Home Screen widget / chats) through the GNT Prep connector ----------------------------
-  // The connector never writes the progress record: it leaves each rating in a separate inbox, wq/<username>. Only the accounts
-  // below look for one (the connector is in testing); for everyone else nothing here runs.
-  const WX = new Set(['hamad', 'widgettest']);
-  let inboxSeen = null;
+  // The connector never writes the progress record: it leaves each rating in a separate inbox, wq/<username>, which only that account
+  // can open. Accounts that never set up a widget have no inbox: for them this is one small look every 10 minutes.
+  const K_WUSE = 'gntp_wuse', usesWidget = () => !!get(K_WUSE), widgetOn = () => { if (!usesWidget()) set(K_WUSE, JSON.stringify({ at: Date.now(), on: 1 })); };
+  let inboxSeen = null, inboxAt = 0, inboxU = '';
   async function fetchInbox(u) {
-    if (!WX.has(u)) return null;
+    if (!usesWidget() && inboxU === u && Date.now() - inboxAt < 570000) return null;
+    inboxAt = Date.now(); inboxU = u;
     try {
       const r = await api('wq/' + encodeURIComponent(u));
       if (!r.ok) return null;
+      widgetOn();
       const j = await r.json(), f = j.fields || {};
       const v = f.j ? JSON.parse(f.j.stringValue) : {};
       return { r: Array.isArray(v.r) ? v.r : [], t: j.updateTime };
@@ -219,8 +227,42 @@ window.GNTSync = (function () {
     D.gntp_fc_st = S; D.gntp_fc_log = L; D.gntp_fc_wx = done;
   }
   async function clearInbox() {   // after the ratings are saved in the progress record; only if nothing new arrived meanwhile
+    const q = quizSeen; quizSeen = null; if (q) conn('ack', { aids: q });   // not waited for: if it is lost, the same answers come again and are recognised
     const s = inboxSeen; inboxSeen = null; if (!s) return;
     try { await api('wq/' + encodeURIComponent(s.u) + '?currentDocument.updateTime=' + encodeURIComponent(s.t), { method: 'DELETE' }); } catch (e) { }
+  }
+  // ---- quiz answers made on the Home Screen widget ---------------------------------------------------------------------------
+  // They wait on the connector until they are in the saved progress here. They count like subject practice: the question is seen,
+  // and a wrong one goes to My mistakes (and brings its flashcard back sooner). Only for accounts that use the widget, and never as
+  // part of a save: the answers are asked for on the side, and join the next save once they are here. A slow or broken connector
+  // can't hold up anyone's progress.
+  const CONN = 'https://gnt-prep-connector.samah-pics20.workers.dev/w/site';
+  let quizSeen = null, quizGot = null, quizAt = 0, asking = false;
+  async function askQuiz(soon) {
+    const a = acct(); if (!a || !usesWidget() || asking || quizGot || Date.now() - quizAt < (soon ? 20000 : 300000)) return;
+    asking = true; quizAt = Date.now();
+    try { const r = await conn('waiting'); if (r && Array.isArray(r.q) && r.q.length && acct() && acct().u === a.u) { quizGot = { u: a.u, q: r.q }; setTimeout(sync, busy ? 3000 : 0); } } finally { asking = false; }
+  }
+  async function conn(op, more) {
+    const a = acct(); if (!a) return null;
+    const stop = window.AbortController ? new AbortController() : null, T = stop && setTimeout(() => stop.abort(), 12000);
+    try { const r = await fetch(CONN, { method: 'POST', signal: stop ? stop.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ u: a.u, rt: a.rt, op }, more || {})) }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(T); }
+  }
+  function addQuiz(merged, list) {
+    const D = merged.data, done = Object.assign({}, D.gntp_qz_wx || {}), seen = Object.assign({}, D.gntp_subj_seen || {}), L = Object.assign({}, D.gntp_mlog || {}), wrong = {}; let n = 0;
+    list.slice().sort((a, b) => a.at - b.at).forEach(e => {
+      if (!e || !e.aid || !e.id || !/^[a-z0-9-]{3,60}$/.test(e.slug || '') || done[e.aid]) return;
+      done[e.aid] = e.at; n++; seen[e.id] = (seen[e.id] || 0) + 1;
+      if (e.ok) return;
+      (wrong[e.slug] = wrong[e.slug] || []).push(e.id);
+      const lk = 'm|' + e.slug + '|' + e.id, key = 'gntp_miss_' + e.slug; if (Math.abs(L[lk] || 0) >= e.at) return;   // cleared or added again since
+      const cur = Array.isArray(D[key]) ? D[key] : []; if (cur.indexOf(e.id) < 0) D[key] = cur.concat([e.id]);
+      L[lk] = e.at; L.at = Date.now();
+    });
+    if (!n) return null;
+    const now = Date.now(); Object.keys(done).forEach(k => { if (k !== 'at' && now - done[k] > 40 * 864e5) delete done[k]; });
+    done.at = now; D.gntp_qz_wx = done; D.gntp_subj_seen = seen; if (Object.keys(wrong).length) D.gntp_mlog = L;
+    return wrong;
   }
   async function pullMerge(u) { // bring the account's copy in, merged with this browser's; returns the merged set
     const local = snapshot(), doc = await fetchDoc(u);
@@ -231,11 +273,14 @@ window.GNTSync = (function () {
     }
     const wx = await fetchInbox(u);
     if (wx) addInbox(merged, wx.r);
-    if (doc || (wx && wx.r.length)) {
+    const ql = quizGot && quizGot.u === u ? quizGot.q : [], wrong = ql.length ? addQuiz(merged, ql) : null;
+    if (doc || (wx && wx.r.length) || wrong) {
       applying = true; let ch; try { ch = apply(merged, local); } finally { applying = false; }
       if (ch && onChange) { try { onChange(); } catch (e) { } }
     }
     inboxSeen = wx && wx.r.length ? { u, t: wx.t } : null;
+    if (ql.length) { quizSeen = ql.map(e => e.aid); quizGot = null; }
+    if (wrong && window.GNTCards) Object.keys(wrong).forEach(s => { try { GNTCards.bump(s, wrong[s]); } catch (e) { } });
     setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
     return merged;
   }
@@ -253,7 +298,7 @@ window.GNTSync = (function () {
     if (busy || !a || !window.fetch) return;
     busy = true;
     const t0 = Date.now();
-    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); saved(t0); await clearInbox(); }
+    try { emit('saving'); const merged = await pullMerge(a.u); await push(merged, a.u); saved(t0); await clearInbox(); setTimeout(askQuiz, 50); }
     catch (e) { if (acct()) emit(/old browser|format/.test(e.message) ? 'oldbrowser' : navigator.onLine === false ? 'offline' : 'error'); }
     finally { busy = false; }
   }
@@ -311,7 +356,7 @@ window.GNTSync = (function () {
       const now = Date.now(), since = now - lastSync;
       if ((dirtyAt && now - dirtyAt >= 15000 && since >= 15000) || (dirtyAt && since >= 30000) || since >= 600000) sync();
     }, 2000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); else sync(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); else { sync(); setTimeout(() => askQuiz(true), 1500); } });
     window.addEventListener('pagehide', pushNow);
     window.addEventListener('online', sync);
   }
@@ -332,6 +377,14 @@ window.GNTSync = (function () {
     promptHidden: () => !!get(K_HIDE),
     hidePrompt: () => set(K_HIDE, '1'),
     state: () => state,
-    on: f => listeners.push(f)
+    on: f => listeners.push(f),
+    // Get the widget: on an iPhone the install page opens already signed in (the same sign-in this page has); Android signs in inside its app
+    widget(ios) {
+      const a = acct(), at = CONN.replace('/w/site', ios ? '/iphone' : '/app'); widgetOn(); dirtyAt = dirtyAt || Date.now(); pushNow();
+      if (!ios || !a) { location.href = at; return; }
+      const f = document.createElement('form'); f.method = 'POST'; f.action = at; f.style.display = 'none';
+      [['u', a.u], ['rt', a.rt]].forEach(([k, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
+      document.body.appendChild(f); f.submit(); f.remove();
+    }
   };
 })();

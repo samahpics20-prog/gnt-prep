@@ -1,7 +1,7 @@
 {
- "name": "GNT Prep",
- "short_name": "GNT Prep",
- "description": "Practice questions and flashcards for every GNT lecture",
+ "name": "Block Prep",
+ "short_name": "Block Prep",
+ "description": "Practice questions and flashcards for every lecture of the block",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
