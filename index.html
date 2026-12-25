@@ -734,6 +734,7 @@ dialog.ask .ab{display:grid;gap:9px;margin-top:18px}dialog.ask .ab button{min-he
 .tknext .ezb{grid-column:1/-1;min-height:46px;margin:2px 0 0;border:0;border-radius:14px;background:var(--bg-neutral);color:var(--text-primary);font-size:14.5px;font-weight:700;box-shadow:none}
 .ezr{display:flex;align-items:center;gap:8px;border-radius:16px;background:color-mix(in srgb,var(--h) 10%,var(--surface-2))}.ezr a{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 4px 11px 11px;color:inherit;text-decoration:none}.ezr .ic{flex:none}.ezr .tx{min-width:0}.ezr .tx b{display:block;font-size:15.5px;line-height:1.3}.ezr .tx span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--text-secondary)}.tknext .ezr button{flex:none;width:46px;min-width:0;min-height:46px;margin-right:8px;padding:0;border-radius:14px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--accent);font-size:17px;font-weight:800;box-shadow:none}
 .tknext .nf.rt{display:block;padding:11px 12px}.tknext .nf.rt>div{display:flex;gap:6px;margin-top:9px}.tknext .nf.rt button{flex:1;min-height:44px;padding:0 6px;background:var(--surface-2);color:var(--text-primary);font-size:14px}.tknext .nf.rt button:last-child{flex:none;width:40px;background:none;color:inherit}.tknext .ezl{min-height:44px;margin:-4px 0 -6px;border:0;background:none;box-shadow:none;color:var(--accent);font-size:14px;font-weight:700}
+main .tknext.none{grid-template-columns:minmax(0,1fr)}main .tknext .tx b{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:14 5 5}main .tknext .hd{min-width:0}main .tbrow+.rec{margin-top:12px}main .wr .tbrow,main .wr .tbrow+.rec{margin:0}@media (min-width:900px){main .ss.g2>.hello{margin-bottom:14px}}main .tknext .ezb{padding:9px 12px;line-height:1.3}@media (max-width:399px){main .tknext .ezr .ic{width:42px;height:42px;font-size:21px;border-radius:13px}.ezr{gap:4px}.ezr a{gap:9px;padding-left:9px}main .tknext .ezr button{width:44px;margin-right:7px}main .ezr .tx b{font-size:15px}}@media (max-width:699px){main .tknext:not(.none){grid-template-columns:auto minmax(0,1fr)}}
 .tknext .ezo{margin:2px 0 -4px;font-size:13.5px;font-weight:700;color:var(--text-secondary)}
 /* Study with Claude */
 .clp{display:grid;gap:14px}.clp>*{margin:0!important}.clp .gocard{order:-1}.clp h2{margin:0 0 10px;font-size:17px;font-weight:800}.clp .ich{font-size:15px}.clp .ich li+li{margin-top:5px}.cle{display:grid;gap:8px;margin:0 0 20px}.cle div{justify-self:start;max-width:100%;padding:11px 14px;border-radius:16px 16px 16px 5px;background:var(--accent-soft);font-size:15px;line-height:1.4}
@@ -826,7 +827,7 @@ document.getElementById('brand').textContent = BRAND; GNTIcon.apply(); document.
 <script src="sync.js?v=20261225a"></script>
 <script src="saqx.js?v=20261225a"></script>
 <script src="review.js?v=20261219a"></script>
-<script src="trk.js?v=20261225b"></script>
+<script src="trk.js?v=20261225c"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -2051,15 +2052,29 @@ async function oops(parts, n){
     + '</p><div class="hb">'+(gone ? '<button type="button" class="primary" onclick="location.hash=\'#/all\'">Lectures</button>' : '<button type="button" class="primary" id="again">Try again</button>')+'<button type="button" onclick="location.hash=\'#/\'">Home</button></div></div>';
   window.scrollTo(0,0); const b = document.getElementById('again'); if(b) b.onclick = () => route();
 }
+/* MCQs or SAQs on the same page: the two buttons stay where the finger is. What stands above them (notes, cards, recording) comes in a moment
+   after the page is drawn, so an empty block keeps its room until then. Ends when the person scrolls, or after a second and a half. */
+function holdTabs(T){
+  const top = T.getBoundingClientRect().top, y = window.scrollY, k = GNTText.scale() || 1, ev = ['wheel','touchmove','keydown','pointerdown']; let sp = null, mo = null, tm = 0;
+  const room = () => { app.style.minHeight = Math.max(0, y + innerHeight - app.getBoundingClientRect().top - window.scrollY)/k+'px'; };   // never too short to stay at this place
+  const fit = () => { const n = app.querySelector('.tabs'); if(!n || n===T) return; if(mo) mo.disconnect(); room();
+    const h = (sp && sp.isConnected ? sp.getBoundingClientRect().height : 0), need = h + top + y - (n.getBoundingClientRect().top + window.scrollY);
+    if(need > 1){ if(!sp){ sp = document.createElement('div'); sp.setAttribute('aria-hidden', 'true'); } if(sp.nextElementSibling!==n) n.before(sp); sp.style.height = need/k+'px'; } else if(sp) sp.remove();
+    window.scrollTo({ top: window.scrollY + n.getBoundingClientRect().top - top, behavior: 'instant' }); if(mo) mo.observe(app, { childList: true, subtree: true }); };
+  const end = () => { if(!mo) return; mo.disconnect(); mo = null; clearTimeout(tm); ev.forEach(t => window.removeEventListener(t, end)); if(sp && sp.isConnected){ const h = sp.getBoundingClientRect().height; sp.remove(); if(h > 1) window.scrollBy({ top: -h, behavior: 'instant' }); } };
+  return { end, fit(){ if(mo) return fit(); mo = new MutationObserver(fit); fit(); tm = setTimeout(end, 1500); ev.forEach(t => window.addEventListener(t, end, { passive: true })); } };
+}
+let HOLD = null;
 function pageLoad(parts){   // the page in view stays until the next one is drawn; after a moment, grey blocks. Gives {done, fail}
   const n = ++pageN, at = location.hash, reader = parts[0]==='x'; let drawn = false;
   if(reader) window.scrollTo(0,0);   // the reader finds its own place
-  const kin = /^mock(\/saq|\/own(\/saq)?)?$/, same = kin.test(FROM) && kin.test(HERE) || FROM.replace(/\/saq$/,'')===HERE.replace(/\/saq$/,'');
-  const mo = new MutationObserver(() => { if(drawn) return; drawn = true; mo.disconnect(); clearTimeout(t); if(!reader) window.scrollTo(0,0); GNTMove.fade(same ? [...app.children].filter(e => !e.matches('.xpk,.back,.lhero,.sjh')) : [...app.children]); });
+  const kin = /^mock(\/saq|\/own(\/saq)?)?$/, twin = FROM.replace(/\/saq$/,'')===HERE.replace(/\/saq$/,''), same = kin.test(FROM) && kin.test(HERE) || twin;
+  if(HOLD) HOLD.end(); const T = twin && FROM!==HERE && !reader ? app.querySelector('.tabs') : null, hold = HOLD = T ? holdTabs(T) : null, up = () => hold ? hold.fit() : window.scrollTo(0,0); if(!hold) app.style.minHeight = '';
+  const mo = new MutationObserver(() => { if(drawn) return; drawn = true; mo.disconnect(); clearTimeout(t); if(!reader) up(); GNTMove.fade(same ? [...app.children].filter(e => !e.matches('.xpk,.back,.lhero,.sjh')) : [...app.children]); });
   mo.observe(app, { childList: true });
-  const t = setTimeout(() => { if(drawn || n!==pageN) return; mo.disconnect(); app.innerHTML = '<div class="load" role="status"><p>Loading…</p><i></i><i></i><i></i><i></i></div>'; window.scrollTo(0,0); mo.observe(app, { childList: true }); }, 250);
+  const t = setTimeout(() => { if(drawn || n!==pageN || hold) return; mo.disconnect(); app.innerHTML = '<div class="load" role="status"><p>Loading…</p><i></i><i></i><i></i><i></i></div>'; window.scrollTo(0,0); mo.observe(app, { childList: true }); }, 250);
   const stop = () => { clearTimeout(t); mo.disconnect(); }, late = () => n!==pageN && at!==location.hash;   // late: the person has gone to another page while this one was loading
-  return { done(){ stop(); if(late()){ route(); return false; } if(!drawn && !reader) window.scrollTo(0,0); return true; }, fail(){ stop(); if(!late()) oops(parts, pageN); } };
+  return { done(){ stop(); if(late()){ route(); return false; } if(!drawn && !reader) up(); return true; }, fail(){ stop(); if(!late()) oops(parts, pageN); } };
 }
 function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
