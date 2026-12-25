@@ -160,7 +160,9 @@ def convert(path, slug):
     if not ok:
         import difflib
         sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-        bad = [(op, ' '.join(a[i1:i2])[:80], ' '.join(b[j1:j2])[:80]) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != 'equal']
+        # a space beside a punctuation mark ("patients) ;" and "patients);", when the doc's formatting changes there) is no difference
+        near = lambda w: re.sub(r'\s+(?=[^\w\s])|(?<=[^\w\s])\s+', '', ' '.join(w))
+        bad = [(op, ' '.join(a[i1:i2])[:80], ' '.join(b[j1:j2])[:80]) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != 'equal' and near(a[i1:i2]) != near(b[j1:j2])]
         return out, bad
     return out, []
 
