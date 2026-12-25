@@ -67,5 +67,11 @@
    "pathology-l8-l9"
   ]
  },
- "source": "GNT Block Tracking Sheet (Anki), 'in mid' column"
+ "source": "GNT Block Tracking Sheet (Anki), 'in mid' column",
+ "final": {
+  "title": "Final mock",
+  "questions": 80,
+  "minutes": 80,
+  "fromMidterm": 16
+ }
 }

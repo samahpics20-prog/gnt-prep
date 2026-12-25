@@ -1,7 +1,8 @@
-/* GNT Prep mock midterm. Separate from the lecture quiz engine (engine.js), so lecture quizzes are untouched.
-   60 MCQs from the midterm lectures (mock.json), spread by lecture size, unseen questions first (tracked on
-   this phone), pathology drawn from the revision first, 90-minute timer, answers shown only after submitting. Practice mode (st.instant): each answer is shown right after
-   it is picked and a stopwatch counts the time taken. A past mock can be redone with the same questions (st.redo). */
+/* GNT Prep mocks. Separate from the lecture quiz engine (engine.js), so lecture quizzes are untouched.
+   The final mock: mock.json's "final" says how many questions, how many minutes, and how many come from the midterm lectures (the rest come
+   from the lectures after the midterm). Each part is spread by lecture size, unseen questions first, answers shown only after submitting.
+   Practice mode (st.instant): each answer is shown right after it is picked and a stopwatch counts the time taken. A past mock can be
+   redone with the same questions (st.redo). Midterm mocks (before the final mock) keep their place in the history: st.fn marks a final one. */
 window.GNTMock = (function () {
   const L = "ABCDEFGH";
   const K_CUR = 'gntp_mock_cur', K_SEEN = 'gntp_mock_seen', K_HIST = 'gntp_mock_hist', K_HDEL = 'gntp_mock_hdel';
@@ -40,13 +41,14 @@ window.GNTMock = (function () {
   // Mock modes (chosen on the mock page; All is the default): 'all' = today's mock; 'gift' = Gift questions only,
   // including the Gift questions on things not taught this year (tagged, with the Gift's own answer); 'focus' = what the
   // doctors stressed (his "for the midterm" points, what he highlighted, and the Gift questions he stressed too).
+  // 'p1' (the default since 25 Dec 2026, in place of 'all') = the Gift and what the doctors stressed, of this year's lectures.
   // Every mode splits the 60 by lecture size (the lecture's this-year questions) and shares one record of seen questions.
   // a question can accept more than one answer (acc: the accepted option numbers); otherwise only a
   const isOk = (q, k) => k !== null && k !== undefined && (q.acc ? q.acc.indexOf(k) >= 0 : k === q.a);
-  const ansText = q => q.acc ? q.acc.map(k => L[k]).join(' or ') : L[q.a];
-  const MODES = { all: '', gift: '🎁 Gift only', focus: '📌 Doctors’ focus' };
+  const ansText = q => q.acc ? q.acc.map(k => GNTOpt.tag(q, k)).join(' or ') : GNTOpt.tag(q, q.a);
+  const MODES = { p1: '', all: '', gift: '🎁 Gift only', focus: '📌 Doctors’ focus' };
   const modeOf = m => Object.prototype.hasOwnProperty.call(MODES, m) ? m : 'all';
-  const inMode = (m, x) => m === 'any' ? true : m === 'gift' ? !!x.gift : m === 'focus' ? !x.giftonly && (x.mid || x.stressed || (x.p === 1 && !x.gift)) : !x.giftonly;
+  const inMode = (m, x) => m === 'any' ? true : m === 'gift' ? !!x.gift : m === 'focus' ? !x.giftonly && (x.mid || x.stressed || (x.p === 1 && !x.gift)) : m === 'p1' ? x.p === 1 || x.mid : !x.giftonly;
   const GO_TAG = 'Gift only · not in this year’s lectures';
   // ---- practise one subject (untimed sets with instant answers; run by the lecture engine) ----
   const K_SSEEN = 'gntp_subj_seen';
@@ -55,42 +57,64 @@ window.GNTMock = (function () {
   const slugify = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const isMidL = (cfg, l) => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()))
     || l.slug === cfg.pathology.primary || cfg.pathology.fallback.includes(l.slug);
+  // A revision goes with the lectures it revises (their numbers are in its page name): midterm when most of those are.
+  const revises = (l, lecs) => { const t = /-rev\d*-(.+)$/.exec(l.slug); if (!t) return []; const n = new Set(t[1].match(/l\d+/g) || []);
+    return lecs.filter(x => x.subject === l.subject && x !== l && !/-rev/.test(x.slug) && !/-cont$/.test(x.slug) && (x.slug.match(/l\d+/g) || []).some(k => n.has(k))); };
+  const isMidPart = (cfg, l, lecs) => { if (isMidL(cfg, l)) return true; const R = revises(l, lecs); return R.length > 0 && R.filter(x => isMidL(cfg, x)).length * 2 >= R.length; };
+  // practice also has 'p1' (every Priority 1 question: the whole Gift and what he stressed), and 'mix' in place of a subject: SAQs of every subject together
+  const pmodeOf = m => m === 'p1' || m === 'any' ? m : modeOf(m), MIX = 'mix';
+  // a lecture's questions, kept for five minutes (counting a choice again must not load 80 files again)
+  const memo = {}; const getQ = slug => { const c = memo[slug]; if (c && Date.now() - c.t < 3e5) return c.p.then(j => window.GNTEmph ? GNTEmph.apply(slug, j) : j);
+    const p = fetch('q-' + slug + '.json').then(r => { if (!r.ok) throw new Error(slug); return r.json(); }); memo[slug] = { t: Date.now(), p }; p.catch(() => { delete memo[slug]; }); return p.then(j => window.GNTEmph ? GNTEmph.apply(slug, j) : j); };
   const shortLec = l => l.lecture.replace(/\s+/g, ' ').trim();
   async function subjectLectures(sslug) {
     const cfg = await getJSON('mock.json'), lecs = await getJSON('lectures.json');
-    const mine = lecs.filter(l => slugify(l.subject) === sslug);
-    return { cfg, subject: mine.length ? mine[0].subject : '', all: mine, midterm: mine.filter(l => isMidL(cfg, l)) };
+    const mine = sslug === MIX ? lecs : lecs.filter(l => slugify(l.subject) === sslug), mid = mine.filter(l => isMidPart(cfg, l, lecs));
+    return { cfg, subject: sslug === MIX ? 'All subjects' : mine.length ? mine[0].subject : '', all: mine, midterm: mid, final: mine.filter(l => !mid.includes(l)) };
   }
+  // scope: 'midterm' or 'all' (sets started before the choice of lectures and modes), or { l: 'all' | 'mid' | 'fin' | [slugs], m: mode }
+  const lecturesOf = (S, l) => Array.isArray(l) ? S.all.filter(x => l.includes(x.slug)) : l === 'mid' ? S.midterm : l === 'fin' ? S.final : S.all;
   async function subjectUnits(sslug, scope, kind) {   // kind: 'mcq' (default) or 'card' (SAQs)
     kind = kind === 'card' ? 'card' : 'mcq';
-    const S = await subjectLectures(sslug), cfg = S.cfg, want = scope === 'midterm' ? S.midterm : S.all;
-    const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
-    const nm = scope === 'midterm' ? await notMid() : {};
+    const old = typeof scope === 'string', S = await subjectLectures(sslug), cfg = S.cfg, want = old ? (scope === 'midterm' ? S.midterm : S.all) : lecturesOf(S, scope.l);
+    const mode = old ? 'all' : pmodeOf(scope.m), mix = sslug === MIX;
+    const data = await Promise.all(want.map(l => getQ(l.slug).then(d => [l, d]).catch(() => null)));
+    if (want.length && !data.some(Boolean)) throw new Error('offline');
+    const nm = old && scope === 'midterm' ? await notMid() : {};
     const units = {}; let prim = [], fall = [], fallW = 0;
     data.filter(Boolean).forEach(([l, d]) => {
-      const it = d.items.filter(i => i.k === kind && !i.m && !i.giftonly && !nm[i.id] && (i.acc || !/are both accepted/.test(i.e || '')))
-        .map(i => Object.assign({}, i, { k: kind, mid: /^for the midterm/i.test(i.part || ''), slug: l.slug, lec: shortLec(l), notes: d.notes }));
+      const it = d.items.filter(i => i.k === kind && !i.m && !nm[i.id] && (i.acc || !/are both accepted/.test(i.e || '')))
+        .map(i => Object.assign({}, i, { k: kind, mid: /^for the midterm/i.test(i.part || ''), slug: l.slug, lec: (mix ? l.subject + ' · ' : '') + shortLec(l), notes: d.notes })).filter(i => inMode(mode, i));
       if (!it.length) return;
       if (l.slug === cfg.pathology.primary) prim = it;
-      else if (l.subject === 'Pathology' && want.some(x => x.slug === cfg.pathology.primary)) { fall = fall.concat(it); fallW += it.length; }
-      else units[l.slug] = { weight: it.length, tiers: [it] };
+      else if (cfg.pathology.fallback.includes(l.slug) && want.some(x => x.slug === cfg.pathology.primary)) { fall = fall.concat(it); fallW += it.length; }
+      else units[l.slug] = { weight: it.length, tiers: [it], s: l.subject };
     });
-    // pathology: the doctor's midterm revision first, then the lecture sets (repeats of revision questions removed)
+    // the pathology lectures of the midterm: the doctor's revision first, then the lecture sets (repeats of revision questions removed)
     const ps = new Set(prim.map(x => norm(x.q)));
     fall = fall.filter(x => !ps.has(norm(x.q)));
-    if (prim.length || fall.length) units['_pathology'] = { weight: fallW || prim.length, tiers: [prim, fall] };
+    if (prim.length || fall.length) units['_pathology'] = { weight: fallW || prim.length, tiers: [prim, fall], s: 'Pathology' };
     return { units, subject: S.subject, lectures: want };
   }
   async function subjectPick(sslug, scope, n, kind) {
-    const P = await subjectUnits(sslug, scope, kind), seen = ls(K_SSEEN, {}), taken = new Set();
-    const unseenW = {}; let left = 0;
-    Object.keys(P.units).forEach(k => { const c = P.units[k].tiers.flat().filter(x => !seen[x.id]).length; if (c) { unseenW[k] = { weight: c }; left += c; } });
-    let alloc;
-    if (left) alloc = allocate(unseenW, Math.min(n, left));          // spread the unseen ones by what each lecture has left
-    else alloc = allocate(P.units, Math.min(n, Object.values(P.units).reduce((s, u) => s + u.tiers.flat().length, 0))); // all seen: least-seen come back
-    let qs = [];
-    Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(P.units[k], alloc[k], seen, taken)); });
+    const P = await subjectUnits(sslug, scope, kind), seen = ls(K_SSEEN, {}), taken = new Set(); let qs = [];
+    // new ones first, spread by what each lecture has left; seen ones only when nothing new is left (then the least seen come back)
+    const left = keep => { const o = {}; Object.keys(P.units).forEach(k => { const t = P.units[k].tiers.map(a => a.filter(x => keep(x) && !taken.has(norm(x.q)))), c = t.flat().length; if (c) o[k] = { weight: c, tiers: t, s: P.units[k].s }; }); return o; };
+    const anyNew = Object.keys(left(x => !seen[x.id])).length > 0, keep = anyNew ? x => !seen[x.id] : () => true;
+    for (;;) {
+      const U = left(keep), before = qs.length; if (qs.length >= n || !Object.keys(U).length) break;
+      const alloc = sslug === MIX ? spread(U, n - qs.length) : allocateCapped(U, n - qs.length);
+      Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(U[k], alloc[k], seen, taken)); });
+      if (qs.length === before) break;   // (another round is only needed when the same question sits in two lectures)
+    }
     return { items: rand(qs), subject: P.subject };
+  }
+  // a small set from many lectures: each has a chance by its size, and the subjects are spread evenly (by size alone, ten places would always go to the ten biggest lectures)
+  function spread(units, n) {
+    const by = {}; rand(Object.keys(units)).forEach(k => { (by[units[k].s] = by[units[k].s] || []).push(k); });
+    const names = rand(Object.keys(by)).flatMap(s => by[s]), W = names.reduce((a, k) => a + units[k].weight, 0), out = {}; n = Math.min(n, W);
+    const step = W / n; let at = Math.random() * step, sum = 0; names.forEach(k => { sum += units[k].weight; while (at < sum && n > 0) { out[k] = (out[k] || 0) + 1; at += step; n--; } });
+    return out;
   }
   async function subjectStats(sslug, scope, kind) {
     const P = await subjectUnits(sslug, scope, kind), seen = ls(K_SSEEN, {});
@@ -104,31 +128,35 @@ window.GNTMock = (function () {
   }
   function subjectSeen(ids) { const s = ls(K_SSEEN, {}); ids.forEach(i => { s[i] = (s[i] || 0) + 1; }); lsSet(K_SSEEN, s); }
 
-  async function loadPool(cfg, mode) {
+  async function loadPool(cfg, mode) {   // unit name -> { part: 'mid' | 'fin', weight, tiers: [[items]...] }
     mode = mode === 'any' ? 'any' : modeOf(mode);
-    const lecs = await getJSON('lectures.json');
-    const isMid = l => cfg.midterm.includes(l.slug) || cfg.match.some(m => l.subject === m.subject && l.lecture.toLowerCase().includes(m.title.toLowerCase()));
-    const path = cfg.pathology;
-    const want = lecs.filter(l => isMid(l) || l.slug === path.primary || path.fallback.includes(l.slug));
-    const data = await Promise.all(want.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null)));
-    const nm = await notMid();
-    const units = {}; // unit name -> {weight, tiers:[[items]...]}
-    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && !nm[i.id] && (i.acc || !/are both accepted/.test(i.e || '')))
+    const want = x => inMode(mode, x) && !(mode === 'p1' && x.giftonly);   // Priority 1: only what is taught this year
+    const lecs = await getJSON('lectures.json'), path = cfg.pathology;
+    const [data, nm] = await Promise.all([Promise.all(lecs.map(l => getJSON('q-' + l.slug + '.json').then(d => [l, d]).catch(() => null))), notMid()]);
+    const units = {};
+    const usable = (l, d) => d.items.filter(i => i.k === 'mcq' && !i.m && (i.acc || !/are both accepted/.test(i.e || '')))
       .map(i => ({ id: i.id, q: i.q, o: i.o, a: i.a, ...(i.acc ? { acc: i.acc } : {}), e: i.e, n: i.n, w: i.w || null, gift: i.gift || null, giftonly: !!i.giftonly, own: !!i.own, keydiff: !!i.keydiff, p: i.p, stressed: !!i.stressed, mid: /^for the midterm/i.test(i.part || ''),
         slug: l.slug, subject: l.subject, lecture: l.lecture, notes: d.notes }));
     // a lecture's weight is its size (this year's questions), whatever the mode; the mode only narrows what it can give
-    let prim = [], fall = [], pathWeight = 0, primSize = 0;
+    const put = (k, part, all) => { const size = all.filter(x => !x.giftonly).length; if (size) units[k] = { part, weight: size, tiers: [all.filter(x => want(x))] }; };
+    let prim = [], fall = [], pathWeight = 0, primSize = 0; const revs = [];
     data.filter(Boolean).forEach(([l, d]) => {
-      const all = usable(l, d), size = all.filter(x => !x.giftonly).length, it = all.filter(x => inMode(mode, x));
-      if (l.slug === path.primary) { prim = it; primSize = size; }
-      else if (path.fallback.includes(l.slug)) { fall = fall.concat(it); pathWeight += size; }
-      else if (isMid(l) && size) units[l.slug] = { weight: size, tiers: [it] };
+      const all = usable(l, d);
+      if (l.slug === path.primary) { prim = all.filter(x => want(x)); primSize = all.filter(x => !x.giftonly).length; }
+      else if (path.fallback.includes(l.slug)) { fall = fall.concat(all.filter(x => want(x))); pathWeight += all.filter(x => !x.giftonly).length; }
+      else if (revises(l, lecs).length) revs.push([l, all]);
+      else if (isMidL(cfg, l)) { put(l.slug, 'mid', all.filter(x => !nm[x.id])); put(l.slug + '|after', 'fin', all.filter(x => nm[x.id])); }   // a part of a midterm lecture that he left out of the midterm counts as final material
+      else put(l.slug, 'fin', all);
     });
     const primStems = new Set(prim.map(x => norm(x.q)));
     fall = fall.filter(x => !primStems.has(norm(x.q)));
-    if (pathWeight || primSize) units['_pathology'] = { weight: pathWeight || primSize, tiers: [prim, fall] };
+    if (pathWeight || primSize) units['_pathology'] = { part: 'mid', weight: pathWeight || primSize, tiers: [prim, fall] };
+    // a revision's questions join the lectures it revises (more to choose from there, no extra share of the mock)
+    revs.forEach(([l, all]) => { const part = isMidPart(cfg, l, lecs) ? 'mid' : 'fin', to = revises(l, lecs).map(x => units[x.slug]).filter(u => u && u.part === part);
+      if (to.length) { const it = all.filter(x => want(x)); to.forEach(u => { u.tiers[0] = u.tiers[0].concat(it); }); } else put(l.slug, part, all); });
     return units;
   }
+  const conf = async () => { const c = await getJSON('mock.json'); return Object.assign({ title: 'Final mock', questions: 80, minutes: 80, fromMidterm: 16 }, c.final || {}); };
   // allocate, but a lecture never gets more than it has of the mode's questions: its leftover places go to the
   // other lectures, again by size (in the All mode nothing runs short, so this is the same as allocate)
   function allocateCapped(units, n) {
@@ -154,8 +182,8 @@ window.GNTMock = (function () {
   // Order of use (his rule): 0 Gift questions he also stressed, 1 what he highlighted that is not from the Gift,
   // 2 the other Gift questions, then 3 Priority 2, 4 Priority 3, 5 Priority 4. Lower ones appear only once every
   // higher one of that lecture has been seen in a mock. Within the Gift ranks, the most-repeated come first.
-  // -1 comes before all: the questions in a lecture's "For the midterm" section (what he said to focus on for the midterm).
-  const rank = x => x.mid ? -1 : x.p === 1 ? (x.gift ? (x.stressed ? 0 : 2) : 1) : x.p === 2 ? 3 : x.p === 3 ? 4 : 5;
+  // What he said to focus on for the midterm counts as something he stressed (it came before everything else in the midterm mocks).
+  const rank = x => x.p === 1 || x.mid ? (x.gift ? (x.stressed || x.mid ? 0 : 2) : 1) : x.p === 2 ? 3 : x.p === 3 ? 4 : 5;
   const order = arr => arr.map(x => [rank(x), -(x.gift ? x.gift.n : 0), Math.random(), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(a => a[3]);
   function pickFrom(unit, k, seen, taken) {
     // unseen first, tier by tier (pathology: the revision, then the lecture sets), best rank first;
@@ -183,7 +211,8 @@ window.GNTMock = (function () {
   }
   async function build(opt) {
     opt = opt || {};
-    const cfg = await getJSON('mock.json');
+    const cfg = await getJSON('mock.json'), F = await conf(), was = opt.redo ? ls(K_HIST, []).find(x => x.at === opt.redo) : null;
+    const fn = !was || !!was.fn, minutes = fn ? F.minutes : cfg.minutes;   // redoing a midterm mock keeps the midterm's time
     let mode = modeOf(opt.mode);
     if (opt.redo) { const e = ls(K_HIST, []).find(x => x.at === opt.redo); mode = modeOf(e && e.md); }
     const units = await loadPool(cfg, opt.redo ? 'any' : mode);   // a redo finds its questions whatever mode they came from
@@ -197,27 +226,31 @@ window.GNTMock = (function () {
       const seen = seenOf(mode), taken = new Set();
       // New questions first, across every lecture: a lecture that has none left gives its places to the lectures that still
       // do, by size as always. Seen ones come back (least seen first) only once there are not enough new ones for the mock.
-      const left = keep => { const o = {}; Object.keys(units).forEach(k => { const t = units[k].tiers.map(a => a.filter(x => keep(x) && !taken.has(norm(x.q)))); if (t.some(a => a.length)) o[k] = { weight: units[k].weight, tiers: t }; }); return o; };
-      for (const keep of [x => !seen[x.id], () => true]) for (;;) {
-        const U = left(keep), need = cfg.questions - qs.length, before = qs.length; if (need <= 0 || !Object.keys(U).length) break;
-        const alloc = allocateCapped(U, need);
-        Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(U[k], alloc[k], seen, taken)); });
-        if (qs.length === before) break;   // (a second round is only needed when the same question sits in two lectures)
-      }
+      const left = (keep, part) => { const o = {}; Object.keys(units).forEach(k => { if (part && units[k].part !== part) return; const t = units[k].tiers.map(a => a.filter(x => keep(x) && !taken.has(norm(x.q)))); if (t.some(a => a.length)) o[k] = { weight: units[k].weight, tiers: t }; }); return o; };
+      const fill = (n, part) => { const goal = qs.length + n;
+        for (const keep of [x => !seen[x.id], () => true]) for (;;) {
+          const U = left(keep, part), need = goal - qs.length, before = qs.length; if (need <= 0 || !Object.keys(U).length) break;
+          const alloc = allocateCapped(U, need);
+          Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(U[k], alloc[k], seen, taken)); });
+          if (qs.length === before) break;   // (a second round is only needed when the same question sits in two lectures)
+        } };
+      fill(F.fromMidterm, 'mid'); fill(F.questions - F.fromMidterm, 'fin');   // the exam's split, each part by lecture size
+      fill(F.questions - qs.length);   // a mode with too few questions on one side is topped up from the other
     }
     qs = rand(qs).map(x => {
-      const idx = rand(x.o.map((_, i) => i));
+      const idx = GNTOpt.order(x);
       const o0 = x.o.slice(), a0 = x.a, c0 = x.acc; // a fresh copy: the original order, even when it comes from a past mock
       return Object.assign({}, x, { o: idx.map(i => o0[i]), a: idx.indexOf(a0), oi: idx, pick: null, flag: false }, c0 ? { acc: c0.map(i => idx.indexOf(i)) } : {});
     });
     const now = Date.now();
-    return { v: 1, title: cfg.title, minutes: cfg.minutes, startedAt: now, deadline: opt.instant ? null : now + cfg.minutes * 60000,
+    return { v: 1, title: fn ? F.title : cfg.title, ...(fn ? { fn: 1 } : {}), minutes, startedAt: now, deadline: opt.instant ? null : now + minutes * 60000,
       instant: !!opt.instant, elapsed: 0, redo: opt.redo || null, mode, items: qs, i: 0, phase: 'run', grid: false };
   }
-  async function poolStats(mode) {
-    const cfg = await getJSON('mock.json'); const units = await loadPool(cfg, modeOf(mode)); const seen = seenOf(modeOf(mode));
-    const ids = Object.values(units).flatMap(u => u.tiers.flat().map(x => x.id));
-    return { total: ids.length, seen: ids.filter(i => seen[i]).length, n: cfg.questions, minutes: cfg.minutes };
+  async function poolStats(mode) {   // more: how many mocks of new questions are left (the side that runs out first decides)
+    const cfg = await getJSON('mock.json'), F = await conf(), units = await loadPool(cfg, modeOf(mode)), seen = seenOf(modeOf(mode)), side = { mid: new Set(), fin: new Set() }, stems = new Set();
+    Object.values(units).forEach(u => u.tiers.flat().forEach(x => { const t = norm(x.q); if (!stems.has(t) || side[u.part].has(x.id)) { stems.add(t); side[u.part].add(x.id); } }));
+    const fresh = p => [...side[p]].filter(i => !seen[i]).length, total = side.mid.size + side.fin.size, a = fresh('mid'), b = fresh('fin');
+    return { total, seen: total - a - b, n: F.questions, minutes: F.minutes, more: Math.min(Math.floor(a / F.fromMidterm), Math.floor(b / (F.questions - F.fromMidterm))), mid: side.mid.size, fin: side.fin.size };
   }
 
   // ---- running ---------------------------------------------------------------------
@@ -225,19 +258,27 @@ window.GNTMock = (function () {
   const save = () => { if (st && st.phase !== 'done') lsSet(K_CUR, st); };
   const fmt = ms => { ms = Math.max(0, ms); const s = Math.round(ms / 1000), m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   function draw(top) {
-    const y = window.scrollY; root.innerHTML = ''; root.classList.remove('wq');
+    const y = window.scrollY;
+    const a = document.activeElement, was = !top && a && root.contains(a) && (a.classList.contains('flagbtn') ? '.flagbtn' : a.classList.contains('counter') ? '.counter' : '');
+    root.innerHTML = ''; root.classList.remove('wq'); root.classList.toggle('res', st.phase === 'done'); stopBar();
     if (st.phase === 'done') drawResult(); else if (st.phase === 'check') drawCheck(); else drawRun();
     save(); window.scrollTo(0, top ? 0 : y);
+    if (was) { const f = root.querySelector(was); if (f) f.focus({ preventScroll: true }); }
   }
-  function go(k) { if (k < 0 || k >= st.items.length) return; st.i = k; st.grid = false; st.phase = 'run'; draw(true); }
+  function go(k) { if (k < 0 || k >= st.items.length) return; const d = k < st.i ? -1 : 1, was = st.i !== k || st.phase !== 'run'; st.i = k; st.grid = false; st.phase = 'run'; draw(true); if (was && window.GNTMove) GNTMove.slide(root.querySelector('.qcard'), d); }
+  // an answer: in a mock that shows them, the reasons open under the options; the bar at the top grows
+  function picked() { const p0 = root.querySelector('.prog div'), w = p0 && p0.style.width; draw(false); if (!window.GNTMove) return; const p1 = root.querySelector('.prog div'); if (p1 && w !== p1.style.width) GNTMove.grow(p1, w); if (st.instant) { const by = shiftFor(); GNTMove.answered(root); GNTMove.to(by); } else GNTMove.pop(root.querySelector('.opt.sel .ltr')); }
+  // how far the page has to move for the right answer to be in view (never past the person's own choice)
+  function shiftFor() { const g = root.querySelector('.opt.ok'), m = root.querySelector('.opt.mine'), nv = root.querySelector('.nav'), tp = document.querySelector('.top'); if (!g || !m) return 0; const top = (tp ? tp.offsetHeight : 0) + 10, end = window.innerHeight - (nv ? nv.offsetHeight : 0) - 8, G = g.getBoundingClientRect(), M = m.getBoundingClientRect(); return G.top < top ? G.top - top : Math.max(0, Math.min(G.bottom - end, Math.min(G.top, M.top) - top)); }
   // keys, as in the quizzes: A-D or 1-4 pick an option (the same key again clears it in an exam); Space/Enter go on once
   // answered; right/left arrows move (right on the last question opens the review); F flags
   document.addEventListener('keydown', e => {
     if (!st || st.phase !== 'run' || !root || !document.body.contains(root) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     const x = st.items[st.i], k = e.key.toLowerCase(), n = st.items.length;
-    let idx = k.length === 1 ? L.toLowerCase().indexOf(k) : -1; if (/^[1-9]$/.test(k)) idx = +k - 1;
+    const own = (k === ' ' || k === 'enter') && e.target.closest && e.target.closest('button,a,summary'); if (own) return;   // on a button, these keys press that button
+    const idx = GNTOpt.at(x, k);
     const fwd = () => { if (st.i < n - 1) go(st.i + 1); else { st.phase = 'check'; draw(true); } };
-    if (idx >= 0 && idx < x.o.length) { e.preventDefault(); if (st.instant && x.pick !== null) return; x.pick = st.instant ? idx : (x.pick === idx ? null : idx); draw(false); }
+    if (idx >= 0 && idx < x.o.length) { e.preventDefault(); if (st.instant && x.pick !== null) return; x.pick = st.instant ? idx : (x.pick === idx ? null : idx); picked(); }
     else if ((k === ' ' || k === 'enter') && x.pick !== null) { e.preventDefault(); fwd(); }
     else if (k === 'arrowright') { e.preventDefault(); fwd(); }
     else if (k === 'arrowleft') { e.preventDefault(); go(st.i - 1); }
@@ -279,30 +320,36 @@ window.GNTMock = (function () {
       : [h('span', { cls: 'dot ans sm' }), ' answered ', h('span', { cls: 'dot sm' }), ' not yet ', h('span', { cls: 'dot flg sm' }), ' flagged'];
     return h('div', { cls: 'gridbox' }, [g, h('div', { cls: 'legend' }, lg)]);
   }
+  // what is known about a question, above it: from the Gift (and, once it is answered, which exams), stressed or not
+  const tagsOf = (q, where) => [q.gift ? h('span', { cls: 'chip gift' }, ['🎁 Gift ×' + q.gift.n + (where && q.gift.where ? ' · ' + q.gift.where : '')]) : null, q.gift && q.stressed ? h('span', { cls: 'chip star' }, ['📌 He stressed it too']) : !q.gift && q.p === 1 ? h('span', { cls: 'chip star' }, ['📌 He stressed it']) : null, q.giftonly ? h('span', { cls: 'chip' }, [GO_TAG]) : null].filter(Boolean);
+  /* Stop here: ends the mock now. Only what was answered is marked and counts as seen; the rest stays new for the next mock. */
+  function stopBar() {
+    const app = root.parentNode, old = app && app.querySelector('.stopb'); if (st.phase === 'done') { if (old) old.remove(); return; } if (old || !app) return;
+    app.insertBefore(btn('Stop here', async () => {
+      const s0 = st, n = st.items.filter(q => q.pick !== null).length, N = st.items.length;
+      const v = await window.ask(n ? 'Stop at ' + n + ' of ' + N + '?' : 'Close this mock?', n ? 'Only ' + (n === 1 ? 'the one' : 'the ' + n) + ' you answered ' + (n === 1 ? 'is' : 'are') + ' marked. The rest stay new for your next mock.' : 'You haven’t answered anything yet, so nothing is counted.', [[n ? 'See my result' : 'Close it', 1, 'go'], ['Keep going', null, 'no']]);
+      if (!v || st !== s0 || st.phase === 'done') return;
+      if (!n) { clearInterval(tick); try { localStorage.removeItem(K_CUR); } catch (e) { } st = null; location.hash = '#/mock'; return; }
+      st.of = N; st.items = st.items.filter(q => q.pick !== null); st.i = 0; submit(false); }, { cls: 'stopb' }), app.firstChild);
+  }
   function drawRun() {
     const n = st.items.length, x = st.items[st.i];
     bar().forEach(e => root.appendChild(e));
     const wq = !!(window.GNTWide && GNTWide.is()); root.classList.toggle('wq', wq);   // wide screen: the question map stays open on the side
-    if (st.grid || wq) root.appendChild(grid());
+    if (st.grid || wq) { root.appendChild(grid()); const g = root.querySelector('.grid'), cu = g && g.querySelector('.cur'); if (cu && g.scrollHeight > g.clientHeight) g.scrollTop = Math.max(0, cu.offsetTop - g.offsetTop - g.clientHeight / 2); }   // the map opens at the question you are on
     const c = h('div', { cls: 'qcard' });
     const chips = h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [x.subject])]);
-    if (x.gift) chips.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n]));
-    if (x.gift && x.stressed) chips.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it too']));
-    else if (x.p === 1 && !x.gift) chips.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it']));
-    if (x.giftonly) chips.appendChild(h('span', { cls: 'chip' }, [GO_TAG]));
+    tagsOf(x, st.instant && x.pick !== null).forEach(e => chips.appendChild(e));
     c.appendChild(chips);
-    c.appendChild(h('div', { cls: 'stem' }, [x.q]));
+    c.appendChild(h('div', { cls: 'stem' }, [x.q])); { const f = window.GNTFig && GNTFig.el(x.id); if (f) c.appendChild(f); }
     const ol = h('div', { cls: 'opts' });
     if (st.instant && x.pick !== null) { // practice mode, answered: show it straight away
-      x.o.forEach((o, i) => {
-        const b = h('div', { cls: 'opt' + (isOk(x, i) ? ' ok' : i === x.pick ? ' bad' : ' dim'), html: '<span class="ltr">' + (isOk(x, i) ? '✓' : i === x.pick ? '✕' : L[i]) + '</span><span class="otx"></span>' });
-        b.querySelector('.otx').textContent = o; ol.appendChild(b);
-      });
+      x.o.forEach((o, i) => ol.appendChild(optDone(x, i)));
       c.appendChild(ol); c.appendChild(feedback(x));
     } else {
       x.o.forEach((o, k) => {
-        const b = btn('', () => { x.pick = st.instant ? k : (x.pick === k ? null : k); draw(false); }, { cls: 'opt' + (x.pick === k ? ' sel' : ''), html: '<span class="ltr">' + L[k] + '</span><span class="otx"></span>' });
-        b.querySelector('.otx').textContent = o; ol.appendChild(b);
+        const b = btn('', () => { x.pick = st.instant ? k : (x.pick === k ? null : k); picked(); }, { cls: 'opt' + (x.pick === k ? ' sel' : ''), html: '<span class="ltr">' + GNTOpt.tag(x, k) + '</span><span class="otx"></span>' });
+        b.querySelector('.otx').textContent = GNTOpt.text(x, k); ol.appendChild(b);
       });
       c.appendChild(ol);
     }
@@ -315,21 +362,23 @@ window.GNTMock = (function () {
     const last = st.i === n - 1;
     root.appendChild(h('div', { cls: 'nav' }, [bk, btn(last ? (st.instant ? 'Finish' : 'Review & submit') : 'Next ›', () => last ? (st.phase = 'check', draw(true)) : go(st.i + 1), { cls: 'navb primary' })]));
     if (!st.instant) {   // exam mode: switch this mock to showing each answer as you go (one way)
-      root.appendChild(btn(st._sw ? 'Tap again: the answers you’ve picked show now, and it can’t switch back' : '👁 Show answers as I go from now on', () => { if (!st._sw) { st._sw = 1; draw(false); return; } delete st._sw; toInstant(st); draw(false); }, { cls: 'swbtn' + (st._sw ? ' sure' : '') }));
+      root.appendChild(btn('👁 Show answers as I go from now on', async () => { if (await window.ask('Show answers as you go?', 'The answers you’ve picked show now and the timer becomes a stopwatch. This mock can’t switch back.', [['Show them', 1, 'go'], ['Not now', null, 'no']])) { toInstant(st); draw(false); } }, { cls: 'swbtn' }));
     }
   }
-  function whyNot(q) { // "Why not the others": one line per wrong option, matched by option text (options are shuffled)
-    if (!q.w) return null;
-    const rows = [];
-    q.o.forEach((o, k) => { if (!isOk(q, k) && q.w[o]) rows.push(h('div', { cls: 'wn' }, [h('b', null, ['✗ ' + L[k] + ' ']), q.w[o]])); });
-    return rows.length ? h('div', { cls: 'whyn' }, [h('div', { cls: 'whyh' }, ['Why not the others'])].concat(rows)) : null;
+  // an answered option explains itself, as in the lecture quizzes: the right one holds the explanation, a wrong one the reason it is wrong
+  function optDone(q, k) {
+    const o = q.o[k], ok = isOk(q, k), mine = k === q.pick, main = isOk(q, q.pick) ? q.pick : q.acc ? q.acc[0] : q.a;
+    let why = ok ? (k === main ? q.e : '') : (q.w && q.w[o]) || '';
+    if (!ok && why.slice(0, o.length + 1).toLowerCase() === o.toLowerCase() + ':') why = why.slice(o.length + 1).trim();
+    const label = ok ? (mine ? '🎉 Correct!' : isOk(q, q.pick) ? 'Also accepted' : 'Correct answer') : mine ? 'Your answer' : '';
+    return h('div', { cls: 'opt adone' + (ok ? ' ok' : mine ? ' bad' : ' oth') + (mine ? ' mine' : '') }, [
+      h('span', { cls: 'ltr' }, [ok ? '✓' : mine ? '✕' : GNTOpt.tag(q, k)]),
+      h('div', { cls: 'otx' }, [label ? h('div', { cls: 'olab' }, [label]) : null, h('div', { cls: 'oo' }, [GNTOpt.text(q, k, 1)])]),
+      why ? h('div', { cls: 'owhy' }, [why]) : null,
+      ok && k === main && q.keydiff ? h('div', { cls: 'okd' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']) : null]);
   }
   function feedback(q) {
-    const ok = isOk(q, q.pick);
-    const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? 'Correct' : q.pick === null ? 'Not answered. The answer is ' + ansText(q) + '.' : 'The answer is ' + ansText(q) + '.'])]);
-    if (q.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
-    fb.appendChild(h('div', { cls: 'exp' }, [q.e]));
-    const wn = whyNot(q); if (wn) fb.appendChild(wn);
+    const fb = h('div', { cls: 'mfb' });   // the reasons are in the options, and where it was asked is above the question; here, the notes
     // the notes link: the in-site notes reader at this question's section (signed-in accounts), else the Google Doc
     let nl = null; if (q.n && !/not covered/i.test(q.n) && window.GNTX && GNTX.notesLink) { try { nl = GNTX.notesLink(q, {}); } catch (err) { nl = null; } }
     if (nl) fb.appendChild(nl);
@@ -339,15 +388,19 @@ window.GNTMock = (function () {
   function drawCheck() {
     const un = st.items.map((q, k) => [q, k]).filter(([q]) => q.pick === null), fl = st.items.map((q, k) => [q, k]).filter(([q]) => q.flag);
     bar().forEach(e => root.appendChild(e));
+    const nums = (a, max) => h('div', { cls: 'nums' }, a.slice(0, max).map(([q, k]) => btn(String(k + 1), () => go(k), { cls: 'dot' + (q.flag ? ' flg' : ''), 'aria-label': 'Go to question ' + (k + 1) })));
+    const left = st.instant ? 0 : Math.max(0, Math.round((st.deadline - Date.now()) / 60000));
     const box = h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [st.instant ? 'Finish the mock?' : 'Ready to submit?']),
-      h('div', { cls: 'mets' }, [
+      h('div', { cls: 'mets', style: 'margin-top:12px' }, [
         h('div', { cls: 'met' }, [h('b', null, [String(st.items.length - un.length)]), h('span', null, ['answered'])]),
         h('div', { cls: 'met' }, [h('b', null, [String(un.length)]), h('span', null, ['not answered'])]),
         h('div', { cls: 'met' }, [h('b', null, [String(fl.length)]), h('span', null, ['flagged'])])]),
-      h('div', { cls: 'muted', style: 'margin-top:12px' }, ['Tap a number to go back to it. Unanswered questions count as wrong.'])]);
+      un.length ? h('div', { cls: 'leftq' }, [h('b', null, [un.length === 1 ? 'This one has no answer yet' : 'These ' + un.length + ' have no answer yet']), nums(un, 24), h('div', { cls: 'more' }, [(un.length > 24 ? 'And ' + (un.length - 24) + ' more, in the map below. ' : '') + 'They count as wrong.' + (left > 0 ? ' You have ' + left + ' min left.' : '')])])
+        : fl.length ? h('div', { cls: 'leftq' }, [h('b', null, ['Look once more at your flagged ones?']), nums(fl, 24)]) : null]);
     root.appendChild(box);
-    root.appendChild(grid());
-    root.appendChild(h('div', { cls: 'sumbtns' }, [btn(st.instant ? 'Finish and see my result' : 'Submit the mock', () => submit(false), { cls: 'primary wide' }), btn('Keep working', () => go(un.length ? un[0][1] : st.i), { cls: 'wide ghost' })]));
+    const sub = btn(un.length ? (st.instant ? 'Finish without them' : 'Submit without them') : st.instant ? 'Finish and see my result' : 'Submit the mock', () => submit(false), { cls: un.length ? 'wide' : 'primary wide' });
+    root.appendChild(h('div', { cls: 'sumbtns' }, un.length ? [btn(un.length === 1 ? 'Answer question ' + (un[0][1] + 1) : 'Answer them, from question ' + (un[0][1] + 1), () => go(un[0][1]), { cls: 'primary wide' }), sub] : [sub, btn('Keep working', () => go(st.i), { cls: 'wide ghost' })]));
+    const g = grid(); g.classList.add('fullg'); root.appendChild(g);
   }
   function submit(timeUp) {
     clearInterval(tick);
@@ -357,8 +410,9 @@ window.GNTMock = (function () {
     st.phase = 'done'; st.filter = 'wrong';
     if (!st.redo) [K_SEEN].concat(Object.keys(MODES).map(ownSeen).filter(k => (ls(k, null) || {})._reset)).forEach(k => { const seen = ls(k, {}); st.items.forEach(q => { seen[q.id] = (seen[q.id] || 0) + 1; }); lsSet(k, seen); }); // a redo uses no new questions
     const hist = ls(K_HIST, []);
+    // of: a mock stopped early, out of how many
     // q: one row per question [id, lecture slug, picked option in its original order (-1 none, -2 not known), flagged, right]
-    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id), chg: 1, ...(st.mode && st.mode !== 'all' ? { md: st.mode } : {}),
+    hist.unshift({ at: st.result.at, right, n, pct: st.result.pct, mins: Math.round(used / 60000), secs: Math.round(used / 1000), practice: !!st.instant, redo: !!st.redo, ids: st.items.map(q => q.id), chg: 1, ...(st.fn ? { fn: 1 } : {}), ...(st.of ? { of: st.of } : {}), ...(st.mode && st.mode !== 'all' && st.mode !== 'p1' ? { md: st.mode } : {}),
       q: st.items.map(q => [q.id, q.slug, q.pick === null ? -1 : q.oi ? q.oi[q.pick] : -2, q.flag ? 1 : 0, isOk(q, q.pick) ? 1 : 0]) });
     lsSet(K_HIST, hist.slice(0, 50));
     if (hooks.onMistakes) {
@@ -393,57 +447,68 @@ window.GNTMock = (function () {
     const items = e.q.map(r => { const d = files[r[1]]; const x = d && d.items.find(i => i.id === r[0]); if (!x) return null; const L0 = bySlug[r[1]] || {};
       return { id: x.id, q: x.q, o: x.o.slice(), a: x.a, ...(x.acc ? { acc: x.acc.slice() } : {}), e: x.e, n: x.n, w: x.w || null, gift: x.gift || null, giftonly: !!x.giftonly, own: !!x.own, p: x.p, stressed: !!x.stressed, slug: r[1], subject: L0.subject || d.subject, lecture: L0.lecture || d.lecture, notes: d.notes,
         pick: r[2] >= 0 ? r[2] : null, flag: !!r[3], gone: r[2] === -2, ok: !!r[4] }; }).filter(Boolean);
-    return { v: 1, title: 'Mock midterm', instant: e.practice, redo: e.redo, mode: modeOf(e.md), items, phase: 'done', filter: 'wrong', result: { right: e.right, n: e.n, pct: e.pct, used: (e.secs || (e.mins || 0) * 60) * 1000, at: e.at }, past: 1 };
+    return { v: 1, title: e.fn ? 'Final mock' : 'Mock midterm', ...(e.fn ? { fn: 1 } : {}), instant: e.practice, ...(e.of ? { of: e.of } : {}), redo: e.redo, mode: modeOf(e.md), items, phase: 'done', filter: 'wrong', result: { right: e.right, n: e.n, pct: e.pct, used: (e.secs || (e.mins || 0) * 60) * 1000, at: e.at }, past: 1 };
   }
   function ring(p) {
     const r = 46, c = 2 * Math.PI * r, off = c * (1 - p / 100);
     return h('div', { cls: 'ring', html: '<svg viewBox="0 0 110 110" width="128" height="128"><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="10"/><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 55 55)"/></svg><div class="rv">' + p + '%</div>' });
   }
+  let opened = new Set(), openedOf = null;   // the questions open in the review (kept when it is drawn again)
+  const missed = q => !isOk(q, q.pick);
+  function reviewRow(q, k, withLec) {   // one line; a tap opens the options, the explanation and the notes link
+    const none = q.pick === null && !q.gone, d = h('details', { cls: 'rvq' }), body = h('div', { cls: 'bdy' });
+    const t = h('span', { cls: 'rt' }, [h('span', null, [q.q]), h('small', null, [[withLec ? q.subject + ' · ' + q.lecture : '', none ? 'Not answered' : '', q.gift ? '🎁 Gift' : '', q.stressed || (!q.gift && q.p === 1) ? '📌 He stressed it' : '', q.flag ? '🚩 Flagged' : ''].filter(Boolean).join(' · ')])]);
+    d.appendChild(h('summary', null, [h('span', { cls: 'rn ' + (missed(q) ? (none ? '' : 'bad') : 'ok'), 'aria-label': 'Question ' + (k + 1) + (missed(q) ? (none ? ', not answered' : ', wrong') : ', right') }, [String(k + 1)]), t, h('span', { cls: 'ch', 'aria-hidden': 'true' }, ['⌄'])]));
+    const fill = () => { if (body.firstChild) return;
+      const tg = tagsOf(q, true); if (tg.length) body.appendChild(h('div', { cls: 'chips' }, tg));
+      q.o.forEach((o, i) => body.appendChild(optDone(q, i)));
+      body.appendChild(feedback(q));
+      if (q.flag) body.appendChild(btn('🚩 Flagged · tap to unflag', () => { q.flag = false; if (hooks.onUnflag) hooks.onUnflag(q.slug, q.id); keepFlags(); draw(false); }, { cls: 'flagbtn on', style: 'margin-top:10px' })); };
+    d.appendChild(body); d.addEventListener('toggle', () => { if (d.open) { fill(); opened.add(k); } else opened.delete(k); });
+    if (opened.has(k)) { fill(); d.open = true; }
+    return d;
+  }
+  // the last mock of the same kind before this one, to say if it went better
+  function before(R) { const same = x => !!x.fn === !!st.fn && !!x.practice === !!st.instant && !x.redo && (x.md || 'all') === modeOf(st.mode).replace('p1', 'all'); return st.redo ? hist().find(x => x.at === st.redo) : hist().filter(x => x.at < R.at && same(x)).sort((a, b) => b.at - a.at)[0]; }
   function drawResult() {
-    const R = st.result;
-    const msg = R.pct >= 85 ? 'Excellent. Exam-ready on these.' : R.pct >= 70 ? 'Good. Review the ones you missed.' : R.pct >= 50 ? 'Getting there. The review below will help.' : 'Keep going. Use the review and the notes links.';
-    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + 'Mock midterm' + (MODES[modeOf(st.mode)] ? ' · ' + MODES[modeOf(st.mode)] : '') + (st.instant ? ' · practice' : '') + (st.redo ? ' · redo' : '') + (st.past ? ' · ' + new Date(R.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + new Date(R.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ' · finished')]), ring(R.pct), h('div', { cls: 'summsg' }, [msg]),
-      h('div', { cls: 'mets' }, [h('div', { cls: 'met' }, [h('b', null, [R.right + ' / ' + R.n]), h('span', null, ['correct'])]),
-        h('div', { cls: 'met' }, [h('b', null, [fmt(R.used)]), h('span', null, [st.instant ? 'time taken' : 'time used'])])])]));
+    const R = st.result, N = st.items.length, miss = st.items.filter(missed), none = miss.filter(q => q.pick === null && !q.gone).length, wrong = miss.length - none, was = before(R);
+    if (openedOf !== R.at) { opened = new Set(); openedOf = R.at; }
+    const vs = !was ? '' : R.pct > was.pct ? 'Up from ' + was.pct + '% ' + (st.redo ? 'the first time' : 'last time') : (st.redo ? 'First time: ' : 'Last time: ') + was.pct + '%';
+    root.appendChild(h('div', { cls: 'sum' }, [h('div', { cls: 'sumt' }, [(R.timeUp ? '⏰ Time’s up · ' : '') + (st.fn ? 'MCQ mock' : 'Mock midterm') + (st.of ? ' · stopped at ' + N + ' of ' + st.of : '') + (MODES[modeOf(st.mode)] ? ' · ' + MODES[modeOf(st.mode)] : '') + (st.instant ? ' · practice' : '') + (st.redo ? ' · redo' : '') + (st.past ? ' · ' + new Date(R.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + new Date(R.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '')]), ring(R.pct),
+      h('div', { cls: 'sumvs' }, [(vs ? vs + ' · ' : '') + 'time ' + fmt(R.used)]),
+      h('div', { cls: 'mets' }, [h('div', { cls: 'met r' }, [h('b', null, [String(R.right)]), h('span', null, ['right'])]), h('div', { cls: 'met w' }, [h('b', null, [String(wrong)]), h('span', null, ['wrong'])]), h('div', { cls: 'met' }, [h('b', null, [String(none)]), h('span', null, ['not answered'])])])]));
+    // the lectures of this mock, most missed questions first
+    const by = {}; st.items.forEach((q, k) => { const g = by[q.slug] = by[q.slug] || { slug: q.slug, subject: q.subject, lecture: q.lecture, n: 0, m: [] }; g.n++; if (missed(q)) g.m.push([q, k]); });
+    const G = Object.values(by).filter(g => g.m.length).sort((a, b) => b.m.length - a.m.length || b.m.length / b.n - a.m.length / a.n || a.lecture.localeCompare(b.lecture));
+    const step = (n, t, kids) => h('div', { cls: 'st' }, [h('span', { cls: 'no' }, [String(n)]), h('div', { cls: 'bd' }, [h('b', null, [t])].concat(kids))]);
+    const nx = h('section', { cls: 'nextc' }, [h('h2', null, ['What to do next'])]);
+    if (miss.length) {
+      nx.appendChild(step(1, 'See why you missed ' + (miss.length === 1 ? 'it' : 'them'), [btn(miss.length === 1 ? 'Review the 1 I missed' : 'Review the ' + miss.length + ' I missed', () => { st.filter = 'wrong'; draw(false); const e = document.getElementById('rvtop'); if (e) e.scrollIntoView(); }, { cls: 'primary wide' })]));
+      nx.appendChild(step(2, G.length === 1 ? 'Go back to this lecture' : 'Go back to the lectures that cost you most', G.slice(0, 3).map(g => h('a', { cls: 'nl', href: '#/' + g.slug }, [h('span', null, [g.subject + ' ' + g.lecture]), h('i', null, [g.m.length + ' of ' + g.n + ' missed']), h('span', { cls: 'chev', style: 'flex:none' }, ['›'])]))));
+      if (wrong) nx.appendChild(step(3, 'Then test yourself on your mistakes', [h('a', { cls: 'go', href: '#/mistakes/all' }, ['Quiz all my mistakes ›'])]));
+    } else nx.appendChild(h('div', { cls: 'st' }, [h('div', { cls: 'bd' }, [h('b', null, ['Nothing missed. Take another mock: it brings new questions.'])])]));
+    root.appendChild(nx);
     // by subject
-    const by = {}; st.items.forEach(q => { const s = by[q.subject] = by[q.subject] || [0, 0]; s[1]++; if (isOk(q, q.pick)) s[0]++; });
-    const sb = h('div', { cls: 'subjbox' }, [h('div', { cls: 'revh', style: 'margin-top:0' }, ['By subject'])]);
-    Object.keys(by).sort((a, b) => by[a][0] / by[a][1] - by[b][0] / by[b][1]).forEach(s => {
-      const [r, n] = by[s], p = Math.round(100 * r / n);
-      sb.appendChild(h('div', { cls: 'srow' }, [h('span', { cls: 'sn' }, [s]), h('span', { cls: 'sbar' }, [h('i', { style: 'width:' + p + '%' })]), h('span', { cls: 'sv' }, [r + '/' + n])]));
-    });
+    const bs = {}; st.items.forEach(q => { const s = bs[q.subject] = bs[q.subject] || [0, 0]; s[1]++; if (!missed(q)) s[0]++; });
+    const sb = h('div', { cls: 'subjbox' }, [h('div', { cls: 'revh', style: 'margin-top:0' }, ['By subject, weakest first'])]);
+    Object.keys(bs).sort((a, b) => bs[a][0] / bs[a][1] - bs[b][0] / bs[b][1]).forEach(s => { const [r, n] = bs[s]; sb.appendChild(h('div', { cls: 'srow' }, [h('span', { cls: 'sn' }, [s]), h('span', { cls: 'sbar' }, [h('i', { style: 'width:' + Math.round(100 * r / n) + '%' })]), h('span', { cls: 'sv' }, [r + '/' + n])])); });
     root.appendChild(sb);
-    const fl = st.items.filter(q => q.flag), flR = fl.filter(q => isOk(q, q.pick)).length, flW = fl.filter(q => q.pick !== null && !isOk(q, q.pick)).length, flN = fl.length - flR - flW;
-    if (fl.length) root.appendChild(h('div', { cls: 'flagsum' }, [h('div', { cls: 'fh' }, ['🚩 Your ' + fl.length + ' flagged question' + (fl.length > 1 ? 's' : '')]),
-      h('div', { cls: 'fm' }, [h('div', null, [h('b', { cls: 'u' }, [String(flR + flN)]), h('span', null, [flN ? 'right or not answered' : 'right'])]), h('div', null, [h('b', { cls: 'w' }, [String(flW)]), h('span', null, ['wrong'])])]),
-      h('div', { cls: 'fx' }, [(flR + flN ? 'The ' + (flR + flN) + ' you didn’t get wrong are saved to Flagged in your weak spots, so you can go over them again. ' : '') + (flW ? 'Wrong ones are in My mistakes, and stay flagged after you fix them, until you unflag them. ' : '') + 'Flagged one by accident? Unflag it in the review below.'])]));
-    root.appendChild(h('div', { cls: 'sumbtns' }, [btn('📝 Start another mock', () => hooks.onNew && hooks.onNew(), { cls: 'primary wide' }), btn('Back to home', () => hooks.onHome && hooks.onHome(), { cls: 'wide ghost' })]));
     // review
-    const wrong = st.items.filter(q => !isOk(q, q.pick)).length;
-    const tabs = h('div', { cls: 'tabs' }, [btn('Wrong (' + wrong + ')', () => { st.filter = 'wrong'; draw(false); }, { cls: st.filter === 'wrong' ? 'on' : '' })]
-      .concat(fl.length ? [btn('🚩 Flagged (' + fl.length + ')', () => { st.filter = 'flag'; draw(false); }, { cls: st.filter === 'flag' ? 'on' : '' })] : [])
-      .concat([btn('All (' + st.items.length + ')', () => { st.filter = 'all'; draw(false); }, { cls: st.filter === 'all' ? 'on' : '' })]));
-    root.appendChild(h('div', { cls: 'revh' }, ['Review · wrong answers are saved to each lecture’s “My mistakes”']));
-    root.appendChild(tabs);
-    st.items.forEach((q, k) => {
-      if (st.filter === 'wrong' && isOk(q, q.pick)) return;
-      if (st.filter === 'flag' && !q.flag) return;
-      const c = h('div', { cls: 'qcard rq' });
-      c.appendChild(h('div', { cls: 'chips' }, [h('span', { cls: 'chip' }, [(k + 1) + ' · ' + q.subject + ' · ' + q.lecture]), q.gift ? h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + q.gift.n]) : null, q.gift && q.stressed ? h('span', { cls: 'chip star' }, ['📌 He stressed it too']) : !q.gift && q.p === 1 ? h('span', { cls: 'chip star' }, ['📌 He stressed it']) : null, q.giftonly ? h('span', { cls: 'chip' }, [GO_TAG]) : null]));
-      c.appendChild(h('div', { cls: 'stem' }, [q.q]));
-      q.o.forEach((o, i) => {
-        const cls = 'opt' + (isOk(q, i) ? ' ok' : i === q.pick ? ' bad' : ' dim');
-        const b = h('div', { cls, html: '<span class="ltr">' + (isOk(q, i) ? '✓' : i === q.pick ? '✕' : L[i]) + '</span><span class="otx"></span>' });
-        b.querySelector('.otx').textContent = o; c.appendChild(b);
-      });
-      c.appendChild(feedback(q));
-      if (q.flag) c.appendChild(btn('🚩 Flagged · tap to unflag', () => { q.flag = false; if (hooks.onUnflag) hooks.onUnflag(q.slug, q.id); keepFlags(); draw(false); }, { cls: 'flagbtn on', style: 'margin-top:10px' }));
-      root.appendChild(c);
-    });
+    const fl = st.items.filter(q => q.flag), flW = fl.filter(q => q.pick !== null && missed(q)).length, tab = (f, t) => btn(t, () => { st.filter = f; draw(false); }, { cls: st.filter === f ? 'on' : '', 'aria-pressed': String(st.filter === f) });
+    if (st.filter === 'flag' && !fl.length) st.filter = 'wrong';
+    const rows = [], top = h('div', { cls: 'rvtop', id: 'rvtop' }, [h('h2', null, ['Your answers']), btn('Open all', e => { const on = rows.some(r => !r.open); rows.forEach(r => { r.open = on; }); e.currentTarget.textContent = on ? 'Close all' : 'Open all'; }, { cls: 'link' })]);
+    root.appendChild(top);
+    root.appendChild(h('div', { cls: 'tabs' }, [tab('wrong', 'Missed (' + miss.length + ')')].concat(fl.length ? [tab('flag', '🚩 (' + fl.length + ')')] : [], [tab('all', 'All (' + N + ')')])));
+    root.appendChild(h('div', { cls: 'muted', style: 'margin:0 2px' }, [st.filter === 'wrong' ? (wrong ? 'The ' + wrong + ' wrong are saved in My mistakes.' : '') + (none ? ' The ' + none + ' not answered are only here.' : '')
+      : st.filter === 'flag' ? (fl.length - flW ? 'The ones you didn’t get wrong are saved to Flagged. ' : '') + (flW ? 'Wrong ones are in My mistakes, and stay flagged until you unflag them.' : '') : 'Tap a question to see the answer and why.']));
+    const put = (box, q, k, wl) => { const r = reviewRow(q, k, wl); rows.push(r); box.appendChild(r); };
+    if (st.filter === 'wrong') G.forEach(g => { root.appendChild(h('div', { cls: 'rvg' }, [h('b', null, [g.subject + ' ' + g.lecture]), h('div', { cls: 'rg' }, [g.m.length + ' of ' + g.n + ' missed', h('a', { href: '#/' + g.slug }, ['Open the lecture ›'])])])); g.m.forEach(([q, k]) => put(root, q, k, false)); });
+    else st.items.forEach((q, k) => { if (st.filter === 'all' || q.flag) put(root, q, k, true); });
+    root.appendChild(h('div', { cls: 'sumbtns' }, [btn('💻 Start another mock', () => hooks.onNew && hooks.onNew(), { cls: 'wide' }), btn('Back to exams', () => { location.hash = '#/mock'; }, { cls: 'wide ghost' }), btn('Back to home', () => hooks.onHome && hooks.onHome(), { cls: 'wide ghost' })]));
   }
 
   return {
-    stats: poolStats,
+    stats: poolStats, conf, _pool: async m => loadPool(await getJSON('mock.json'), m || 'all'), _build: build,
     modes: MODES,
     isOk,
     subject: { slugify, lectures: subjectLectures, pick: subjectPick, stats: subjectStats, items: subjectItems, seen: subjectSeen, units: subjectUnits },

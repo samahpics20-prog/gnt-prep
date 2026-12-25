@@ -2,6 +2,66 @@
    Tap an option to answer (instant feedback), options shuffled each attempt, Gift tag on the question,
    explanation + Notes link after each answer, Back / Next / jump between questions, swipe on phones,
    progress kept on this phone, mistakes saved for "My mistakes". */
+/* The options of a question. In matching questions the options are letters that the question itself explains ("A. Parotid gland; B. ..."): they stay in
+   order under their own letter, with the words beside it, and "None of them" / "All of the above" stays last. All others are mixed each time. */
+window.GNTOpt = (function () {
+  const LET = /^[A-F](?: \(.*\))?$/, LAST = /^(none|all) of (them|these|the above)\b/i, memo = {};
+  const lettered = o => o.length > 1 && o.every(t => LET.test(t));
+  function words(x) {   // letter -> what it stands for, read from the question; nothing unless every letter is found
+    const key = x.id || x.q; if (key in memo) return memo[key];
+    const s = x.q.replace(/\s+—\s+[^—]*$/, ''), need = [...new Set(x.o.map(t => t[0]))], tries = [/(?:^|[\s:;,(])([A-F])\.\s+(.*?)(?=(?:[;,.]\s+[A-F]\.\s)|\.?\s*$)/g, /\b([A-F]) \(([^()]+)\)/g, /(?:[(:;]\s*)(?:classes:\s*)?([A-F]) ([^;]+?)(?=;|\)(?:\.|$|\s)|\)$)/g];
+    let out = null; for (const re of tries) { const P = {}; let m; while ((m = re.exec(s))) if (!(m[1] in P)) P[m[1]] = m[2].trim().replace(/[;.,]$/, ''); if (need.every(l => P[l] && P[l].length > 1)) { out = P; break; } }
+    return (memo[key] = out); }
+  return { lettered,
+    order(x) {   // the places of the options, in the order to show them
+      const I = x.o.map((_, k) => k), good = x.acc || [x.a];
+      if (lettered(x.o)) { const by = {}; I.forEach(k => { const l = x.o[k][0], c = by[l]; if (c === undefined || (good.includes(k) && !good.includes(c)) || (!good.includes(c) && x.o[k].length === 1)) by[l] = k; }); return Object.keys(by).sort().map(l => by[l]); }   // the same letter twice: once is enough
+      for (let k = I.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [I[k], I[j]] = [I[j], I[k]]; }
+      return I.filter(k => !LAST.test(x.o[k])).concat(I.filter(k => LAST.test(x.o[k]))); },
+    tag: (x, k) => lettered(x.o) ? x.o[k][0] : 'ABCDEFGH'[k],
+    text(x, k, done) { if (!lettered(x.o)) return x.o[k]; const w = words(x); return w ? (done ? x.o[k][0] + '. ' : '') + w[x.o[k][0]].replace(/^./, c => c.toUpperCase()) : done ? x.o[k][0] : ''; },
+    at(x, key) { if (/^[1-9]$/.test(key)) return +key - 1; if (!/^[a-h]$/.test(key)) return -1; return x.o ? x.o.findIndex((_, k) => GNTOpt.tag(x, k).toLowerCase() === key) : -1; } };
+})();
+/* Figures for past-paper questions that ask about a picture, drawn for this site (by question id, so they stay when a lecture's file is rebuilt).
+   Colours come from the page, so they follow light, dark and the person's colour. */
+window.GNTFig = (function () {
+  const T = (x, y, t, o) => '<text x="' + x + '" y="' + y + '" text-anchor="' + ((o || {}).a || 'middle') + '" font-size="' + ((o || {}).s || 12.5) + '"' + ((o || {}).b ? ' font-weight="800"' : '') + ' fill="' + ((o || {}).f || 'var(--text-primary)') + '">' + t + '</text>';
+  const L = (d, o) => '<path d="' + d + '" fill="none" stroke="' + ((o || {}).c || 'var(--text-primary)') + '" stroke-width="' + ((o || {}).w || 1.8) + '"' + ((o || {}).d ? ' stroke-dasharray="' + o.d + '"' : '') + ((o || {}).m ? ' marker-end="url(#' + o.m + ')"' : '') + ' stroke-linecap="round" stroke-linejoin="round"/>';
+  const A = d => L(d, { m: 'gfa' }), B = d => L(d, { m: 'gfb', c: 'var(--accent)', d: '4 4' });
+  const box = (x, y, w, h, on) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" fill="' + (on ? 'var(--accent)' : 'var(--accent-soft)') + '"/>';
+  const num = (x, y, n) => '<circle cx="' + x + '" cy="' + y + '" r="12" fill="var(--accent)"/>' + T(x, y + 5, n, { b: 1, s: 14, f: 'var(--surface-2)' });
+  const svg = (h, label, s) => '<svg viewBox="0 0 360 ' + h + '" role="img" aria-label="' + label + '" style="font-family:inherit"><defs><marker id="gfa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--text-primary)"/></marker><marker id="gfb" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--accent)"/></marker></defs>' + s + '</svg>';
+  function coag() {
+    return svg(394, 'The coagulation cascade. Pathway 2 starts with blood trauma or contact with collagen: XII, XI, IX. Pathway 1 starts with tissue trauma: tissue factor, VII. Both act on step 3 to 4, then prothrombin to thrombin and fibrinogen to fibrin.',
+      box(18, 6, 104, 26, 1) + T(70, 24, '2', { b: 1, s: 15, f: 'var(--surface-2)' }) + T(70, 50, 'Blood trauma or') + T(70, 65, 'contact with collagen') + B('M70 72V98')
+      + T(18, 116, 'XII') + A('M36 112H100') + T(120, 116, 'XIIa') + B('M118 122L112 148') + box(136, 122, 86, 34) + T(179, 136, 'HMW kininogen', { s: 11 }) + T(179, 150, 'prekallikrein', { s: 11 })
+      + T(54, 166, 'XI') + A('M70 162H134') + T(151, 166, 'XIa') + B('M150 172L144 196') + T(172, 188, 'Ca²⁺', { s: 11.5, f: 'var(--accent)', b: 1 })
+      + T(88, 214, 'IX') + A('M104 210H166') + T(184, 214, 'IXa') + B('M184 220V250') + box(100, 224, 74, 34) + T(137, 238, 'VIII', { b: 1 }) + T(137, 252, 'platelets, Ca²⁺', { s: 10.5 })
+      + box(236, 40, 108, 26, 1) + T(290, 58, '1', { b: 1, s: 15, f: 'var(--surface-2)' }) + T(290, 84, 'Tissue trauma') + B('M290 90V106') + T(290, 122, 'Tissue factor (TF)') + B('M290 128V172')
+      + T(340, 182, 'VII') + A('M326 178H264') + T(246, 182, 'VIIa') + B('M244 190L212 252') + T(250, 224, 'Ca²⁺', { s: 11.5, f: 'var(--accent)', b: 1 })
+      + num(136, 270, '3') + A('M154 270H204') + num(224, 270, '4') + B('M224 286V308') + box(242, 272, 108, 34) + T(296, 286, 'V', { b: 1 }) + T(296, 300, 'platelets, Ca²⁺', { s: 10.5 })
+      + T(118, 326, 'Prothrombin') + A('M160 322H218') + T(250, 326, 'Thrombin') + B('M246 334V354') + T(162, 370, 'Fibrinogen') + A('M198 366H262') + T(286, 370, 'Fibrin') + T(286, 388, '→ blood clot', { s: 11.5, f: 'var(--text-secondary)' })); }
+  // one slow wave after another: [length, top] from the resting line; spikes stand on the top
+  function waves(x0, base, W, spikeTop, gap) { let x = x0, d = 'M' + x + ' ' + base, s = ''; W.forEach(([w, top, n]) => { const m = x + w / 2; d += 'C' + (x + w * .22) + ' ' + base + ' ' + (x + w * .26) + ' ' + top + ' ' + m + ' ' + top + 'S' + (x + w * .78) + ' ' + base + ' ' + (x + w) + ' ' + base; for (let i = 0; i < (n || 0); i++) { const q = m + (i - (n - 1) / 2) * (gap || 7); s += 'M' + q + ' ' + (top + Math.abs(i - (n - 1) / 2) * 1.2) + 'V' + spikeTop; } x += w; }); return [d, s]; }
+  function strongest() { const [d, s] = waves(52, 170, [[62, 142, 0], [66, 118, 1], [70, 108, 3], [90, 94, 6]], 34);
+    return svg(226, 'Slow waves in intestinal smooth muscle. A stays below the threshold. B reaches it with one spike, C has three spikes, D has six.',
+      L('M44 20V196H350') + '<text transform="translate(16 108) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-primary)">Membrane potential (mV)</text>' + T(197, 216, 'Time', { s: 12 })
+      + L('M44 124H350', { c: 'var(--accent)', d: '5 5', w: 1.5 }) + T(48, 116, 'threshold', { a: 'start', s: 11, f: 'var(--accent)' }) + L(s, { w: 2 }) + L(d, { w: 2.4 }) + T(83, 190, 'A', { b: 1, s: 14 }) + T(147, 190, 'B', { b: 1, s: 14 }) + T(215, 190, 'C', { b: 1, s: 14 }) + T(295, 190, 'D', { b: 1, s: 14 }) + T(190, 22, 'spikes = action potentials', { s: 11.5, f: 'var(--text-secondary)' })); }
+  function tone() { const [d, s] = waves(52, 146, [[34, 134, 0], [38, 124, 0], [44, 108, 0], [50, 92, 1], [58, 88, 3], [66, 84, 4]], 34, 6);
+    return svg(330, 'Top: slow waves; the one circled in red stays below the threshold, the next three carry one, three and four spikes. Bottom: the force of contraction at the same moments, flat at A and rising from B to D.',
+      L('M44 20V172H350') + '<text transform="translate(14 96) rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">Membrane potential (mV)</text>' + L('M44 98H350', { c: 'var(--accent)', d: '5 5', w: 1.5 }) + T(48, 92, 'threshold', { a: 'start', s: 11, f: 'var(--accent)' }) + L(s, { w: 1.8 }) + L(d, { w: 2.2 }) + '<circle cx="146" cy="112" r="15" fill="none" stroke="#DC2626" stroke-width="2.4"/>'
+      + L('M44 196V290H350') + '<text transform="translate(14 243) rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">Force</text>' + L('M52 290H168C180 290 182 274 193 274S208 288 216 288S232 252 247 252S268 286 276 286S292 224 309 224S332 262 340 276', { w: 2.2 })
+      + [[146, 290, 'A'], [193, 276, 'B'], [247, 254, 'C'], [309, 226, 'D']].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="none" stroke="var(--accent)" stroke-width="2"/>' + T(p[0], 320, p[2], { b: 1, s: 14 })).join('') + T(350, 310, 'time', { a: 'end', s: 11, f: 'var(--text-secondary)' })); }
+  function compound() { const w = (x, y, n) => { let d = 'M' + x + ' ' + y; for (let i = 0; i < n; i++) d += 'q12 -36 24 0t24 0'; return d; };
+    return svg(214, 'A recording of slow waves. After compound A is added, the waves keep the same size and rate but the whole trace sits lower, more negative.',
+      L('M44 16V186H350') + '<text transform="translate(16 101) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-primary)">Membrane potential (mV)</text>' + T(197, 206, 'Time', { s: 12 }) + L(w(52, 78, 3), { w: 2.4, c: 'var(--accent)' }) + L(w(200, 124, 3), { w: 2.4, c: '#DC2626' }) + T(200, 28, 'Compound A added', { b: 1 }) + A('M198 36V60')); }
+  function bili() { const row = (y, h, a, b) => box(20, y, 320, h) + T(32, y + 19, a, { a: 'start', s: 12.5 }) + (b ? T(32, y + 36, b, { a: 'start', s: 12.5 }) : ''), n = (x, y, k) => '<rect x="' + (x - 27) + '" y="' + (y - 11) + '" width="54" height="21" rx="6" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>' + T(x, y + 4.5, '( ' + k + ' )', { b: 1, f: 'var(--accent)' });
+    return svg(382, 'The path of bilirubin with five blanks: where heme is broken down, what bilirubin is conjugated with, what bacteria make of it, the yellow pigment of the urine and the brown pigment of the faeces.',
+      row(4, 54, 'Old red cells: heme is broken down to bilirubin', '') + T(32, 48, 'in the', { a: 'start' }) + n(98, 43, 1) + T(132, 48, 'of the reticuloendothelial system', { a: 'start' }) + A('M180 58V72') + row(76, 30, 'Blood: unconjugated bilirubin travels on albumin') + A('M180 108V122') + row(126, 50, 'Liver: bilirubin is conjugated with', '') + n(268, 144, 2) + T(32, 166, 'and secreted into the bile', { a: 'start' }) + A('M180 178V192') + row(196, 50, 'Intestine: bacteria change it to', '') + n(250, 214, 3) + T(32, 236, 'a part goes back to the blood', { a: 'start' })
+      + A('M96 248V268') + A('M264 248V268') + box(20, 272, 152, 104) + T(96, 292, 'Kidney', { b: 1 }) + T(96, 310, 'changed to yellow') + n(96, 330, 4) + T(96, 362, 'colours the urine', { f: 'var(--text-secondary)' }) + box(188, 272, 152, 104) + T(264, 292, 'Intestine', { b: 1 }) + T(264, 310, 'oxidised to brown') + n(264, 330, 5) + T(264, 362, 'colours the faeces', { f: 'var(--text-secondary)' })); }
+  const BY = { b302edf988: strongest, '68d7daef2a': tone, e183025055: compound, '5bdddc26d6': bili }; '6ab5bc362a 886e5925f3 3938d08145 e8cc823ee5 1e23190b8c db484edfda cc2c891a24 d88336f22d'.split(' ').forEach(i => { BY[i] = coag; });
+  return { has: id => id in BY, el(id) { if (!(id in BY)) return null; const d = document.createElement('div'); d.className = 'qfig'; d.innerHTML = BY[id](); return d; } };
+})();
 window.runQuiz = function (D, root, hooks) {
   hooks = hooks || {};
   const L = "ABCDEFGH";
@@ -15,22 +75,45 @@ window.runQuiz = function (D, root, hooks) {
   function load() { try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!r || r.v !== 3 || Date.now() - r.at > 14 * 864e5) return null; return r; } catch (e) { return null; } }
   function forget() { try { localStorage.removeItem(KEY); } catch (e) { } }
   function shuffled(x) {
-    const idx = x.o.map((_, k) => k);
-    for (let k = idx.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
+    const idx = GNTOpt.order(x);
     return Object.assign({}, x, { o: idx.map(k => x.o[k]), a: idx.indexOf(x.a) }, x.acc ? { acc: x.acc.map(k => idx.indexOf(k)) } : {});
   }
   // a question can accept more than one answer (acc: the accepted option numbers); otherwise only a
   const isOk = (x, k) => x.acc ? x.acc.indexOf(k) >= 0 : k === x.a;
-  const answerText = x => x.acc ? x.acc.map(k => L[k]).join(' or ') : L[x.a];
-  function whyNot(x) { // "Why not the others": one line per wrong option, matched by option text (options are shuffled)
-    if (!x.w) return null;
-    const rows = [];
-    x.o.forEach((o, k) => { if (!isOk(x, k) && x.w[o]) rows.push(h('div', { cls: 'wn' }, [h('b', null, ['✗ ' + L[k] + ' ']), x.w[o]])); });
-    return rows.length ? h('div', { cls: 'whyn' }, [h('div', { cls: 'whyh' }, ['Why not the others'])].concat(rows)) : null;
+  // an answered option explains itself: the right one holds the explanation, each wrong one the reason it is wrong
+  // (matched by option text, as the options are shuffled; a reason that starts with "Option:" is shown without repeating it)
+  function answeredOption(x, o, k) {
+    const ok = isOk(x, k), mine = k === x.pick, main = isOk(x, x.pick) ? x.pick : x.acc ? x.acc[0] : x.a;
+    const label = ok ? (mine ? '🎉 Correct!' : isOk(x, x.pick) ? 'Also accepted' : 'Correct answer') : mine ? 'Your answer' + (hooks.onAnswer ? ' · saved in My mistakes' : '') : '';
+    let why = ok ? (k === main ? x.e : '') : (x.w && x.w[o]) || '';
+    if (!ok && why.slice(0, o.length + 1).toLowerCase() === o.toLowerCase() + ':') why = why.slice(o.length + 1).trim();
+    return h('div', { cls: 'opt adone' + (ok ? ' ok' : mine ? ' bad' : ' oth') + (mine ? ' mine' : '') }, [
+      h('span', { cls: 'ltr' }, [ok ? '✓' : mine ? '✕' : GNTOpt.tag(x, k)]),
+      h('div', { cls: 'otx' }, [label ? h('div', { cls: 'olab' }, [label]) : null, h('div', { cls: 'oo' }, [GNTOpt.text(x, k, 1)])]),
+      why ? h('div', { cls: 'owhy' }, [why]) : null,
+      ok && k === main && x.keydiff ? h('div', { cls: 'okd' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']) : null]);
+  }
+  function answer(x, k) {
+    if (x.done) return;
+    const p0 = root.querySelector('.prog div'), w = p0 && p0.style.width; x.pick = k; x.done = true; report(x); draw(false);
+    say(isOk(x, k) ? 'Correct.' : 'Not right. The answer is ' + (x.acc ? x.acc : [x.a]).map(j => GNTOpt.text(x, j, 1)).join(' or ') + '.');
+    const by = showAnswer(); if (window.GNTMove) { GNTMove.answered(root); GNTMove.grow(root.querySelector('.prog div'), w); GNTMove.to(by); } else window.scrollBy(0, by);
+  }
+  // the question stays where it was; the page moves only as far as needed to show the right answer, and never past the person's own choice (with "Were you sure this time?" below it, as far as that question)
+  function showAnswer() {
+    const g = root.querySelector('.opt.ok'), m = root.querySelector('.opt.mine'), sb = root.querySelector('.surebox'), nv = root.querySelector('.nav'), tp = document.querySelector('.top'); if (!g || !m) return 0;
+    const top = (tp ? tp.offsetHeight : 0) + 10, end = window.innerHeight - (nv ? nv.offsetHeight : 0), G = g.getBoundingClientRect(), M = m.getBoundingClientRect();
+    const by = G.top < top ? G.top - top : Math.max(0, Math.min((sb ? sb.getBoundingClientRect() : G).bottom - end, Math.min(G.top, M.top) - top));
+    return by;
+  }
+  function say(t) {   // for screen readers: the result, without having to look for it
+    let e = document.getElementById('qzsay'); if (!e) { e = h('div', { id: 'qzsay', role: 'status', cls: 'sronly' }); document.body.appendChild(e); }
+    e.textContent = t;
   }
   function init(mcq, cards, retry) {
     const items = mcq.map(x => Object.assign(shuffled(x), { k: 'mcq', pick: null, done: false }))
       .concat(cards.map(x => Object.assign({}, x, { k: 'card', shown: false, rate: null })));
+    if (!retry) items.forEach(x => { delete x.flag; });   // some questions carry a note called "flag" from their making: it is not the person's flag
     st = { retry: !!retry, items, i: 0, phase: 'run', grid: false, t0: Date.now() };
     if (!retry) {
       const r = load(), ids = s => s.items.map(q => q.id).join(',');
@@ -40,6 +123,7 @@ window.runQuiz = function (D, root, hooks) {
         const fresh = {}; mcq.concat(cards).forEach(x => { fresh[x.id] = x; });
         st.items.forEach(x => { const f = fresh[x.id]; if (!f) return;
           ['q', 'n', 'e', 'w', 'gift', 'giftonly', 'own', 'keydiff'].forEach(k => { if (k in f) x[k] = f[k]; });
+          if (x.flag && !f.uns) x.flag = false;   // a real flag is always on the Flagged list too
           if (x.k === 'card') x.b = f.b; });
         restored = st.phase === 'run' && (st.i > 0 || st.items.some(answered));
       }
@@ -47,6 +131,8 @@ window.runQuiz = function (D, root, hooks) {
     draw(true);
   }
   const answered = x => x.k === 'mcq' ? x.done : !!x.rate;
+  // every answer is saved the moment it is given, so leaving a quiz half way keeps the mistakes
+  function report(x) { if (!hooks.onAnswer) return; const r = right(x) ? 'r' : 'w'; if (x.rep === r) return; x.rep = r; hooks.onAnswer(x, r === 'r'); }
   const right = x => x.k === 'mcq' ? (x.done && isOk(x, x.pick)) : x.rate === 'got';
 
   function h(tag, attrs, kids) {
@@ -65,12 +151,14 @@ window.runQuiz = function (D, root, hooks) {
 
   function draw(nav) {
     const y = window.scrollY;
+    const a = document.activeElement, was = !nav && a && root.contains(a) && (a.classList.contains('flagbtn') ? '.flagbtn' : a.classList.contains('counter') ? '.counter' : '');
     root.innerHTML = ''; root.classList.remove('wq');
     if (st.phase === 'run') drawRun(); else drawSummary();
     save();
     if (nav) window.scrollTo(0, 0); else window.scrollTo(0, y);
+    if (was) { const f = root.querySelector(was); if (f) f.focus({ preventScroll: true }); }
   }
-  function go(k) { if (k < 0 || k >= st.items.length) return; st.i = k; st.grid = false; draw(true); }
+  function go(k) { if (k < 0 || k >= st.items.length) return; const d = k < st.i ? -1 : 1; st.i = k; st.grid = false; draw(true); if (window.GNTMove) GNTMove.slide(root.querySelector('.qcard'), d); }
   function next() { if (st.i < st.items.length - 1) go(st.i + 1); else { st.phase = 'summary'; st.grid = false; draw(true); } }
   function back() { go(st.i - 1); }
 
@@ -81,8 +169,8 @@ window.runQuiz = function (D, root, hooks) {
   function tags(x) {
     const r = h('div', { cls: 'chips' });
     if (x.lec) r.appendChild(h('span', { cls: 'chip' }, [x.lec]));
-    if (x.k === 'card') r.appendChild(h('span', { cls: 'chip' }, ['✍️ Written question']));
-    if (x.gift) r.appendChild(h('span', { cls: 'chip gift' }, ['🎁 GIFT ×' + x.gift.n + (x.gift.where ? ' · ' + x.gift.where : '')]));
+    if (x.k === 'card') r.appendChild(h('span', { cls: 'chip' }, ['✍️ SAQ']));
+    if (x.gift) r.appendChild(h('span', { cls: 'chip gift' }, ['🎁 Gift ×' + x.gift.n + (x.gift.where ? ' · ' + x.gift.where : '')]));
     if (x.gift && x.stressed) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it too']));
     if (!x.gift && x.p === 1) r.appendChild(h('span', { cls: 'chip star' }, ['📌 He stressed it · not in the Gift']));
     if (x.giftonly) r.appendChild(h('span', { cls: 'chip' }, ['Gift only · not in this year’s lectures']));
@@ -125,6 +213,13 @@ window.runQuiz = function (D, root, hooks) {
     });
   }
 
+  function rate(x, k) { x.rate = k; report(x); next(); }
+  function rateButtons(x) {
+    const rr = h('div', { cls: 'rbtns' });
+    [['got', '✓ Got it'], ['partly', '~ Partly'], ['missed', '✕ Missed']].forEach(([k, lab]) => rr.appendChild(btn(lab, () => rate(x, k), { cls: 'r-' + k + (x.rate === k ? ' on' : '') })));
+    return rr;
+  }
+
   function drawRun() {
     const n = st.items.length, x = st.items[st.i];
     const done = st.items.filter(answered).length, sc = st.items.filter(right).length;
@@ -146,34 +241,29 @@ window.runQuiz = function (D, root, hooks) {
         if (answered(q)) c += right(q) ? ' ok' : (q.rate === 'partly' ? ' part' : ' bad');
         if (q.k === 'card') c += ' w';
         if (k === st.i) c += ' cur';
-        g.appendChild(btn(String(k + 1), () => go(k), { cls: c }));
+        const fl = q.k === 'mcq' && flagged(q); if (fl) c += ' flg';
+        g.appendChild(btn(String(k + 1), () => go(k), { cls: c, 'aria-label': 'Question ' + (k + 1) + (answered(q) ? right(q) ? ', right' : q.rate === 'partly' ? ', partly' : ', wrong' : ', not answered') + (fl ? ', flagged' : '') }));
       });
-      root.appendChild(h('div', { cls: 'gridbox' }, [g, h('div', { cls: 'legend' }, [h('span', { cls: 'dot ok sm' }), ' right ', h('span', { cls: 'dot bad sm' }), ' wrong ', h('span', { cls: 'dot sm' }), ' not yet ', h('span', { cls: 'dot w sm' }), ' written'])]));
+      const has = f => st.items.some(f), key = (cls, t) => [h('span', { cls: 'dot sm ' + cls }), t];
+      root.appendChild(h('div', { cls: 'gridbox' }, [g, h('div', { cls: 'legend' }, [].concat(key('ok', ' right '), key('bad', ' wrong '), has(q => q.rate === 'partly') ? key('part', ' partly ') : [], key('', ' not yet '), has(q => q.k === 'mcq' && flagged(q)) ? key('flg', ' flagged') : [])),
+        done && done < n ? btn('Stop here and see my result', () => { st.phase = 'summary'; st.grid = false; draw(true); }, { cls: 'wide stopb' }) : null]));
     }
 
     const c = h('div', { cls: 'qcard' });
     const tg = tags(x); if (tg) c.appendChild(tg);
-    c.appendChild(h('div', { cls: 'stem' }, [x.q]));
+    c.appendChild(h('div', { cls: 'stem' }, [x.q])); { const f = GNTFig.el(x.id); if (f) c.appendChild(f); }
 
     if (x.k === 'mcq') {
       const ol = h('div', { cls: 'opts' });
       x.o.forEach((o, k) => {
-        let cls = 'opt';
-        if (x.done) cls += isOk(x, k) ? ' ok' : (k === x.pick ? ' bad' : ' dim');
-        ol.appendChild(btn('', () => { if (x.done) return; x.pick = k; x.done = true; draw(false); setTimeout(() => { const f = root.querySelector('.fb'); if (f && f.getBoundingClientRect().bottom > window.innerHeight - 90) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); },
-          { cls, html: '<span class="ltr">' + (x.done && isOk(x, k) ? '✓' : x.done && k === x.pick ? '✕' : L[k]) + '</span><span class="otx"></span>' }));
-        ol.lastChild.querySelector('.otx').textContent = o;
+        if (x.done) { ol.appendChild(answeredOption(x, o, k)); return; }
+        ol.appendChild(btn('', () => answer(x, k), { cls: 'opt', html: '<span class="ltr">' + GNTOpt.tag(x, k) + '</span><span class="otx"></span>' }));
+        ol.lastChild.querySelector('.otx').textContent = GNTOpt.text(x, k);
       });
       c.appendChild(ol);
-      if (hooks.onFlag) c.appendChild(btn(flagged(x) ? '🚩 Flagged (tap to unflag)' : '⚐ Flag · come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
+      if (hooks.onFlag && !x.done) c.appendChild(btn(flagged(x) ? '🚩 Flagged (tap to unflag)' : '⚐ Flag · come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
       if (x.done) {
         const ok = isOk(x, x.pick);
-        const fb = h('div', { cls: 'fb ' + (ok ? 'ok' : 'bad') }, [h('div', { cls: 'fbt' }, [ok ? '🎉 Correct!' : 'Not quite. The answer is ' + answerText(x) + '.'])]);
-        if (x.keydiff) fb.appendChild(h('div', { cls: 'muted', style: 'margin:2px 0 6px' }, ['The Gift’s answer key differs; this answer follows this year’s lecture.']));
-        fb.appendChild(h('div', { cls: 'exp' }, [x.e]));
-        const wn = whyNot(x); if (wn) fb.appendChild(wn);
-        const nl = notesLink(x); if (nl) fb.appendChild(nl);
-        c.appendChild(fb);
         // an Unsure question (flagged) or one in My mistakes, answered right: was it known, or a lucky pick?
         // Nothing leaves the person's lists without a tap on "Yes, I knew it".
         // (a question flagged during this quiz isn't asked: flagging it already said "not sure")
@@ -192,20 +282,20 @@ window.runQuiz = function (D, root, hooks) {
           } else sb.appendChild(h('div', { cls: 'sh' }, [x.sure === 'yes' ? (x.mis ? '✓ Taken off ' + what + '.' : '✓ Unflagged.') : (x.mis ? '🔁 Kept in ' + what + '. It will come back.' : '🚩 Still flagged. It will come back.')]));
           c.appendChild(sb);
         }
+        const nl = notesLink(x); if (nl) c.appendChild(nl);
+        if (hooks.onFlag) c.appendChild(btn(flagged(x) ? '🚩 Flagged (tap to unflag)' : '⚐ Flag · come back to it', () => toggleFlag(x), { cls: 'flagbtn' + (flagged(x) ? ' on' : '') }));
       }
     } else {
       if (!x.shown) {
         c.appendChild(h('div', { cls: 'muted', style: 'margin-top:4px' }, ['Answer it in your head or out loud, then check the model answer.']));
-        c.appendChild(btn('Show model answer', () => { x.shown = true; draw(false); }, { cls: 'primary wide', style: 'margin-top:14px' }));
+        c.appendChild(btn('Show model answer', () => { x.shown = true; draw(false); if (window.GNTMove) GNTMove.open([root.querySelector('.fb.plain')], 280); }, { cls: 'primary wide', style: 'margin-top:14px' }));
       } else {
         const fb = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, ['Model answer'])]);
         answerInto(fb, x.b);
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
-        const r = h('div', { cls: 'rate' }, [h('div', { cls: 'muted' }, ['How did you do?'])]);
-        const rr = h('div', { cls: 'rbtns' });
-        [['got', '✓ Got it'], ['partly', '~ Partly'], ['missed', '✕ Missed']].forEach(([k, lab]) => rr.appendChild(btn(lab, () => { x.rate = k; next(); }, { cls: 'r-' + k + (x.rate === k ? ' on' : '') })));
-        r.appendChild(rr); c.appendChild(r);
+        if (x.rate) c.appendChild(h('div', { cls: 'rate' }, [h('div', { cls: 'muted' }, ['How did you do?']), rateButtons(x)]));
+        else c.appendChild(btn('Skip without rating ›', next, { cls: 'link norate' }));
       }
     }
     // swipe left/right on the card to move
@@ -216,6 +306,10 @@ window.runQuiz = function (D, root, hooks) {
 
     const last = st.i === n - 1, isDone = answered(x);
     const bk = btn('‹ Back', back, { cls: 'navb' }); bk.disabled = st.i === 0;
+    if (x.k === 'card' && x.shown && !x.rate) {   // the model answer is open: the bar holds the rating, so there is nothing to scroll to
+      bk.textContent = '‹'; bk.setAttribute('aria-label', 'Back');
+      root.appendChild(h('div', { cls: 'nav ratenav', role: 'group', 'aria-label': 'How did you do?' }, [bk, rateButtons(x)])); return;
+    }
     root.appendChild(h('div', { cls: 'nav' }, [bk,
       btn(last ? 'Finish ✓' : (isDone ? 'Next ›' : 'Skip ›'), next, { cls: 'navb ' + (isDone || last ? 'primary' : 'ghost') })]));
   }
@@ -231,47 +325,66 @@ window.runQuiz = function (D, root, hooks) {
     const wrongs = its.map((q, k) => [q, k]).filter(([q]) => answered(q) && !right(q));
     const base = am.length + cards.filter(c => c.rate).length;
     const pct = base ? Math.round(100 * its.filter(right).length / base) : 0;
-    if (hooks.onFinish) hooks.onFinish(wrongs.map(([q]) => q.id), its.filter(right).map(q => q.id), { pct, answered: base, complete: !skipped.length, retry: st.retry });
+    // fw / fr: only what was not reported before (a mistake cleared in the meantime must not come back)
+    const now = its.filter(answered), F = r => now.filter(q => (right(q) ? 'r' : 'w') === r && q.rep !== r).map(q => q.id), fw = F('w'), fr = F('r');
+    if (hooks.onFinish) hooks.onFinish(wrongs.map(([q]) => q.id), its.filter(right).map(q => q.id), { pct, answered: base, complete: !skipped.length, retry: st.retry, fw, fr });
+    now.forEach(q => { q.rep = right(q) ? 'r' : 'w'; });
 
+    const flags = its.map((q, k) => [q, k]).filter(([q]) => q.k === 'mcq' && flagged(q));
     const msg = !base ? 'You skipped everything. Give a few a try!' : pct >= 85 ? 'Excellent. You know this well.' : pct >= 60 ? 'Good work. Go over the ones you missed.' : 'Keep going. The explanations and notes will help.';
     root.appendChild(h('div', { cls: 'sum' }, [
-      h('div', { cls: 'sumt' }, [D.title + ' · finished']),
+      h('div', { cls: 'sumt' }, [D.title + (skipped.length ? ' · ' + (its.length - skipped.length) + ' of ' + its.length + ' done' : ' · finished')]),
       ring(pct),
       h('div', { cls: 'summsg' }, [msg]),
       h('div', { cls: 'mets' }, [
         mcq.length ? h('div', { cls: 'met' }, [h('b', null, [sc + ' / ' + am.length]), h('span', null, ['MCQs right'])]) : null,
-        cards.some(c => c.rate) ? h('div', { cls: 'met' }, [h('b', null, [cards.filter(c => c.rate === 'got').length + ' / ' + cards.filter(c => c.rate).length]), h('span', null, ['Written: got it'])]) : null,
-        skipped.length ? h('div', { cls: 'met' }, [h('b', null, [String(skipped.length)]), h('span', null, ['Skipped'])]) : null
-      ])
+        cards.some(c => c.rate) ? h('div', { cls: 'met' }, [h('b', null, [cards.filter(c => c.rate === 'got').length + ' / ' + cards.filter(c => c.rate).length]), h('span', null, ['SAQs: got it'])]) : null,
+        skipped.length ? h('div', { cls: 'met' }, [h('b', null, [String(skipped.length)]), h('span', null, ['Not answered'])]) : null,
+        flags.length ? h('div', { cls: 'met' }, [h('b', null, [String(flags.length)]), h('span', null, ['🚩 Flagged'])]) : null
+      ]),
+      skipped.length && base && !st.retry ? h('div', { cls: 'kept' }, ['Your place is kept. You can carry on now or another day.']) : null
     ]));
 
     const r = h('div', { cls: 'sumbtns' });
     if (wrongs.length) r.appendChild(btn('🔁 Redo my mistakes (' + wrongs.length + ')', () => {
-      init(wrongs.filter(([q]) => q.k === 'mcq').map(([q]) => { const o = Object.assign({}, q); delete o.pick; delete o.done; return o; }),
-        wrongs.filter(([q]) => q.k === 'card').map(([q]) => { const o = Object.assign({}, q); delete o.shown; delete o.rate; return o; }), true);
+      init(wrongs.filter(([q]) => q.k === 'mcq').map(([q]) => { const o = Object.assign({}, q); delete o.pick; delete o.done; delete o.rep; if (hooks.onAnswer) { o.mis = 1; delete o.sure; if (flagged(q)) o.uns = 1; } return o; }),
+        wrongs.filter(([q]) => q.k === 'card').map(([q]) => { const o = Object.assign({}, q); delete o.shown; delete o.rate; delete o.rep; return o; }), true);
     }, { cls: 'primary wide' }));
-    if (skipped.length) r.appendChild(btn('Answer the skipped ones (' + skipped.length + ')', () => { st.phase = 'run'; go(skipped[0][1]); }, { cls: 'wide' }));
-    if (hooks.onNext) r.appendChild(btn(hooks.nextLabel || 'Next set ›', () => { forget(); hooks.onNext(); }, { cls: (wrongs.length ? '' : 'primary ') + 'wide' }));
-    r.appendChild(btn(hooks.backLabel || 'Back to the lecture', () => { forget(); if (hooks.onBack) hooks.onBack(); }, { cls: 'wide ghost' }));
+    if (skipped.length) r.appendChild(btn(skipped.length === 1 ? 'Answer the last one' : 'Carry on with the other ' + skipped.length, () => { st.phase = 'run'; go(skipped[0][1]); }, { cls: 'wide' }));
+    if (hooks.onNext) { const nb = btn('Next set ›', () => hooks.onNext(), { cls: (wrongs.length ? '' : 'primary ') + 'wide' }); r.appendChild(nb);
+      if (hooks.nextLabel) Promise.resolve(hooks.nextLabel()).then(t => { if (t) nb.textContent = t; }).catch(() => { }); }
+    r.appendChild(btn(hooks.backLabel || 'Back to the lecture', () => { if (hooks.onBack) hooks.onBack(); }, { cls: 'wide ghost' }));
     root.appendChild(r);
 
-    if (wrongs.length) {
-      root.appendChild(h('div', { cls: 'revh' }, ['To review · saved to “My mistakes” on this phone']));
-      const ul = h('div', { cls: 'revlist' });
-      wrongs.forEach(([q, k]) => ul.appendChild(btn('', () => { st.phase = 'run'; go(k); }, { cls: 'revi', html: '<span class="rn">' + (k + 1) + '</span><span class="rt"></span><span class="chev">›</span>' })));
-      [...ul.children].forEach((b, j) => { const q = wrongs[j][0]; b.querySelector('.rt').textContent = (q.q.length > 120 ? q.q.slice(0, 120) + '…' : q.q) + (q.k === 'card' ? ' (' + q.rate + ')' : ''); });
-      root.appendChild(ul);
-    }
-    forget();
+    // the questions to look at again, each with its right answer (and the person's own), so going over them needs no tap
+    const list = (title, qs) => {
+      if (!qs.length) return;
+      root.appendChild(h('div', { cls: 'revh' }, [title]));
+      root.appendChild(h('div', { cls: 'revlist' }, qs.map(([q, k]) => btn('', () => { st.phase = 'run'; go(k); }, { cls: 'revi' })).map((b, j) => {
+        const [q, k] = qs[j], bad = answered(q) && !right(q);
+        b.append(h('span', { cls: 'rn' + (bad ? '' : ' fl') }, [String(k + 1)]), h('span', { cls: 'rt' }, [q.q.length > 120 ? q.q.slice(0, 120) + '…' : q.q].concat(q.k === 'card'
+          ? [h('span', { cls: q.rate === 'partly' ? 'rp' : 'rx' }, [q.rate === 'partly' ? '~ Partly' : '✕ Missed'])]
+          : q.done ? [h('span', { cls: 'ra' }, ['✓ ' + (q.acc || [q.a]).map(i => GNTOpt.text(q, i, 1)).join(' / ')]), bad ? h('span', { cls: 'rx' }, ['✕ You chose ' + GNTOpt.text(q, q.pick, 1)]) : null] : [h('span', { cls: 'rp' }, ['Not answered yet'])]).filter(Boolean)), h('span', { cls: 'chev' }, ['›']));
+        return b;
+      })));
+    };
+    list('To go over again · saved in My mistakes', wrongs);
+    list('🚩 Flagged in this quiz', flags.filter(([q]) => !(answered(q) && !right(q))));
+    // a finished quiz is cleared; one stopped half way keeps its answers and its place
+    if (st.retry) return;
+    if (!skipped.length || !base) { forget(); return; }
+    const phase = st.phase, i = st.i; st.phase = 'run'; st.i = skipped[0][1]; save(); st.phase = phase; st.i = i;
   }
 
   // keys: A-D or 1-4 pick an option; Space/Enter shows a written question's answer, or goes on once answered; arrows move
   document.onkeydown = e => {
     if (!st || st.phase !== 'run' || !root.isConnected || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     const x = st.items[st.i], k = e.key.toLowerCase();
-    let idx = L.toLowerCase().indexOf(k); if (/^[1-9]$/.test(k)) idx = +k - 1;
+    const own = (k === ' ' || k === 'enter') && e.target.closest && e.target.closest('button,a,summary'); if (own) return;   // on a button, these keys press that button
+    const idx = x.k === 'mcq' ? GNTOpt.at(x, k) : -1;
     if (k === 'f' && x.k === 'mcq' && hooks.onFlag && x.o.length < 6) { e.preventDefault(); toggleFlag(x); }   // F flags (unless F is an option)
-    else if (x.k === 'mcq' && k.length === 1 && idx >= 0 && idx < x.o.length && !x.done) { e.preventDefault(); x.pick = idx; x.done = true; draw(false); }
+    else if (x.k === 'mcq' && k.length === 1 && idx >= 0 && idx < x.o.length && !x.done) { e.preventDefault(); answer(x, idx); }
+    else if (x.k !== 'mcq' && x.shown && /^[1-3]$/.test(k)) { e.preventDefault(); rate(x, ['got', 'partly', 'missed'][+k - 1]); }   // 1, 2, 3 rate a written answer
     else if (x.k !== 'mcq' && !x.shown && (k === ' ' || k === 'enter')) { e.preventDefault(); x.shown = true; draw(false); }
     else if (k === 'arrowright' || ((k === 'enter' || k === ' ') && answered(x))) { e.preventDefault(); restored = false; next(); }
     else if (k === 'arrowleft') { restored = false; back(); }

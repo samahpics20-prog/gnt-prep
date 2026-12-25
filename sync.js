@@ -56,7 +56,7 @@ window.GNTSync = (function () {
       if (ra !== rb) return ra > rb ? a : b; // one side was reset ("start over"): the newer reset wins
       const o = Object.assign({}, b); for (const i in a) o[i] = Math.max(a[i] || 0, b[i] || 0); return o;
     }
-    if (/^gntp_fc_(st|add|hide)$/.test(k) && obj(a) && obj(b)) { // flashcards: per card / per lecture, the newer change wins
+    if (/^gntp_(fc_(st|add|hide)|ease)$/.test(k) && obj(a) && obj(b)) { // flashcards: per card / per lecture, the newer change wins
       const o = Object.assign({}, b); for (const i in a) if (!(i in b) || ((a[i] && a[i].at) || 0) > ((b[i] && b[i].at) || 0)) o[i] = a[i]; return o;
     }
     if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
@@ -200,7 +200,7 @@ window.GNTSync = (function () {
   // ---- flashcard ratings made in Claude (Home Screen widget / chats) through the GNT Prep connector ----------------------------
   // The connector never writes the progress record: it leaves each rating in a separate inbox, wq/<username>, which only that account
   // can open. Accounts that never set up a widget have no inbox: for them this is one small look every 10 minutes.
-  const K_WUSE = 'gntp_wuse', usesWidget = () => !!get(K_WUSE), widgetOn = () => { if (!usesWidget()) set(K_WUSE, JSON.stringify({ at: Date.now(), on: 1 })); };
+  const K_WUSE = 'gntp_wuse', usesWidget = () => !!get(K_WUSE) || !!get('gntp_claude'), widgetOn = () => { if (!get(K_WUSE)) set(K_WUSE, JSON.stringify({ at: Date.now(), on: 1 })); };
   let inboxSeen = null, inboxAt = 0, inboxU = '';
   async function fetchInbox(u) {
     if (!usesWidget() && inboxU === u && Date.now() - inboxAt < 570000) return null;
@@ -242,7 +242,7 @@ window.GNTSync = (function () {
   async function askQuiz(soon) {
     const a = acct(); if (!a || !usesWidget() || asking || quizGot || Date.now() - quizAt < (soon ? 20000 : 300000)) return;
     asking = true; quizAt = Date.now();
-    try { const r = await conn('waiting'); if (r && Array.isArray(r.q) && r.q.length && acct() && acct().u === a.u) { quizGot = { u: a.u, q: r.q }; setTimeout(sync, busy ? 3000 : 0); } } finally { asking = false; }
+    try { const r = await conn('waiting'); if (r && Array.isArray(r.q) && (r.q.length || (r.todo || []).length) && acct() && acct().u === a.u) { quizGot = { u: a.u, q: r.q, todo: r.todo || [] }; setTimeout(sync, busy ? 3000 : 0); } } finally { asking = false; }
   }
   async function conn(op, more) {
     const a = acct(); if (!a) return null;
@@ -265,6 +265,19 @@ window.GNTSync = (function () {
     done.at = now; D.gntp_qz_wx = done; D.gntp_subj_seen = seen; if (Object.keys(wrong).length) D.gntp_mlog = L;
     return wrong;
   }
+  // what the person asked Claude to do: tick a lecture as studied, add its flashcards to the daily review (or take them out). The same
+  // records as the site's own buttons write; a newer change made here wins, and the same wish coming twice changes nothing.
+  function addTodo(merged, list) {
+    const D = merged.data, now = Date.now(); let n = 0;
+    list.slice().sort((a, b) => a.at - b.at).forEach(e => {
+      if (!e || !(e.at > 0) || !/^[a-z0-9-]{3,60}$/.test(e.slug || '')) return; const at = Math.min(e.at, now);
+      if (e.k === 'add') { const m = Object.assign({}, D.gntp_fc_add || {}); if (((m[e.slug] || {}).at || 0) >= at) return; m[e.slug] = { on: e.on ? 1 : 0, at }; D.gntp_fc_add = m; n++; }
+      else if (e.k === 'std' && Array.isArray(e.rows)) { const v = Object.assign({}, D.gntp_trk || {}), x = Object.assign({}, v.x || {}); let c = 0;
+        e.rows.slice(0, 20).forEach(id => { if (typeof id !== 'string' || ((x[id] || {}).at || 0) >= at) return; x[id] = Object.assign({}, x[id], e.on ? { s: 1, l: 0 } : { s: 0 }, { at }); c++; });
+        if (c) { v.x = x; v.at = Math.max(v.at || 0, at); D.gntp_trk = v; n++; } }
+    });
+    return n > 0;
+  }
   async function pullMerge(u) { // bring the account's copy in, merged with this browser's; returns the merged set
     const local = snapshot(), doc = await fetchDoc(u);
     let merged = local;
@@ -274,13 +287,13 @@ window.GNTSync = (function () {
     }
     const wx = await fetchInbox(u);
     if (wx) addInbox(merged, wx.r);
-    const ql = quizGot && quizGot.u === u ? quizGot.q : [], wrong = ql.length ? addQuiz(merged, ql) : null;
-    if (doc || (wx && wx.r.length) || wrong) {
+    const ql = quizGot && quizGot.u === u ? quizGot.q : [], tl = quizGot && quizGot.u === u ? quizGot.todo : [], wrong = ql.length ? addQuiz(merged, ql) : null, did = tl.length ? addTodo(merged, tl) : false;
+    if (doc || (wx && wx.r.length) || wrong || did) {
       applying = true; let ch; try { ch = apply(merged, local); } finally { applying = false; }
       if (ch && onChange) { try { onChange(); } catch (e) { } }
     }
     inboxSeen = wx && wx.r.length ? { u, t: wx.t } : null;
-    if (ql.length) { quizSeen = ql.map(e => e.aid); quizGot = null; }
+    if (ql.length || tl.length) { quizSeen = ql.concat(tl).map(e => e.aid); quizGot = null; }
     if (wrong && window.GNTCards) Object.keys(wrong).forEach(s => { try { GNTCards.bump(s, wrong[s]); } catch (e) { } });
     setMeta(Object.assign(meta(), { keys: Object.keys(merged.data), del: merged.del }));
     return merged;
