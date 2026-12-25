@@ -479,6 +479,15 @@
   "fc": 32
  },
  {
+  "slug": "microbiology-l13",
+  "subject": "Microbiology",
+  "lecture": "L.13 Schistosomiasis",
+  "mcq": 48,
+  "cards": 12,
+  "gift": 9,
+  "fc": 44
+ },
+ {
   "slug": "pathology-l1-l2",
   "subject": "Pathology",
   "lecture": "L.1 & L.2 GERD; Pathology of Peptic Ulcer",
@@ -601,6 +610,24 @@
   "cards": 16,
   "gift": 17,
   "fc": 26
+ },
+ {
+  "slug": "pharmacology-l6",
+  "subject": "Pharmacology",
+  "lecture": "L.6 Hepatotoxic drugs",
+  "mcq": 61,
+  "cards": 20,
+  "gift": 26,
+  "fc": 42
+ },
+ {
+  "slug": "pharmacology-l7",
+  "subject": "Pharmacology",
+  "lecture": "L.7 Drugs used in treating constipation and IBS",
+  "mcq": 61,
+  "cards": 19,
+  "gift": 23,
+  "fc": 47
  },
  {
   "slug": "pharmacology-rev1-l1-l2",
