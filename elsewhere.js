@@ -4,9 +4,9 @@
      gntp_out = { at, a: { slug: { id: [v, time, bits] } }, t: { slug: [P1 MCQs, Gift MCQs, P1 SAQs, Gift SAQs] }, b: { slug: 1 } }
      v: the choice's place in the lecture's file, or for an SAQ 0 got it, 1 partly, 2 missed. bits: 1 Priority 1, 2 Gift, 4 SAQ. b: looked through for older answers. */
 window.GNTOut = (function () {
-  const K = 'gntp_out', RATE = ['got', 'partly', 'missed'], TRY = new Set(['hamad', 'testing', 'widgettest']);   // being tried on these accounts first
+  const K = 'gntp_out', RATE = ['got', 'partly', 'missed'];
   const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, norm = v => ({ at: obj(v).at || 0, a: obj(obj(v).a), t: obj(obj(v).t), b: obj(obj(v).b) });
-  const on = () => { const u = window.GNTSync && GNTSync.user(); return !!u && TRY.has(u); };
+  const on = () => !!(window.GNTSync && GNTSync.user());
   const read = () => { try { return norm(JSON.parse(localStorage.getItem(K) || 'null')); } catch (e) { return norm(null); } };
   const write = v => { v.at = Date.now(); try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) { } };
   const good = r => Array.isArray(r) && r[0] >= 0 && r[1] > 0;
