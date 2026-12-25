@@ -67,6 +67,7 @@ window.GNTSync = (function () {
       for (const i in ax) if (!x[i] || (ax[i].at || 0) > (x[i].at || 0)) x[i] = ax[i];
       return Object.assign({}, n, { x });
     }
+    if (k === 'gntp_out' && obj(a) && obj(b) && window.GNTOut) return GNTOut.merge(a, b);   // answers given on the widget or with Claude: keep every one
     if (k === 'gntp_qz_wx' && obj(a) && obj(b)) return Object.assign({}, b, a, { at: Math.max(a.at || 0, b.at || 0) });   // widget quiz answers already added
     if (k === 'gntp_fc_wx' && obj(a) && obj(b)) return Object.assign({}, b, a);   // widget ratings already added: keep every one
     if (k === 'gntp_mock_hdel' && a && b && typeof a === 'object' && typeof b === 'object') {   // deleted past mocks: keep every deletion
@@ -253,7 +254,7 @@ window.GNTSync = (function () {
     const D = merged.data, done = Object.assign({}, D.gntp_qz_wx || {}), seen = Object.assign({}, D.gntp_subj_seen || {}), L = Object.assign({}, D.gntp_mlog || {}), wrong = {}; let n = 0;
     list.slice().sort((a, b) => a.at - b.at).forEach(e => {
       if (!e || !e.aid || !e.id || !/^[a-z0-9-]{3,60}$/.test(e.slug || '') || done[e.aid]) return;
-      done[e.aid] = e.at; n++; seen[e.id] = (seen[e.id] || 0) + 1;
+      done[e.aid] = e.at; n++; seen[e.id] = (seen[e.id] || 0) + 1; if (window.GNTOut) GNTOut.add(D, e);
       if (e.ok) return;
       (wrong[e.slug] = wrong[e.slug] || []).push(e.id);
       const lk = 'm|' + e.slug + '|' + e.id, key = 'gntp_miss_' + e.slug; if (Math.abs(L[lk] || 0) >= e.at) return;   // cleared or added again since

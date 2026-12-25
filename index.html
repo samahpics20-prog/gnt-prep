@@ -468,6 +468,7 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .lec .lp .lb{display:block;height:5px;border-radius:99px;background:var(--track);margin-top:3px;overflow:hidden}
 .lec .lp .lb b{display:block;height:100%;border-radius:99px;background:var(--accent);width:0}
 .lec .lp>span:nth-child(2) .lb b{background:#7C3AED}
+body main .lec .lp>span .lb b.on{opacity:.5}
 .lec .lt small{font-size:9.5px;font-weight:600;opacity:.8}
 .lec .lk{font-size:11.5px;font-weight:700;color:#15803D;margin-top:6px}
 .weak .wn.u{background:#F59E0B}.weak .wn+.wn{margin-left:4px}
@@ -822,9 +823,10 @@ const BRAND = ((window.BLOCK && window.BLOCK.name) || 'Block') + ' Prep';   // c
 document.getElementById('brand').textContent = BRAND; GNTIcon.apply(); document.title = document.title.replace('Block Prep', BRAND);
 </script>
 <script src="emph.js?v=20261221a"></script>
-<script src="engine.js?v=20261225a"></script>
+<script src="engine.js?v=20261225c"></script>
 <script src="mock.js?v=20261225a"></script>
-<script src="sync.js?v=20261225a"></script>
+<script src="elsewhere.js?v=20261225c"></script>
+<script src="sync.js?v=20261225c"></script>
 <script src="saqx.js?v=20261225a"></script>
 <script src="review.js?v=20261219a"></script>
 <script src="trk.js?v=20261225c"></script>
@@ -1030,7 +1032,9 @@ function chipArrows(nav){   // on a computer: arrows and the mouse wheel move th
   nav.addEventListener('wheel', e => { if(nav.classList.contains('ov') && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); nav.scrollBy({ left: e.deltaY }); } }, { passive: false });
   st();
 }
-const meter = (name, v, tip) => '<span title="'+tip+'"><span class="lt"><span>Priority 1 '+name+'</span><i>'+(typeof v==='number' ? v+'%' : '–')+'</i></span><span class="lb"><b style="width:'+(typeof v==='number' ? v : 0)+'%"></b></span></span>';
+const meter = (name, v, tip, part) => { const g = typeof v==='number' ? null : part; return '<span title="'+(g ? g.n+' of '+g.of+' Priority 1 '+name+' answered' : tip)+'"><span class="lt"><span>Priority 1 '+name+'</span><i>'+(g ? g.n+' of '+g.of : typeof v==='number' ? v+'%' : '–')+'</i></span><span class="lb"><b'+(g ? ' class="on"' : '')+' style="width:'+(g ? Math.round(100*g.n/g.of) : typeof v==='number' ? v : 0)+'%"></b></span></span>'; };
+// how far a lecture's Priority 1 is before it has a score: answered in its quiz, on the widget or with Claude
+const partOf = (l, saq) => { if(!window.GNTOut || !GNTOut.on()) return null; const id = window.GNTEmph ? GNTEmph.doctorOf(l.slug, l.subject, l.lecture) : null; return GNTOut.tile(l.slug, saq, run(l.slug, saq ? 's-p1' : 'p1'), id && !GNTEmph.isOn(id)); };
 // The Home Screen widget: one tap opens the right page for this phone (iPhone or Android), so nobody needs a link sent to them.
 const K_WHIDE = 'gntp_widget_hide', phoneKind = () => { const ua = navigator.userAgent; return /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(ua) ? 'android' : ''; };
 // Claude, the app: it opens Claude's own form with this site's connector already written in it; the person confirms there and logs in with the account of this site.
@@ -1179,6 +1183,9 @@ function railSpy(rail){   // the subject in view is marked in the bar
     B.forEach((b, i) => { if(i===k){ if(tabs && !b.hasAttribute('aria-current') && rail.scrollWidth > rail.clientWidth + 4) rail.scrollTo({ left: b.offsetLeft - rail.clientWidth/2 + b.offsetWidth/2, behavior: 'smooth' }); b.setAttribute('aria-current', 'true'); } else b.removeAttribute('aria-current'); }); };
   const free = () => { if(!rail.isConnected){ ['wheel','touchmove','keydown'].forEach(t => window.removeEventListener(t, free)); return; } delete rail.dataset.pin; }; ['wheel','touchmove','keydown'].forEach(t => window.addEventListener(t, free, { passive: true }));
   rail.mark = f; window.addEventListener('scroll', f, { passive: true }); f(); }
+let OLDER = false;
+async function olderAll(L){ if(OLDER || !window.GNTOut) return; const S = GNTOut.left(L); if(!S.length) return; OLDER = true; await new Promise(r => setTimeout(r, 4000));
+  for(const s of S){ try{ await data(s); GNTOut.older(s, cache[s].items); }catch(e){ break; } await new Promise(r => setTimeout(r, 120)); } }
 async function home(only){
   const [L, FM] = await Promise.all([lectures(), GNTMock.conf().catch(()=>({questions:80}))]); const by = {};
   L.forEach(l=>{ (by[l.subject]=by[l.subject]||[]).push(l); });
@@ -1204,6 +1211,7 @@ async function home(only){
     + (window.GNTSaqx ? '<a class="go" href="#/mock/saq"><b>📝 '+(sq ? 'Resume SAQs' : 'SAQ exam')+'</b><span>One case, or mixed</span></a>' : '')+'</div></section>'
     + weakCard(L) + '<div class="phx">' + (isNew ? '' : claudeCard()) + widgetCard() + '<div id="inst"></div></div>';
   if(only) h = '';
+  olderAll(L);
   h += only ? '<h1 class="ptop">Lectures</h1>' : '<h2 class="hs">Practise a subject</h2><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" style="--h:'+(window.GNTTrk?GNTTrk.hue(s):'#14B8A6')+'" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><h2 class="hs">Lectures</h2>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures, topics or doctors" aria-label="Search lectures, topics or doctors" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><div class="sfound" id="sfound" role="status" hidden></div>';
   if(!GNTWide.is()) h += CHIPS(1);
@@ -1213,7 +1221,7 @@ async function home(only){
     by[s].forEach(l=>{
       const bm = best(l.slug), inRev = window.GNTCards && GNTCards.isAdded(l.slug);
       h += '<a class="lec" data-k="'+l.slug+'" href="#/'+l.slug+'"><span class="tx"><div class="t">'+esc(l.lecture)+'</div><div class="m">'+l.mcq+' MCQs · '+l.cards+' SAQs'+(l.gift?' · 🎁 '+l.gift+' Gift':'')+'</div>'
-        + '<div class="lp">'+meter('MCQs', bm.p1, 'Your best Priority 1 MCQ score')+meter('SAQs', bm['s-p1'], 'Your best Priority 1 SAQ score')+'</div>'
+        + '<div class="lp">'+meter('MCQs', bm.p1, 'Your best Priority 1 MCQ score', partOf(l))+meter('SAQs', bm['s-p1'], 'Your best Priority 1 SAQ score', partOf(l, 1))+'</div>'
         + (inRev ? '<div class="lk">✓ Cards added to your review</div>' : '') + '</span>'
         + '<span class="chev">›</span></a>';
     });
@@ -1247,6 +1255,7 @@ async function home(only){
 async function lecture(slug, tab){
   const saq = tab==='saq', K = saq ? 'card' : 'mcq', P = saq ? 's-' : '', word = saq ? 'SAQ' : 'MCQ';
   const d = await data(slug), b = best(slug), miss = new Set(misses(slug));
+  if(window.GNTOut) GNTOut.older(slug, cache[slug].items);
   const its = d.items.filter(x=>x.k===K), nM = d.items.filter(x=>x.k==='mcq').length, nS = d.items.filter(x=>x.k==='card').length;
   const G = its.filter(x=>x.gift);
   const S = its.filter(x=>x.p===1 && !x.gift).length, mis = its.filter(x=>miss.has(x.id)).length;
@@ -1259,9 +1268,11 @@ async function lecture(slug, tab){
   const R = its.filter(x=>x.p!==1).length, done = m => b[P+m]!==undefined, open = m => run(slug, P+m), start = m => 'onclick="location.hash=\'#/'+slug+'/'+P+m+'\'"';
   const nP = G.length + S, uset = new Set(unsure(slug)), un = saq ? 0 : its.filter(x=>uset.has(x.id)).length;
   const next = nP && !done('p1') && !done('all') ? 'p1' : R && nP && !done('rest') && !done('all') ? 'rest' : '';
-  const row = (m, ic, title, desc) => { const r = open(m), n = r && r.s && r.s.items ? r.s.items.filter(x=>x.done || x.rate).length : 0;
-    return '<button type="button" class="pzm'+(m===next?' next':'')+'" '+start(m)+'><span class="e">'+ic+'</span><span class="tx"><b>'+title+(m===next && !r ? '<i>'+(m==='p1'?'Start here':'Do this next')+'</i>' : '')+'</b><span>'+desc+(!r && done(m) ? ' · best '+b[P+m]+'%' : '')+'</span>'
-      + (r ? '<span class="pb"><i style="width:'+Math.round(100*n/Math.max(1,r.total))+'%"></i></span><span>'+n+' of '+r.total+' answered</span>' : '')+'</span><span class="go">'+(r ? 'Resume' : done(m) ? 'Again' : 'Start')+'</span></button>'; };
+  // Priority 1 and The rest (or Everything, where nothing is Priority 1) also count what was answered on the widget or with Claude, until they have been finished once
+  const own = m => window.GNTOut && GNTOut.on() && !done(m) && (m==='p1' || m==='rest' || m==='all' && !nP), of = m => m==='p1' ? its.filter(x=>x.p===1) : m==='rest' ? its.filter(x=>x.p!==1) : its;
+  const row = (m, ic, title, desc) => { const r = open(m), n = own(m) ? GNTOut.count(slug, of(m), r) : r && r.s && r.s.items ? r.s.items.filter(x=>x.done || x.rate).length : 0, on = r || n, all = r ? r.total : of(m).length;
+    return '<button type="button" class="pzm'+(m===next?' next':'')+'" '+start(m)+'><span class="e">'+ic+'</span><span class="tx"><b>'+title+(m===next && !on ? '<i>'+(m==='p1'?'Start here':'Do this next')+'</i>' : '')+'</b><span>'+desc+(!on && done(m) ? ' · best '+b[P+m]+'%' : '')+'</span>'
+      + (on ? '<span class="pb"><i style="width:'+Math.round(100*n/Math.max(1,all))+'%"></i></span><span>'+n+' of '+all+' answered</span>' : '')+'</span><span class="go">'+(on ? 'Resume' : done(m) ? 'Again' : 'Start')+'</span></button>'; };
   const cell = (m, ic, title, n, hot) => { const r = open(m); return !n ? '<div class="pzc off"><b>'+ic+' '+title+'</b><span>None here</span></div>'
     : '<button type="button" class="pzc'+(hot?' hot':'')+'" '+start(m)+'><b>'+ic+' '+title+'</b><span>'+pl(n)+(r ? ' · resume '+(r.pos+1)+'/'+r.total : done(m) ? ' · best '+b[P+m]+'%' : '')+'</span></button>'; };
   h += '<div class="pz">'
@@ -1282,7 +1293,9 @@ async function quiz(slug, mode){
   app.innerHTML = '<a class="back" href="'+home+'">‹ '+esc(d.lecture)+'</a>';
   const root = document.createElement('div'); root.className='qz'; app.appendChild(root);
   if(!p.mcq.length && !p.cards.length){ root.innerHTML='<div class="empty">🎉 Nothing here. You’ve cleared them all!</div>'; return; }
-  runQuiz({ slug, mode, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: markUns(await markScope(p.mcq), slug), cards: await markScope(p.cards) }, root, {
+  if(window.GNTOut) GNTOut.older(slug, cache[slug].items);
+  const bm = baseMode(mode), mine = window.GNTOut && best(slug)[mode]===undefined && (bm==='p1' || bm==='rest' || bm==='all' && !d.items.some(x => x.p===1 || x.gift));
+  runQuiz({ slug, mode, out: mine ? GNTOut.forQuiz(slug, d.items) : null, title: modeTitle(mode), lecture: d.lecture, notes: d.notes, mcq: markUns(await markScope(p.mcq), slug), cards: await markScope(p.cards) }, root, {
     onSure: sureHook(slug), onFlag: flagHook(slug), onAnswer: answerHook(slug),
     onFinish(wrong, right, info){
       wrong = info.fw; right = info.fr;

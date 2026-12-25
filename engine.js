@@ -66,7 +66,7 @@ window.runQuiz = function (D, root, hooks) {
   hooks = hooks || {};
   const L = "ABCDEFGH";
   const KEY = 'gntp_run_' + D.slug + '_' + D.mode;
-  let st, restored = false;
+  let st, restored = false, brought = 0;
 
   function save() {
     if (!st || st.retry || st.phase === 'summary') return;
@@ -110,7 +110,7 @@ window.runQuiz = function (D, root, hooks) {
     let e = document.getElementById('qzsay'); if (!e) { e = h('div', { id: 'qzsay', role: 'status', cls: 'sronly' }); document.body.appendChild(e); }
     e.textContent = t;
   }
-  function init(mcq, cards, retry) {
+  function init(mcq, cards, retry, since) {   // since: started over at that moment
     const items = mcq.map(x => Object.assign(shuffled(x), { k: 'mcq', pick: null, done: false }))
       .concat(cards.map(x => Object.assign({}, x, { k: 'card', shown: false, rate: null })));
     if (!retry) items.forEach(x => { delete x.flag; });   // some questions carry a note called "flag" from their making: it is not the person's flag
@@ -126,6 +126,14 @@ window.runQuiz = function (D, root, hooks) {
           if (x.flag && !f.uns) x.flag = false;   // a real flag is always on the Flagged list too
           if (x.k === 'card') x.b = f.b; });
         restored = st.phase === 'run' && (st.i > 0 || st.items.some(answered));
+      }
+      if (since) st.o0 = Math.max(since, ...Object.values(D.out || {}).map(o => o.at));   // whatever the phone's clock says: all that came before stays out
+      brought = 0;
+      if (D.out) {   // answered on the widget or with Claude: a question without an answer here gets that one, and the quiz goes on after it
+        st.items.forEach(x => { const o = D.out[x.id]; if (!o || answered(x) || o.at <= (st.o0 || 0)) return;
+          if (x.k === 'card') { x.rate = o.c; x.shown = true; } else { const k = x.o.indexOf(o.c); if (k < 0) return; x.pick = k; x.done = true; }
+          x.rep = right(x) ? 'r' : 'w'; brought++; });
+        if (brought) { const k = st.items.findIndex(x => !answered(x)); if (answered(st.items[st.i])) st.i = k < 0 ? st.items.length - 1 : k; restored = st.phase === 'run'; }
       }
     }
     draw(true);
@@ -223,7 +231,7 @@ window.runQuiz = function (D, root, hooks) {
   function drawRun() {
     const n = st.items.length, x = st.items[st.i];
     const done = st.items.filter(answered).length, sc = st.items.filter(right).length;
-    if (restored) root.appendChild(h('div', { cls: 'resume' }, [h('span', null, ['👋 Welcome back. You’re where you left off.']), btn('Start over', () => { forget(); restored = false; init(D.mcq, D.cards, false); }, { cls: 'link' })]));
+    if (restored) root.appendChild(h('div', { cls: 'resume' }, [h('span', null, [brought ? '👋 ' + (brought === 1 ? 'One answer' : brought + ' answers') + ' from your widget or Claude ' + (brought === 1 ? 'is' : 'are') + ' in. You go on from there.' : '👋 Welcome back. You’re where you left off.']), btn('Start over', () => { forget(); restored = false; init(D.mcq, D.cards, false, Date.now()); }, { cls: 'link' })]));
 
     // top bar: mode, counter (opens the question map), score
     root.appendChild(h('div', { cls: 'qbar' }, [
