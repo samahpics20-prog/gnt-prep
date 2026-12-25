@@ -273,6 +273,9 @@ window.GNTSync = (function () {
     list.slice().sort((a, b) => a.at - b.at).forEach(e => {
       if (!e || !(e.at > 0) || !/^[a-z0-9-]{3,60}$/.test(e.slug || '')) return; const at = Math.min(e.at, now);
       if (e.k === 'add') { const m = Object.assign({}, D.gntp_fc_add || {}); if (((m[e.slug] || {}).at || 0) >= at) return; m[e.slug] = { on: e.on ? 1 : 0, at }; D.gntp_fc_add = m; n++; }
+      else if (e.k === 'flag' && e.id) {   // a flag put on or taken off on the widget: the Flagged list and its change log, as the flag in a quiz does
+        const L = Object.assign({}, D.gntp_mlog || {}), lk = 'u|' + e.slug + '|' + e.id, key = 'gntp_uns_' + e.slug; if (Math.abs(L[lk] || 0) >= at) return;
+        const cur = (Array.isArray(D[key]) ? D[key] : []).filter(i => i !== e.id); if (e.on) cur.push(e.id); if (cur.length) D[key] = cur; else delete D[key]; L[lk] = e.on ? at : -at; L.at = now; D.gntp_mlog = L; n++; }
       else if (e.k === 'std' && Array.isArray(e.rows)) { const v = Object.assign({}, D.gntp_trk || {}), x = Object.assign({}, v.x || {}); let c = 0;
         e.rows.slice(0, 20).forEach(id => { if (typeof id !== 'string' || ((x[id] || {}).at || 0) >= at) return; x[id] = Object.assign({}, x[id], e.on ? { s: 1, l: 0 } : { s: 0 }, { at }); c++; });
         if (c) { v.x = x; v.at = Math.max(v.at || 0, at); D.gntp_trk = v; n++; } }
