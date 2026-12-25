@@ -96,7 +96,8 @@ function seed(t) {
   const strip = x => '<svg class="trs" viewBox="0 0 ' + rows.length * 4 + ' 8" preserveAspectRatio="none" aria-hidden="true">' + rows.map((r, i) => '<rect x="' + i * 4 + '" width="3.1" height="8" rx="1"' + ((x[r.id] || {}).s ? ' fill="' + hue(r.s) + '"' : ' class="off"') + '/>').join('') + '</svg>';
   /* A tired day: the easiest lectures that finish today's goal. Length alone says little (the histology of the liver has long notes and is easy), so each
      lecture has a starting value, 1 easy to 5 hard: 60% from reading what it asks for (look-alikes, tables, pathways, drug lists), 40% measured
-     (list items to memorise, codes such as CD markers and factors, words found in no other lecture, numbers, length of the answers). One with no value counts as 3.
+     (list items to memorise, codes such as CD markers and factors, words found in no other lecture, numbers, length of the answers). A lecture added later has its value
+     in lectures.json (h, from tools/hardness.py); one with no value counts as 3.
      Then it is fitted to this person (hardOf): what they called easy or hard (gntp_ease), and their mocks by subject. Nobody else's answers are used.
      Time = what is left of the notes at their reading speed + the Priority 1 questions, quicker for an easy lecture, slower for a hard one. Order = hardness x time^0.6: how hard it is counts for more than how long it is.
      Only for today and only on this device (gnt_easy); the usual order is untouched. */
@@ -105,15 +106,15 @@ function seed(t) {
   const setEase = (id, v) => { const o = ease(); o[id] = { v, at: Date.now() }; try { localStorage.setItem(K_EASE, JSON.stringify(o)); } catch (e) { } };
   let skipR = null, ezAll = false, SZ = null, szT = 0; const K_EZ = 'gnt_easy', ezOn = () => { try { return localStorage.getItem(K_EZ) === String(today0()); } catch (e) { return false; } }, ezSet = v => { try { if (v) localStorage.setItem(K_EZ, String(today0())); else localStorage.removeItem(K_EZ); } catch (e) { } };
   const sizes = async () => { for (let i = 0; i < 12 && !(window.GNTX && GNTX.size); i++) await new Promise(d => setTimeout(d, 200)); if (window.GNTX && GNTX.size) await Promise.race([GNTX.size().then(f => { SZ = f; }).catch(() => { }), new Promise(d => setTimeout(d, 2500))]); };
-  function hardOf(M) {   // slug, rows -> how hard for this person
-    const E = ease(), base = sl => { const v = sl.map(k => HARD[k]).filter(Boolean); return v.length ? Math.max(...v) : 3; }, lim = (v, m) => Math.max(-m, Math.min(m, v)), S = {}; let sum = 0, N = 0;
+  function hardOf(M, L) {   // slug, rows -> how hard for this person
+    const E = ease(), H = k => HARD[k] || (L.find(l => l.slug === k) || {}).h, base = sl => { const v = sl.map(H).filter(Boolean); return v.length ? Math.max(...v) : 3; }, lim = (v, m) => Math.max(-m, Math.min(m, v)), S = {}; let sum = 0, N = 0;
     rows.forEach(r => { const e = E[r.id], sl = (M[r.id] || []).filter(k => !/rev/.test(k)); if (!e || !SAID[e.v] || !sl.length) return; const d = lim(SAID[e.v] - base(sl), 2), o = S[r.s] = S[r.s] || { d: 0, n: 0 }; o.d += d; o.n++; sum += d; N++; });
     const g = sum / (N + 4), Q = {}, all = { n: 0, r: 0 }, subj = {}; rows.forEach(r => (M[r.id] || []).forEach(k => { subj[k] = r.s; }));
     try { GNTMock.detail().mocks.forEach(m => m.forEach(q => { const k = subj[q.slug]; if (!k) return; const o = Q[k] = Q[k] || { n: 0, r: 0 }; o.n++; all.n++; if (q.ok) { o.r++; all.r++; } })); } catch (e) { }
     return Object.assign((sl, R) => { const own = R.map(r => (E[r.id] || {}).v).filter(v => SAID[v]); if (own.length) return own.reduce((a, v) => a + SAID[v], 0) / own.length;
       const o = S[R[0].s] || { d: 0, n: 0 }, q = Q[R[0].s], sub = (o.d - g * o.n) / (o.n + 1.5), off = q && q.n >= 8 ? lim((all.r / all.n - q.r / q.n) * 6 * q.n / (q.n + 20), 1) / (1 + o.n / 3) : 0;
       return Math.max(1, Math.min(5, base(sl) + g + sub + off)); }, { n: N }); }
-  function shortest(M, L) { const hd = hardOf(M);
+  function shortest(M, L) { const hd = hardOf(M, L);
     const x = read().x, open = r => !(x[r.id] || {}).s, by = {};
     rows.filter(r => open(r) && !(x[r.id] || {}).l).forEach(r => {
       const sl = (M[r.id] || []).filter(k => !/rev/.test(k)); if (!sl.length) return;
