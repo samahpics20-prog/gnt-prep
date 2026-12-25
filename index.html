@@ -1036,7 +1036,7 @@ const meter = (name, v, tip, part) => { const g = typeof v==='number' ? null : p
 // how far a lecture's Priority 1 is before it has a score: answered in its quiz, on the widget or with Claude
 const partOf = (l, saq) => { if(!window.GNTOut || !GNTOut.on()) return null; const id = window.GNTEmph ? GNTEmph.doctorOf(l.slug, l.subject, l.lecture) : null; return GNTOut.tile(l.slug, saq, run(l.slug, saq ? 's-p1' : 'p1'), id && !GNTEmph.isOn(id)); };
 // The Home Screen widget: one tap opens the right page for this phone (iPhone or Android), so nobody needs a link sent to them.
-const K_WHIDE = 'gntp_widget_hide', phoneKind = () => { const ua = navigator.userAgent; return /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(ua) ? 'android' : ''; };
+const K_WHIDE = 'gntp_widget_hide', phoneKind = () => { const ua = navigator.userAgent; return /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'ios' : /Android/.test(ua) || /X11; (Linux|CrOS)/.test(ua) && navigator.maxTouchPoints > 0 ? 'android' : ''; };   // an Android tablet's browser often says it is a Linux computer
 // Claude, the app: it opens Claude's own form with this site's connector already written in it; the person confirms there and logs in with the account of this site.
 const K_CHIDE = 'gntp_claude_hide', K_CUSE = 'gntp_claude', CLAUDE_MCP = 'https://gnt-prep-connector.samah-pics20.workers.dev/mcp', claudeLink = () => 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName='+encodeURIComponent(BRAND)+'&connectorUrl='+encodeURIComponent(CLAUDE_MCP);
 const claudeCard = () => ls(K_CHIDE, 0) || ls(K_CUSE, 0) || !window.GNTSync ? '' : '<section class="getw" id="getc"><div class="tx"><b>✨ Study with Claude</b><span>It teaches and quizzes you from these notes</span></div><a class="gwb" href="#/claude">See how</a><button type="button" class="x" id="gcx" aria-label="Hide this">✕</button></section>';
@@ -1057,10 +1057,16 @@ function widgetCard(){
   return '<section class="getw" id="getw"><div class="tx"><b>'+BRAND+' widget</b><span>'+(k ? me ? 'Cards on your Home Screen' : 'Needs a free account' : 'On your phone, open '+BRAND+' to get it')+'</span></div>'
     + (k ? '<button type="button" class="gwb" id="gwgo">Get'+(me ? '' : '')+'</button>' : '') + '<button type="button" class="x" id="gwx" aria-label="Hide the widget offer">✕</button></section>';
 }
+// the same offer on the You page: always there, whatever was hidden on this or another device
+function widgetRow(){
+  if(!window.GNTSync) return ''; const k = phoneKind(), me = GNTSync.user();
+  return '<a '+(k ? 'href="#/me"' : '')+' id="gwrow"><span class="gi" aria-hidden="true">🧩</span><span class="tx"><b>Home Screen widget</b><span>'+(k ? me ? 'Flashcards and quiz. Add it to this device' : 'Flashcards and quiz. Log in first' : 'Open this page on your phone or tablet to add it')+'</span></span>'+(k ? '<span class="chev" aria-hidden="true">›</span>' : '')+'</a>';
+}
 function widgetWire(){
   const x = document.getElementById('gwx'), go = document.getElementById('gwgo'), cx = document.getElementById('gcx');
   if(cx) cx.onclick = () => { lsSet(K_CHIDE, Date.now()); document.getElementById('getc').remove(); };
   if(x) x.onclick = () => { lsSet(K_WHIDE, Date.now()); document.getElementById('getw').remove(); };
+  const row = document.getElementById('gwrow'); if(row && phoneKind()) row.onclick = e => { e.preventDefault(); if(GNTSync.user()){ row.querySelector('.tx span').textContent = 'Opening…'; GNTSync.widget(phoneKind()==='ios'); return; } const f = document.querySelector('#acctask input'); if(f){ f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } };
   if(go) go.onclick = () => {
     if(GNTSync.user()){ go.textContent = 'Opening…'; GNTSync.widget(phoneKind()==='ios'); return; }
     const t = document.getElementById('acctask');   // no account yet: straight to the form
@@ -1115,9 +1121,9 @@ async function mePage(){   // the account and everything about you, in one place
     + (me ? '<div class="synccard"><div class="sctop">☁️ <span>Signed in as</span><span class="cd">'+esc(me)+'</span><button class="cp" id="acctout">Sign out</button></div><div class="muted">Your progress is backed up automatically. Log in with this username on any phone to get it back.</div><div class="muted" id="syncst"></div></div>'
       : window.GNTSync ? '<div class="synccard" id="acctask"><b>Save your progress</b><div class="muted">A free account keeps it on any phone and opens the lecture notes.</div>'+acctForm('bot')+'</div>' : '')
     + '<div class="grp"><div role="heading" aria-level="2" class="sech">Your study</div><div class="golist">'+goRow('#/lectures','🗓','My lectures','What you studied, and your plan')+goRow('#/stats','📊','My progress','Every subject: studied, mocks, mistakes')+goRow('#/mock/stats','📝','My mock performance','Your past mocks, by subject')+goRow('#/claude','✨','Study with Claude','It teaches you from these notes')+'</div></div>'
-    + '<div class="grp"><div role="heading" aria-level="2" class="sech">The site</div><div class="golist">'+goRow('#/icon','📱','App icon','Pick its picture and colour')+goRow('#/settings','⚙️','Settings','Colours, text size, doctors’ focus')+'</div></div>'
+    + '<div class="grp"><div role="heading" aria-level="2" class="sech">The site</div><div class="golist">'+widgetRow()+goRow('#/icon','📱','App icon','Pick its picture and colour')+goRow('#/settings','⚙️','Settings','Colours, text size, doctors’ focus')+'</div></div>'
     + (me ? '<div class="grp"><div role="heading" aria-level="2" class="sech">The widget’s quiz</div><section class="wqc" id="wq">'+wqHTML()+'</section></div>' : '')
-    + '<div class="phx">'+widgetCard()+'<div id="inst"></div></div></div>';
+    + '<div class="phx"><div id="inst"></div></div></div>';
   syncWire(); widgetWire(); installHint(); wqWire();
 }
 // The search: any order of words, British or American spelling (anaemia, anemia), short names, a doctor's name, and topics that a
