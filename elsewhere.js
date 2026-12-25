@@ -38,7 +38,22 @@ window.GNTOut = (function () {
     for (const i in s) if (good(s[i]) && (s[i][2] & bit) && !!(s[i][2] & 4) === !!saq && s[i][1] > o0) had.add(i);
     const T = kept.t[slug], n = had.size, of = r ? r.total : T ? T[(saq ? 2 : 0) + (gift ? 1 : 0)] : 0; return n && of ? { n: Math.min(n, of), of } : null;
   }
+  /** A part of a lecture with every question answered is finished, wherever the last answer was given: its score is written, as "Finish" does. d: the lecture as this person sees it.
+      Only parts that have no score yet; what was wrong is in My mistakes already. */
+  function settle(slug, d) {
+    if (!on()) return false; const s = obj(read().a[slug]), P = d.items.some(x => x.p === 1 || x.gift); let did1 = false, b; try { b = obj(JSON.parse(localStorage.getItem('gntp_best_' + slug) || 'null')); } catch (e) { b = {}; }
+    for (const [k, pre] of [['mcq', ''], ['card', 's-']]) for (const m of P ? ['p1', 'rest'] : ['all']) {
+      const mode = pre + m, key = 'gntp_run_' + slug + '_' + mode, its = d.items.filter(x => x.k === k && (m === 'all' || (x.p === 1) === (m === 'p1'))); if (!its.length || typeof b[mode] === 'number') continue;
+      let r = null; try { r = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { } const st = r && r.s, o0 = st && st.o0 || 0, had = {}; (st && st.items || []).forEach(x => { if (did(x)) had[x.id] = x; });
+      if (!its.some(x => !had[x.id] && good(s[x.id]))&& !(st && its.every(x => had[x.id]))) continue;
+      let right = 0, all = true; for (const x of its) { const h = had[x.id], e = s[x.id]; if (h) right += k === 'card' ? h.rate === 'got' : h.acc ? h.acc.includes(h.pick) : h.pick === h.a; else if (good(e) && e[1] > o0) right += k === 'card' ? e[0] === 0 : (x.acc || [x.a]).includes(e[0]); else { all = false; break; } }
+      if (!all) continue; b[mode] = Math.round(100 * right / its.length); b._split = 1; localStorage.setItem('gntp_best_' + slug, JSON.stringify(b)); localStorage.removeItem(key); did1 = true;
+    }
+    return did1;
+  }
+  /** Lectures whose Priority 1 seems to be complete without a score: these have to be settled. */
+  const full = L => on() ? L.filter(l => { let b = {}; try { b = obj(JSON.parse(localStorage.getItem('gntp_best_' + l.slug) || 'null')); } catch (e) { } return [false, true].some(q => { if (typeof b[q ? 's-p1' : 'p1'] === 'number') return false; let r = null; try { r = JSON.parse(localStorage.getItem('gntp_run_' + l.slug + (q ? '_s-p1' : '_p1')) || 'null'); } catch (e) { } return [false, true].some(g => { const t = tile(l.slug, q, r, g); return t && t.n >= t.of; }); }); }).map(l => l.slug) : [];
   /** Which lectures still have to be looked through for older answers. */
   const left = L => { if (!on()) return []; let any = false; try { any = Object.keys(obj(JSON.parse(localStorage.getItem('gntp_qz_wx') || 'null'))).length > 1; } catch (e) { } const b = read().b; return any ? L.filter(l => !b[l.slug]).map(l => l.slug) : []; };
-  return { on, add, merge, older, forQuiz, count, tile, left };
+  return { on, add, merge, older, forQuiz, count, tile, left, settle, full };
 })();

@@ -825,11 +825,11 @@ document.getElementById('brand').textContent = BRAND; GNTIcon.apply(); document.
 <script src="emph.js?v=20261221a"></script>
 <script src="engine.js?v=20261225c"></script>
 <script src="mock.js?v=20261225a"></script>
-<script src="elsewhere.js?v=20261225c"></script>
+<script src="elsewhere.js?v=20261225d"></script>
 <script src="sync.js?v=20261225c"></script>
 <script src="saqx.js?v=20261225a"></script>
 <script src="review.js?v=20261219a"></script>
-<script src="trk.js?v=20261225c"></script>
+<script src="trk.js?v=20261225d"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -1189,6 +1189,8 @@ function railSpy(rail){   // the subject in view is marked in the bar
     B.forEach((b, i) => { if(i===k){ if(tabs && !b.hasAttribute('aria-current') && rail.scrollWidth > rail.clientWidth + 4) rail.scrollTo({ left: b.offsetLeft - rail.clientWidth/2 + b.offsetWidth/2, behavior: 'smooth' }); b.setAttribute('aria-current', 'true'); } else b.removeAttribute('aria-current'); }); };
   const free = () => { if(!rail.isConnected){ ['wheel','touchmove','keydown'].forEach(t => window.removeEventListener(t, free)); return; } delete rail.dataset.pin; }; ['wheel','touchmove','keydown'].forEach(t => window.addEventListener(t, free, { passive: true }));
   rail.mark = f; window.addEventListener('scroll', f, { passive: true }); f(); }
+// a lecture whose Priority 1 was completed on the widget or with Claude gets its score before a page shows it
+async function settleAll(){ if(!window.GNTOut || !GNTOut.on()) return; for(const s of GNTOut.full(await lectures())){ try{ const d = await data(s); GNTOut.older(s, cache[s].items); GNTOut.settle(s, d); }catch(e){ return; } } }
 let OLDER = false;
 async function olderAll(L){ if(OLDER || !window.GNTOut) return; const S = GNTOut.left(L); if(!S.length) return; OLDER = true; await new Promise(r => setTimeout(r, 4000));
   for(const s of S){ try{ await data(s); GNTOut.older(s, cache[s].items); }catch(e){ break; } await new Promise(r => setTimeout(r, 120)); } }
@@ -1261,7 +1263,7 @@ async function home(only){
 async function lecture(slug, tab){
   const saq = tab==='saq', K = saq ? 'card' : 'mcq', P = saq ? 's-' : '', word = saq ? 'SAQ' : 'MCQ';
   const d = await data(slug), b = best(slug), miss = new Set(misses(slug));
-  if(window.GNTOut) GNTOut.older(slug, cache[slug].items);
+  if(window.GNTOut){ GNTOut.older(slug, cache[slug].items); if(GNTOut.settle(slug, d)) Object.assign(b, best(slug)); }
   const its = d.items.filter(x=>x.k===K), nM = d.items.filter(x=>x.k==='mcq').length, nS = d.items.filter(x=>x.k==='card').length;
   const G = its.filter(x=>x.gift);
   const S = its.filter(x=>x.p===1 && !x.gift).length, mis = its.filter(x=>miss.has(x.id)).length;
@@ -2113,16 +2115,16 @@ function route(){
     : parts[0]==='mock' && parts[1]==='saq' && window.GNTSaqx ? GNTSaqx.route(app, parts.slice(2))
     : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : parts[1]==='h' ? mockPast(+parts[2]) : parts[1]==='stats' ? mockPerf() : parts[1]==='redo' ? mockRun(!GNTMock.current(), +parts[2]) : mockHome())
     : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun())
-    : parts[0]==='stats' ? statsPage()
+    : parts[0]==='stats' ? settleAll().then(statsPage)
     : parts[0]==='cards' ? cardsHome()
-    : parts[0]==='all' ? home('list')
+    : parts[0]==='all' ? settleAll().then(() => home('list'))
     : parts[0]==='me' ? mePage()
     : parts[0]==='claude' ? claudePage()
     : parts[0]==='icon' ? iconPage()
     : parts[0]==='settings' ? settingsPage()
-    : parts[0]==='lectures' && window.GNTTrk ? lectures().then(L => GNTTrk.page(app, L))
+    : parts[0]==='lectures' && window.GNTTrk ? settleAll().then(lectures).then(L => GNTTrk.page(app, L))
     : parts[0]==='mistakes' ? mistakesRun(parts[1])
-    : parts.length===0 ? home() : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? (parts[2]==='go' ? cardsRun(parts[0]) : cardsPage(parts[0])) : quiz(parts[0], parts[1]);
+    : parts.length===0 ? settleAll().then(() => home()) : parts.length===1 ? lecture(parts[0]) : parts[1]==='saq' ? lecture(parts[0], 'saq') : parts[1]==='cards' ? (parts[2]==='go' ? cardsRun(parts[0]) : cardsPage(parts[0])) : quiz(parts[0], parts[1]);
   job
     .then(()=>{ if(!pg.done()) return; placeBack(parts); spotBack(parts); if(window.GNTX && GNTX.after) GNTX.after(parts); })
     .catch(pg.fail);

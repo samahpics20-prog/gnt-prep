@@ -247,7 +247,8 @@ function seed(t) {
   const js6 = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
   function know(r, M) {
     let w = 0, b = null; (M[r.id] || []).forEach(s => { w += js6('gntp_miss_' + s, []).length; const o = js6('gntp_best_' + s, {}); ['p1', 'gift', 'rest', 'all', 's-p1', 's-gift', 's-rest', 's-all'].forEach(k => { if (typeof o[k] === 'number') b = Math.max(b === null ? 0 : b, o[k]); }); });
-    return { w, b, on: !!M[r.id], t: !M[r.id] ? '' : (b === null ? w ? '' : 'Not practised yet' : 'Best score ' + b + '%') + (w ? (b === null ? '' : ' · ') + pl(w, 'mistake') + ' to fix' : ''), c: w || b !== null && b < 60 ? 'lo' : b === null ? 'no' : 'hi' };
+    let part = null; if (b === null && !w && typeof partOf === 'function') (M[r.id] || []).forEach(s => { const l = (typeof LECS === 'object' && LECS || []).find(y => y.slug === s), g = l && partOf(l); if (g) part = { n: (part ? part.n : 0) + g.n, of: (part ? part.of : 0) + g.of }; });   // begun, on the site, the widget or with Claude
+    return { w, b, on: !!M[r.id], t: !M[r.id] ? '' : (b === null ? w ? '' : part ? 'Priority 1: ' + part.n + ' of ' + part.of + ' answered' : 'Not practised yet' : 'Best score ' + b + '%') + (w ? (b === null ? '' : ' · ') + pl(w, 'mistake') + ' to fix' : ''), c: w || b !== null && b < 60 ? 'lo' : b === null ? 'no' : 'hi' };
   }
   // the Studied tab: the last one ticked first (those ticked together: the later in the study order first)
   const newest = R => { const x = read().x, k = new Map(R.map((r, i) => [r, i])); return R.slice().sort((a, b) => ((x[b.id] || {}).at || 0) - ((x[a.id] || {}).at || 0) || k.get(b) - k.get(a)); };
