@@ -1,0 +1,9 @@
+/* My own set: subject.css, and what only this page has. What you chose and Start stay in view */
+.few{margin-top:12px;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.ownbar{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:3;margin:14px -16px 0;padding:11px 16px 13px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+.ownbar .sum{margin:0 1px}
+.ownbar .bar{--h:var(--accent);max-width:none;margin:7px 0 11px}
+.ownbar .btn{width:100%;min-height:50px;font-size:16px;border-radius:14px}
+@media (min-width:1000px){.ownbar{bottom:0;margin:18px -20px 0;padding:14px 20px 18px}}
+html .ownbar{border-radius:0 0 28px 28px}
+html .mt .tile{width:48px;height:48px}html .own .set{padding-bottom:0}#pset{padding-bottom:0}html .ownbar .btn.st{margin-top:11px}.ownbar .bar{margin:7px 0 0}.few+.emn{margin:4px 0 0}
