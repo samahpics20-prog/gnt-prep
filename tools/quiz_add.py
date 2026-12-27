@@ -62,7 +62,8 @@ os.replace(tmp, os.path.join(site, f"q-{slug}.json"))
 lp = os.path.join(site, "lectures.json")
 L = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else []
 L = [x for x in L if x["slug"] != slug]
-L.append({"slug": slug, "subject": subject, "lecture": title, "mcq": d["counts"]["mcq"], "cards": pc, "gift": d["counts"]["gift"]})
+L.append({"slug": slug, "subject": subject, "lecture": title, "mcq": d["counts"]["mcq"], "cards": pc, "gift": d["counts"]["gift"],
+          "pq": [sum(i["k"] == k and bool(f(i)) for i in d["items"]) for f in (lambda i: i["p"] == 1, lambda i: i.get("gift")) for k in ("mcq", "card")]})   # shown under the lecture: Priority 1 MCQs, SAQs; Gift MCQs, SAQs
 def key(l):
     m = re.match(r"L\.(\d+)", l["lecture"]); return (l["subject"], int(m.group(1)) if m else 999, l["lecture"])
 L.sort(key=key)
