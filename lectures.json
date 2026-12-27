@@ -171,6 +171,15 @@
   "fc": 24
  },
  {
+  "slug": "biochemistry-l12",
+  "subject": "Biochemistry",
+  "lecture": "L.12 Urea cycle",
+  "mcq": 68,
+  "cards": 14,
+  "gift": 17,
+  "fc": 39
+ },
+ {
   "slug": "biochemistry-rev1-l2-l3-l7-l8",
   "subject": "Biochemistry",
   "lecture": "Rev.1 L.2, L.3, L.7 & L.8 Dr. Khalid Sumaily",
@@ -628,6 +637,33 @@
   "cards": 19,
   "gift": 23,
   "fc": 47
+ },
+ {
+  "slug": "pharmacology-l8",
+  "subject": "Pharmacology",
+  "lecture": "L.8 Treatment of dysentery and amoebiasis",
+  "mcq": 52,
+  "cards": 17,
+  "gift": 17,
+  "fc": 45
+ },
+ {
+  "slug": "pharmacology-l9",
+  "subject": "Pharmacology",
+  "lecture": "L.9 Anti-Malarial Drugs",
+  "mcq": 53,
+  "cards": 14,
+  "gift": 19,
+  "fc": 45
+ },
+ {
+  "slug": "pharmacology-l10",
+  "subject": "Pharmacology",
+  "lecture": "L.10 Anti-coagulant drugs",
+  "mcq": 48,
+  "cards": 14,
+  "gift": 16,
+  "fc": 25
  },
  {
   "slug": "pharmacology-rev1-l1-l2",
