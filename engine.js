@@ -124,7 +124,7 @@ window.runQuiz = function (D, root, hooks) {
         st.items.forEach(x => { const f = fresh[x.id]; if (!f) return;
           ['q', 'n', 'e', 'w', 'gift', 'giftonly', 'own', 'keydiff'].forEach(k => { if (k in f) x[k] = f[k]; });
           if (x.flag && !f.uns) x.flag = false;   // a real flag is always on the Flagged list too
-          if (x.k === 'card') x.b = f.b; });
+          if (x.k === 'card') { x.b = f.b; ['s', 'any', 'cf', 'also'].forEach(k => { if (k in f) x[k] = f[k]; else delete x[k]; }); } });
         restored = st.phase === 'run' && (st.i > 0 || st.items.some(answered));
       }
       if (since) st.o0 = Math.max(since, ...Object.values(D.out || {}).map(o => o.at));   // whatever the phone's clock says: all that came before stays out
@@ -222,6 +222,17 @@ window.runQuiz = function (D, root, hooks) {
   }
 
   function rate(x, k) { x.rate = k; report(x); next(); }
+  // a short answer (x.s: one line = one mark, **key words**; x.any: so many of them are enough): the lines the person missed are tapped, and the mark follows from them
+  const bold = t => { const p = String(t).split('**'), s = h('span'); p.forEach((w, i) => { if (w) s.appendChild(i % 2 ? h('b', null, [w]) : document.createTextNode(w)); }); return s; };
+  const markOf = x => { const n = x.s.length, m = (x.ms || []).length; return !m || x.any && n - m >= x.any ? 'got' : m >= n ? 'missed' : 'partly'; };
+  const sayMiss = x => { const n = x.s.length, m = (x.ms || []).length; return x.any ? (!m || n - m >= x.any ? 'I had ' + x.any : m >= n ? 'I missed them all' : 'I had only ' + (n - m)) : m ? 'I missed ' + (m === n ? (n === 1 ? 'it' : 'all ' + n) : m) : 'I had ' + (n === 1 ? 'it' : n === 2 ? 'both' : 'them all'); };
+  function shortAnswer(x) {
+    const f = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, ['Write this']), h('div', { cls: 'wt' }, [x.any ? 'Any ' + x.any + ' of these. Tap what you missed.' : 'One line, one mark. Tap what you missed.'])]), box = h('div', { cls: 'sqps' });
+    x.s.forEach((t, j) => { const b = h('button', { type: 'button', cls: 'sqp', role: 'checkbox', 'aria-checked': String((x.ms || []).includes(j)), on: { click: () => { restored = false; const m = new Set(x.ms || []); m.has(j) ? m.delete(j) : m.add(j); x.ms = [...m]; b.setAttribute('aria-checked', String(m.has(j))); if (x.rate) { x.rate = markOf(x); report(x); } const n = root.querySelector('#sayn'); if (n) n.textContent = sayMiss(x) + n.dataset.t; save(); } } }, [h('i', { 'aria-hidden': 'true' }), bold(t)]); box.appendChild(b); });
+    f.appendChild(box); if (x.cf) f.appendChild(h('p', { cls: 'wcf' }, [x.cf]));
+    const d = h('details', { cls: 'sqd' }, [h('summary', null, ['More: why, and what else counts'])]); if (x.also) d.appendChild(h('p', null, [h('b', null, ['Also accepted: ']), x.also])); answerInto(d, window.GNTGift ? GNTGift.full(x.id, x.b) : x.b); f.appendChild(d);
+    const ga = window.GNTGift && GNTGift.node(x.id); if (ga) f.appendChild(ga); const nl = notesLink(x); if (nl) f.appendChild(nl); return f;
+  }
   function rateButtons(x) {
     const rr = h('div', { cls: 'rbtns' });
     [['got', '✓ Got it'], ['partly', '~ Partly'], ['missed', '✕ Missed']].forEach(([k, lab]) => rr.appendChild(btn(lab, () => rate(x, k), { cls: 'r-' + k + (x.rate === k ? ' on' : '') })));
@@ -295,9 +306,10 @@ window.runQuiz = function (D, root, hooks) {
       }
     } else {
       if (!x.shown) {
-        c.appendChild(h('div', { cls: 'muted', style: 'margin-top:4px' }, ['Answer it in your head or out loud, then check the model answer.']));
-        c.appendChild(btn('Show model answer', () => { x.shown = true; draw(false); if (window.GNTMove) GNTMove.open([root.querySelector('.fb.plain')], 280); }, { cls: 'primary wide', style: 'margin-top:14px' }));
-      } else {
+        c.appendChild(h('div', { cls: 'muted', style: 'margin-top:4px' }, [(x.s ? (x.any || x.s.length) + ' point' + ((x.any || x.s.length) === 1 ? '' : 's') + ' wanted. ' : '') + 'Say it out loud or jot it down, then check.']));
+        c.appendChild(btn(x.s ? 'Show the answer' : 'Show model answer', () => { x.shown = true; draw(false); if (window.GNTMove) GNTMove.open([root.querySelector('.fb.plain')], 280); }, { cls: 'primary wide', style: 'margin-top:14px' }));
+      } else if (x.s) c.appendChild(shortAnswer(x));
+      else {
         const fb = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, [window.GNTGift && GNTGift.has(x.id) ? 'Full-mark answer' : 'Model answer'])]);
         answerInto(fb, window.GNTGift ? GNTGift.full(x.id, x.b) : x.b); { const ga = window.GNTGift && GNTGift.node(x.id); if (ga) fb.appendChild(ga); }
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
@@ -314,6 +326,9 @@ window.runQuiz = function (D, root, hooks) {
 
     const last = st.i === n - 1, isDone = answered(x);
     const bk = btn('‹ Back', back, { cls: 'navb' }); bk.disabled = st.i === 0;
+    if (x.k === 'card' && x.shown && x.s) {   // the short answer: one button says how it went and goes on
+      const t = last ? ' · Finish' : ' · Next', b = btn('', () => rate(x, markOf(x)), { cls: 'navb primary', id: 'sayn', 'data-t': t }); b.textContent = sayMiss(x) + t; root.appendChild(h('div', { cls: 'nav' }, [bk, b])); return;
+    }
     if (x.k === 'card' && x.shown && !x.rate) {   // the model answer is open: the bar holds the rating, so there is nothing to scroll to
       bk.textContent = '‹'; bk.setAttribute('aria-label', 'Back');
       root.appendChild(h('div', { cls: 'nav ratenav', role: 'group', 'aria-label': 'How did you do?' }, [bk, rateButtons(x)])); return;

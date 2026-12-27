@@ -56,7 +56,7 @@ window.GNTSync = (function () {
       if (ra !== rb) return ra > rb ? a : b; // one side was reset ("start over"): the newer reset wins
       const o = Object.assign({}, b); for (const i in a) o[i] = Math.max(a[i] || 0, b[i] || 0); return o;
     }
-    if (/^gntp_(fc_(st|add|hide)|ease)$/.test(k) && obj(a) && obj(b)) { // flashcards: per card / per lecture, the newer change wins
+    if (/^gntp_(fc_(st|add|hide)|ease|saqx_m)$/.test(k) && obj(a) && obj(b)) { // flashcards: per card / per lecture, the newer change wins
       const o = Object.assign({}, b); for (const i in a) if (!(i in b) || ((a[i] && a[i].at) || 0) > ((b[i] && b[i].at) || 0)) o[i] = a[i]; return o;
     }
     if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
@@ -121,7 +121,7 @@ window.GNTSync = (function () {
       let v = data[k];
       if (/^gntp_run_/.test(k) && v && v.s && Array.isArray(v.s.items)) {
         v = JSON.parse(JSON.stringify(v));
-        v.s.items.forEach(x => { delete x.e; delete x.n; delete x.w; if (x.k === 'card') delete x.b; });
+        v.s.items.forEach(x => { delete x.e; delete x.n; delete x.w; if (x.k === 'card') { delete x.b; delete x.s; delete x.also; delete x.cf; } });
       }
       out[k] = v;
     });

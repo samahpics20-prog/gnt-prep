@@ -128,6 +128,7 @@ window.GNTMock = (function () {
   }
   function subjectSeen(ids) { const s = ls(K_SSEEN, {}); ids.forEach(i => { s[i] = (s[i] || 0) + 1; }); lsSet(K_SSEEN, s); }
 
+  const SHARE = {};   // a revision's question counts for each lecture it revises, by a share
   async function loadPool(cfg, mode) {   // unit name -> { part: 'mid' | 'fin', weight, tiers: [[items]...] }
     mode = mode === 'any' ? 'any' : modeOf(mode);
     const want = x => inMode(mode, x) && !(mode === 'p1' && x.giftonly);   // Priority 1: only what is taught this year
@@ -153,7 +154,7 @@ window.GNTMock = (function () {
     if (pathWeight || primSize) units['_pathology'] = { part: 'mid', weight: pathWeight || primSize, tiers: [prim, fall] };
     // a revision's questions join the lectures it revises (more to choose from there, no extra share of the mock)
     revs.forEach(([l, all]) => { const part = isMidPart(cfg, l, lecs) ? 'mid' : 'fin', to = revises(l, lecs).map(x => units[x.slug]).filter(u => u && u.part === part);
-      if (to.length) { const it = all.filter(x => want(x)); to.forEach(u => { u.tiers[0] = u.tiers[0].concat(it); }); } else put(l.slug, part, all); });
+      if (to.length) { const it = all.filter(x => want(x)); it.forEach(x => { SHARE[x.id] = to.length; }); to.forEach(u => { u.tiers[0] = u.tiers[0].concat(it); }); } else put(l.slug, part, all); });
     return units;
   }
   const conf = async () => { const c = await getJSON('mock.json'); return Object.assign({ title: 'Final mock', questions: 80, minutes: 80, fromMidterm: 16 }, c.final || {}); };
@@ -168,6 +169,20 @@ window.GNTMock = (function () {
       open.forEach(k => { const add = Math.min(a[k] || 0, cap[k] - out[k]); out[k] += add; given += add; });
       left -= given; open = open.filter(k => out[k] < cap[k]);
       if (!given) break;
+    }
+    return out;
+  }
+  // The midterm part has fewer places (16) than there are midterm lectures (46). By size alone the same big lectures would get them in
+  // every mock, so the places go to the lectures that have had the fewest so far (for their size), and among those to the ones with
+  // the best question left: in the Gift and stressed, asked most often. One place for a lecture in a mock, more only for a big one.
+  function allocateTurns(units, n, met) {
+    const names = Object.keys(units), W = names.reduce((s, k) => s + units[k].weight, 0), out = {}, had = {};
+    const best = k => { const t = units[k].tiers.flat(); return Math.min(...t.map(x => rank(x) * 100 - Math.min(99, x.gift ? x.gift.n : 0))); };
+    const L = names.map(k => ({ k, b: best(k), r: Math.random(), cap: Math.min(units[k].tiers.flat().length, Math.max(1, Math.ceil(n * units[k].weight / W))) }));
+    L.forEach(l => { had[l.k] = met(l.k); });
+    while (n > 0) {
+      const l = L.filter(l => (out[l.k] || 0) < l.cap).sort((a, b) => had[a.k] / units[a.k].weight - had[b.k] / units[b.k].weight || a.b - b.b || a.r - b.r)[0]; if (!l) break;
+      out[l.k] = (out[l.k] || 0) + 1; had[l.k]++; n--;
     }
     return out;
   }
@@ -230,7 +245,7 @@ window.GNTMock = (function () {
       const fill = (n, part) => { const goal = qs.length + n;
         for (const keep of [x => !seen[x.id], () => true]) for (;;) {
           const U = left(keep, part), need = goal - qs.length, before = qs.length; if (need <= 0 || !Object.keys(U).length) break;
-          const alloc = allocateCapped(U, need);
+          const alloc = part === 'mid' && need < Object.keys(U).length ? allocateTurns(U, need, k => units[k].tiers.flat().reduce((n, x) => n + (seen[x.id] || taken.has(norm(x.q)) ? 1 / (SHARE[x.id] || 1) : 0), 0)) : allocateCapped(U, need);
           Object.keys(alloc).forEach(k => { if (alloc[k]) qs = qs.concat(pickFrom(U[k], alloc[k], seen, taken)); });
           if (qs.length === before) break;   // (a second round is only needed when the same question sits in two lectures)
         } };
