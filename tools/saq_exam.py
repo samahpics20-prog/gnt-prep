@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""saq_exam.py: adds SAQ exams for new lectures to the site's SAQ exams (saqx.json). It only ever ADDS exams at the end:
-the exams already there, and everyone's scores on them (kept by exam id), are never changed.
+"""saq_exam.py: adds SAQ exams for new lectures to the site's SAQ exams (saqx.json). It only ever ADDS exams:
+the exams already there, and everyone's scores on them (kept by exam id), are never changed. A new exam gets the place that its yield earns
+(before the first exam that brings less than it), the others keep their order.
 
   prep  <site folder> <work folder> <notes folder> [<slug> ...]
         Finds every Priority 1 SAQ on the site that no exam asks yet (new lectures, or older ones with new questions).
@@ -10,7 +11,8 @@ the exams already there, and everyone's scores on them (kept by exam id), are ne
         <notes folder>/<slug>.json: the converted notes (tools/notes_reader.py) of the new lectures; written out as <work>/notes-<slug>.md.
   show  <site folder> <SAQ id> ...       prints SAQs with their model answers
   check <site folder> <work folder>      checks every <work>/exam-*.json; prints OK, or what is wrong
-  add   <site folder> <work folder>      runs check, then appends the exams to <site>/saqx.json and updates its list of Priority 1 SAQs
+  add   <site folder> <work folder>      runs check, then puts the exams into <site>/saqx.json and updates its list and scores of Priority 1 SAQs.
+        <work>/push.txt, if there: one line "<SAQ id>=0 to 5", how hard the doctor pushed it (5 = "this will come", repeated; 0 = said once)
 """
 import json, os, re, sys, math, glob, html, time
 from collections import Counter, OrderedDict
@@ -146,26 +148,46 @@ def check(folder, work, quiet=False):
 def add(folder, work):
     ok, D, L, S, I = check(folder, work, True)
     if not ok: sys.exit("ERROR: not added")
-    before = [json.dumps(c, ensure_ascii=False, sort_keys=True) for c in S["cases"]]; have = {c["id"] for c in S["cases"]}
-    if any(d["id"] in have for d in D): sys.exit("ERROR: these exams are already on the site; nothing changed")
+    keep = lambda c: json.dumps({k: v for k, v in c.items() if k != "g"}, ensure_ascii=False, sort_keys=True)
+    before = {c["id"]: keep(c) for c in S["cases"]}; order = [c["id"] for c in S["cases"]]
+    if any(d["id"] in before for d in D): sys.exit("ERROR: these exams are already on the site; nothing changed")
+    # how much an SAQ is worth: past exam AND stressed, then stressed, then past exam only (in saqx.json "ys"; old scores stay as they are)
+    push = {}; pf = os.path.join(work, "push.txt")
+    if os.path.exists(pf): push = {m[1]: min(5, int(m[2])) for m in re.finditer(r"(\w+)\s*=\s*(\d+)", open(pf, encoding="utf-8").read())}
+    P = {i: x for i, x in I.items() if x["p"] == 1}; his = lambda x: bool(x.get("stressed")) or not x.get("gift"); times = lambda x: (x.get("gift") or {}).get("n", 1) if isinstance(x.get("gift"), dict) else 0
+    ys = S.setdefault("ys", {}); tw = S.setdefault("tw", {})
+    for i, x in P.items():
+        if i not in ys: ys[i] = (60 if x.get("gift") and his(x) else 35 if his(x) else 25) + (12 if times(x) > 2 else 8 if times(x) == 2 else 0) + 4 * push.get(i, 2)
+    S["gf"] = sorted(i for i, x in P.items() if x.get("gift"))
+    new = []
     for d in D:
         o = {"id": d["id"], "theme": d["theme"], "g": 2, "opening": d["opening"], "questions": []}
         for q in d["questions"]:
-            X = [I[c] for c in q.get("c", [])]
+            X = [P[c] for c in q.get("c", []) if c in P]; n = max([times(y) for y in X] or [0])
             x = {"lead": q.get("lead"), "q": q["q"], "subject": q["subject"], "slug": q["slug"], "c": q.get("c"), "gift": 1 if any(y.get("gift") for y in X) else 0,
-                 "stressed": 1 if any(y.get("stressed") for y in X) else 0, "marks": q["marks"], "points": [dict(t=p["t"], **({"m": p["m"]} if p.get("m", 1) != 1 else {})) for p in q["points"]],
+                 "stressed": 1 if any(his(y) for y in X) else 0, "gn": n if n > 1 else 0, "marks": q["marks"], "points": [dict(t=p["t"], **({"m": p["m"]} if p.get("m", 1) != 1 else {})) for p in q["points"]],
                  "also": q.get("also"), "trap": q.get("trap"), "s": q.get("s")}
             o["questions"].append({a: b for a, b in x.items() if b not in (None, "", 0, [])})
-        S["cases"].append(o)
+        new.append(o)
+    one = lambda i: tw.get(i, i); has = lambda c: {one(i) for q in c["questions"] for i in q.get("c") or [] if i in ys}
+    worth = lambda ids: sum(max(0, ys[i] - 30) ** 1.25 for i in ids)
+    for o in sorted(new, key=lambda c: -worth(has(c))):
+        met, at = set(), len(S["cases"])
+        for n, c in enumerate(S["cases"]):
+            if n >= 12 and worth(has(o) - met) > worth(has(c) - met): at = n; break   # "Do these first" stays as it is
+            met |= has(c)
+        S["cases"].insert(at, o)
+    for n, c in enumerate(S["cases"]): c["g"] = 1 if n < 12 else 2 if n < 30 else 3
     p1 = OrderedDict()
-    for x in I.values():
-        if x["p"] == 1: p1.setdefault(x["slug"], []).append(x["id"])
+    for x in P.values(): p1.setdefault(x["slug"], []).append(x["id"])
     S["p1"] = p1; cov = {c for k in S["cases"] for q in k["questions"] for c in q.get("c", [])}
-    assert [json.dumps(c, ensure_ascii=False, sort_keys=True) for c in S["cases"][:len(before)]] == before
+    old = [c for c in S["cases"] if c["id"] in before]
+    assert [c["id"] for c in old] == order and all(keep(c) == before[c["id"]] for c in old), "an old exam changed"
     left = [i for v in p1.values() for i in v if i not in cov]
     if left: sys.exit("ERROR: %d Priority 1 SAQs would be in no exam; nothing changed" % len(left))
     json.dump(S, open(os.path.join(folder, "saqx.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("OK: added %s; the site now has %d SAQ exams, and together they ask all %d Priority 1 SAQs" % (", ".join('%s "%s"' % (d["id"], d["theme"]) for d in D), len(S["cases"]), sum(map(len, p1.values()))))
+    place = {c["id"]: n for n, c in enumerate(S["cases"], 1)}
+    print("OK: added %s; the site now has %d SAQ exams, and together they ask all %d Priority 1 SAQs" % (", ".join('%s "%s" (place %d)' % (d["id"], d["theme"], place[d["id"]]) for d in D), len(S["cases"]), sum(map(len, p1.values()))))
 
 
 if __name__ == "__main__":

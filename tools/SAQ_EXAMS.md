@@ -25,10 +25,13 @@ s = 1: the question makes complete sense alone, with no word of its patient, lea
 - Never mention the doctor, the lecture, slides, notes or the exam. No dates or names as trivia. Not to be asked: anything marked low yield or "slide only".
 - One fact per point, the fewest words that earn the mark, usually 1 mark. Points of parts start with "(a) ", "(b) ". Nothing from general knowledge as a point.
 - Answers follow the site's answers. Where a model answer has a "Correct fact:" line, the point keeps the site's answer and "also" says: Correct fact: ... (accept it too).
-- The strongest questions first where the story allows; questions 1 to 3 from different subjects. British spelling, simple English, no em dashes.
+- The highest-yield questions first where the story allows (students often stop halfway); questions 1 to 3 from different subjects. British spelling, simple English, no em dashes.
 
 ## The checker (a fresh agent that did not write the exams)
 Read this file, REQUIRED.md, the notes of the new lectures and each exam as a student would. Fix directly in the exam files: wrong or unsupported medicine, a point that is not what the source says, a required SAQ that is only touched and not really asked, an answer given away by another question, lead, opening or theme, a question with two readings, a number asked that differs from the number of points, an impossible patient (age, sex, values, times, treatment), a wrong "s". `saq_exam.py check` must print OK at the end. If an exam can't be made right, say so plainly: then nothing is added.
+
+## How hard did the doctor push each SAQ? (push.txt)
+Written by the exam writer, one line for each SAQ of REQUIRED.md: <SAQ id>=<0 to 5>. 5 = "this will come", or said again and again. 4 = named it as an SAQ or called it very important. 3 = clearly stressed. 2 = explained at length. 1 = said once. 0 = only in passing. `add` turns it into the yield score (past exam and stressed first, then stressed, then past exam only) and puts the new exam at the place that it earns, after the first 12. Quick mode and the mixed exams use the same scores.
 
 ## How hard is a new lecture? (reading.txt)
 One line for each new lecture: <slug>=<1 to 5>. How hard is it to LEARN for these students, not how long it is and not how many questions it has:

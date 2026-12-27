@@ -45,6 +45,18 @@ lp = os.path.join(site, "lectures.json")
 same = [x for x in (json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else []) if x["slug"] == slug and x["lecture"] != title]
 if same:   # never replace another lecture's page (its questions and everyone's progress on them)
     os.remove(tmp); sys.exit(f'ERROR: the site address {slug} already belongs to "{same[0]["lecture"]}"; this lecture was not added and that lecture is untouched. Rename the recording (a continuation ends with "(continued)").')
+# The checked short answers ("Write this", one line per mark) of SAQs that are already on the site are in tools/saqs.json, by SAQ id:
+# a lecture that is built again keeps them. New SAQs have none yet and show their normal model answer.
+sp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saqs.json")
+if os.path.exists(sp):
+    W = json.load(open(sp, encoding="utf-8")); D = json.load(open(tmp, encoding="utf-8")); kept = 0
+    for x in D["items"]:
+        e = W.get(x["id"]) if x["k"] == "card" else None
+        if not e: continue
+        x["s"] = e["w"]; kept += 1
+        for k in ("any", "cf", "also", "q", "b"):
+            if e.get(k): x[k] = e[k]
+    if kept: json.dump(D, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("short answers kept:", kept)
 os.replace(tmp, os.path.join(site, f"q-{slug}.json"))
 
 lp = os.path.join(site, "lectures.json")
