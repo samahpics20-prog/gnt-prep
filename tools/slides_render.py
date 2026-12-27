@@ -9,17 +9,15 @@ look-alikes first, so text doesn't spill over. --expect N: the slide count of th
 file; a different count is an ERROR (the pictures would not match the notes' slide numbers). --min N: the deck must
 have at least N slides (a whole deck shared by several lectures). Also writes <out>/text.json, each slide's text,
 which slides_sync.py uses to check that the deck's slide numbers match the slide files.
+Text is checked and made to fit by slides_fit.py (needs python-pptx and pymupdf; without them it is skipped with a note).
 Prints one line: "OK <n> slides <KB> KB" or "ERROR ...". Exit code 1 on ERROR."""
 import os, sys, subprocess, tempfile, shutil, glob, re, json
 
-FONTS = """<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>
-<include ignore_missing="yes">/etc/fonts/fonts.conf</include>
-""" + "".join('<alias binding="same"><family>%s</family><prefer><family>%s</family></prefer></alias>\n' % (a, b) for a, b in [
-    ("Aharoni", "Carlito"), ("CG Omega", "Carlito"), ("Albertus Medium", "Carlito"), ("Antique Olive", "Carlito"),
-    ("Aptos", "Carlito"), ("Aptos Display", "Carlito"), ("Aptos Narrow", "Carlito"), ("Calibri", "Carlito"), ("Calibri Light", "Carlito"),
-    ("Cambria", "Caladea"), ("Clarendon Condensed", "Caladea"), ("Segoe UI", "Carlito"), ("Century Gothic", "Carlito"),
-    ("Tahoma", "DejaVu Sans Condensed"), ("Verdana", "DejaVu Sans Condensed"), ("Arial", "Liberation Sans"),
-    ("Times New Roman", "Liberation Serif"), ("Courier New", "Liberation Mono"), ("Arial Narrow", "Liberation Sans Narrow")]) + "</fontconfig>\n"
+FM = {'Tahoma': 'DejaVu Sans Condensed', 'Verdana': 'DejaVu Sans Condensed', 'Arial': 'Liberation Sans', 'Arial Unicode MS': 'Liberation Sans', 'Helvetica': 'Liberation Sans', 'Helvetica Neue': 'Liberation Sans', 'Lucida Sans': 'Liberation Sans', 'Lucida Sans Unicode': 'Liberation Sans', 'Times New Roman': 'Liberation Serif', 'TimesNewRomanPSMT': 'Liberation Serif', 'TimesNewRomanPS-ItalicMT': 'Liberation Serif', 'Times': 'Liberation Serif', 'Batang': 'Liberation Serif', 'Footlight MT Light': 'Liberation Serif', 'Modern No. 20': 'Liberation Serif', 'Courier New': 'Liberation Mono', 'Cambria': 'Caladea', 'Constantia': 'Caladea', 'Clarendon Condensed': 'Caladea', 'American Typewriter': 'Caladea', 'Bodoni MT Black': 'Caladea', 'Algerian': 'Caladea', 'Rockwell (Body)': 'Bitter'}
+FM.update({f: 'Carlito' for f in 'Aharoni,CG Omega,Albertus Medium,Albertus Extra Bold,Albertus MT,Albertus MT Lt,Antique Olive,Antique Olive CompactPS,Aptos,Aptos Display,Aptos Narrow,Calibri,Calibri Light,Segoe UI,Century Gothic,Tw Cen MT,Tw Cen MT Condensed,Twentieth Century,Corbel,Candara,Google Sans,Arial Rounded MT Bold,Berlin Sans FB,Berlin Sans FB Demi,Bradley Hand ITC,Britannic Bold,Broadway,Cooper Black,Eras Bold ITC,Eras Demi ITC,Ink Free,MV Boli,Rage Italic,Wide Latin,Cascadia Code SemiBold'.split(',')})
+FM.update({f: 'Liberation Sans Narrow' for f in 'Arial Narrow,Rockwell Condensed,Rockwell Condensed (Headings),Angsana New,AngsanaUPC,BrowalliaUPC,FreesiaUPC,IrisUPC,Aparajita,Arabic Typesetting,Aldhabi,Gabriola,Bernard MT Condensed'.split(',')})
+FONTS = '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>\n<include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n' + ''.join(
+    '<match target="pattern"><test qual="any" name="family" compare="eq"><string>%s</string></test><edit name="family" mode="prepend" binding="same"><string>%s</string></edit></match>\n' % x for x in FM.items()) + '</fontconfig>\n'
 
 
 def main():
@@ -37,8 +35,26 @@ def main():
     if ext == '.pdf': pdf = deck
     else:
         src = os.path.join(tmp, 'deck' + ext); shutil.copy(deck, src)
-        subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, src], env=env, capture_output=True, timeout=600)
+        toPdf = lambda f: subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, f], env=env, capture_output=True, timeout=600)
         pdf = os.path.join(tmp, 'deck.pdf')
+        try:   # real arrows instead of symbol fonts
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import slides_fit
+            try: import pymupdf, pptx
+            except ImportError: subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages', 'pymupdf', 'python-pptx'], capture_output=True, timeout=300)
+            if ext == '.pptx': slides_fit.symbols(src, src + 'x'); os.replace(src + 'x', src)
+        except Exception as e: slides_fit = None; shutil.copy(deck, src); print('note: symbols skipped,', repr(e)[:90])
+        toPdf(src)
+        try:   # text that leaves the slide, runs into other text or breaks a word in two is made smaller (3 rounds at most)
+            if slides_fit and ext == '.pptx' and os.path.exists(pdf):
+                shutil.copy(src, src + '0'); shutil.copy(pdf, pdf + '0'); first = todo = slides_fit.look(src, pdf); seen = set()
+                for _ in range(3):
+                    todo = [t for t in todo if t[2] == 'word' or t not in seen]; seen |= set(todo)
+                    if not todo: break
+                    slides_fit.fix(src, todo); toPdf(src); todo = slides_fit.look(src, pdf)
+                if first: print('note: text made to fit on slides', sorted({t[0] for t in first}))
+        except Exception as e:
+            print('note: fitting skipped,', repr(e)[:90])
+            if os.path.exists(pdf + '0'): shutil.copy(pdf + '0', pdf)
         if not os.path.exists(pdf): print('ERROR could not convert the deck to PDF'); sys.exit(1)
     info = subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout
     pages = int(re.search(r'Pages:\s+(\d+)', info).group(1))
