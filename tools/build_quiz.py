@@ -42,6 +42,11 @@ def notes_of(s):
     m = re.search(r"\(Notes:\s*(.*?)\)\s*$", s)
     return (m.group(1).strip() if m else ""), clean(re.sub(r"\(Notes:\s*.*?\)\s*$", "", s))
 
+def more(ln, nts, expl):
+    """A line under the Answer line (such as "Correct fact: ...") is part of the explanation."""
+    n2, rest = notes_of(ln)
+    return n2 or nts, (expl + " " + rest).strip()
+
 def qid(*parts):
     return hashlib.md5("|".join(parts).encode()).hexdigest()[:10]
 
@@ -76,6 +81,8 @@ while i < len(els):
                         ma = re.match(r"^Answer:\s*([A-H](?:\s*(?:and|&|,)\s*[A-H])*)\.?\s*(.*)", ln)
                         if ma:
                             ans = ma.group(1); nts, expl = notes_of(ma.group(2))
+                        elif ans is not None:
+                            nts, expl = more(ln, nts, expl)
                         elif mo:
                             opts.append(mo.group(2))
                 j = i + 1
@@ -88,11 +95,16 @@ while i < len(els):
                         ma = re.match(r"^Answer:\s*([A-H](?:\s*(?:and|&|,)\s*[A-H])*)\.?\s*(.*)", ln)
                         if ma:
                             ans = ma.group(1); nts, expl = notes_of(ma.group(2))
+                        elif ans is not None:
+                            nts, expl = more(ln, nts, expl)
                         elif mo:
                             opts.append(mo.group(2))
                     j += 1
                     if ans is not None:
                         break
+                # a "Correct fact: ..." line in its own <p> under the answer belongs to the answer too
+                while ans is not None and j < len(els) and els[j].name == "p" and text(els[j]).lower().startswith("correct fact"):
+                    nts, expl = more(clean(text(els[j])), nts, expl); j += 1
                 w = {}
                 if opts and ans and j < len(els) and els[j].name == "p" and text(els[j]).lower().startswith("why not the others"):
                     for ln in [clean(BeautifulSoup(x, "html.parser").get_text(" ")) for x in re.split(r"<br\s*/?>", els[j].decode_contents())]:
