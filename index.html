@@ -330,9 +330,14 @@ button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-hei
 .pzm.next{border:2px solid var(--accent);padding:13px 11px 13px 13px}.pzm.next .go{background:var(--brand);color:#fff}
 .pzs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.pzc{padding:10px 12px;border-radius:15px;border:1px solid var(--border);background:var(--surface-2);text-align:left;min-height:58px;font-weight:400}
 .pzc b{display:block;font-size:14.5px;font-weight:800;line-height:1.35}.pzc span{display:block;font-size:12.5px;line-height:1.35;color:var(--text-secondary)}.pzc.off{opacity:.55}.pzc.hot{background:var(--gift-bg);border-color:transparent;color:var(--gift-fg)}.pzc.hot span{color:inherit}
-.duo2>.tile{min-height:0;display:grid;grid-template-columns:auto 1fr;grid-auto-rows:auto;align-content:start;gap:4px 9px;padding:12px}.duo2>.tile .ic{width:30px;height:30px;border-radius:9px;font-size:16px}.duo2>.tile b{align-self:center}
-.duo2>.tile>:not(.ic):not(b){grid-column:1/-1}.duo2>.tile .go{align-self:end;margin-top:4px}.duo2>.tile{grid-template-rows:auto auto 1fr}.duo2>.tile .opt{justify-self:start;text-align:left}.duo2{margin-bottom:0!important}.duo2+#fcbox+.tabs,.duo2+.tabs{margin-top:14px}@media (max-width:999px){.sech.sl{display:none}.duo2{margin-top:12px}}
-.duo2>.tile .pb:has(i[style="width:0%"]){display:none}
+.duo2 .tile{min-height:0;display:grid;grid-template-columns:auto 1fr;grid-auto-rows:auto;align-content:start;gap:4px 9px;padding:12px}.duo2 .tile .ic{width:30px;height:30px;border-radius:9px;font-size:16px}.duo2 .tile b{align-self:center}
+.duo2 .tile>:not(.ic):not(b){grid-column:1/-1}.duo2 .tile .go{align-self:end;margin-top:4px}.duo2 .tile{grid-template-rows:auto auto 1fr}.duo2 .tile .opt{justify-self:start;text-align:left}.duo2{margin-bottom:0!important}.duo2+#fcbox+.tabs,.duo2+.tabs{margin-top:14px}@media (max-width:999px){.sech.sl{display:none}.duo2{margin-top:12px}}
+.duo2 .tile .pb:has(i[style="width:0%"]){display:none}
+.dps{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 14px;border-radius:16px;background:var(--bg-neutral)}.dps a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:13px;font-weight:800;font-size:16px;color:var(--text-secondary);text-decoration:none}.dps a i{font-style:normal;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--track);color:var(--text-primary)}.dps a[aria-selected=true]{background:var(--surface-2);color:var(--text-primary);box-shadow:var(--shadow)}
+.ptop+.dps{margin:10px 0 12px}.ptop+.dps+.search{margin-top:0}@media (min-width:1000px){.ptop+.dps{max-width:460px}.ss.g2>.dps{grid-column:1/-1;column-span:all;max-width:460px;width:100%}}@media (prefers-color-scheme:dark){.dps a[aria-selected=true]{background:#334155}}
+.pdots{display:flex;align-items:center;gap:6px;margin:10px 0}.pdots i{width:22px;height:8px;border-radius:8px;background:rgba(127,127,127,.28)}.pdots i.y{background:var(--brand-2)}.pdots span{margin-left:6px;font-size:14px;font-weight:700}
+.plr{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--border)}.plr.mr{display:none}.plr a{flex:1;min-width:0;text-decoration:none;color:var(--text-primary)}.plr a b{display:block;font-size:15.5px;line-height:1.35}.plr a span{font-size:13.5px;color:var(--text-secondary)}.plr button{flex:none;margin:0;min-height:46px;padding:4px 12px;border-radius:13px;font-size:13px;line-height:1.25;font-weight:700;color:var(--accent)}.pastl .a{margin-bottom:10px}.pastl .link{display:block;margin:12px auto 0;min-height:44px}
+.rbar .tops{margin-left:auto;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;padding:8px}.rbar .tops+.cnt{margin-left:0}.lh2{display:flex;gap:14px}
 /* stop any time; the summary */
 .qz .stopb{margin:12px 0 0}.qz .kept{margin-top:14px;font-size:14px;color:var(--text-secondary)}.qz .sum .ring{background:none}
 .qz .revi .rt{min-width:0;line-height:1.45}.qz .revi .rt span{display:block;margin-top:4px;font-weight:700;overflow-wrap:anywhere}.qz .revi .ra{color:var(--text-success)}.qz .revi .rx{color:var(--text-danger)}.qz .revi .rp{color:var(--gift-fg)}.qz .revi .rn.fl{background:var(--gift-bg);color:var(--gift-fg)}
@@ -823,13 +828,17 @@ const BRAND = ((window.BLOCK && window.BLOCK.name) || 'Block') + ' Prep';   // c
 document.getElementById('brand').textContent = BRAND; GNTIcon.apply(); document.title = document.title.replace('Block Prep', BRAND);
 </script>
 <script src="emph.js?v=20261221a"></script>
-<script src="engine.js?v=20261225c"></script>
-<script src="mock.js?v=20261225a"></script>
+<script src="giftx.js?v=20261227d"></script>
+<script src="engine.js?v=20261227a"></script>
+<script src="mock.js?v=20261226a"></script>
 <script src="elsewhere.js?v=20261225e"></script>
-<script src="sync.js?v=20261225d"></script>
-<script src="saqx.js?v=20261225a"></script>
-<script src="review.js?v=20261219a"></script>
-<script src="trk.js?v=20261225d"></script>
+<script src="sync.js?v=20261227b"></script>
+<script src="saqx.js?v=20261227e"></script>
+<script src="review.js?v=20261227c"></script>
+<script src="trk.js?v=20261227b"></script>
+<script src="flow.js?v=20261227n"></script>
+<script src="read45.js?v=20261227o"></script>
+<script src="more.js?v=20261227ze"></script>
 <script>
 const app = document.getElementById('app');
 let LECS = null;
@@ -1088,7 +1097,9 @@ function menuTab(p){   // the tab of a page, or '' where the menu stays away
   const a = p[0], b = p[1], n = p.length;
   if(!n) return 'home';
   if(a==='all') return 'all';
-  if(a==='me' || a==='claude' || a==='icon' || a==='settings' || a==='lectures' || a==='stats') return 'me';
+  if(a==='me' || a==='claude' || a==='icon' || a==='settings' || a==='lectures' || a==='stats' || a==='sheet') return 'me';
+  if(a==='teamwork') return 'all';
+  if(a==='cards' && b==='midterm') return ''; if(a==='cards') return 'cards';
   if(a==='cards' || a==='review' && b==='help') return 'cards';
   if(a==='mock') return /^(run|new|redo)$/.test(b) || b==='saq' && p[2]==='run' ? '' : 'mock';
   if(a==='subject') return n===2 || n===3 && p[2]==='saq' ? 'all' : '';
@@ -1099,7 +1110,7 @@ function menuTab(p){   // the tab of a page, or '' where the menu stays away
 function drawMenu(p){
   const on = menuTab(p), el = document.getElementById('menu'); document.documentElement.classList.toggle('hasmenu', !!on);
   if(!el.firstChild) el.innerHTML = MENU.map(m => '<a href="'+m[1]+'" data-tab="'+m[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+m[3]+'</svg>'+m[2]+'</a>').join('');
-  app.classList.toggle('one', p[0]==='review' || p[1]==='cards' || p[0]==='mock' && p[1]==='saq' && !!p[2] && p[2]!=='p1');   // one column: a readable width on a laptop
+  app.classList.toggle('one', p[0]==='review' || p[0]==='cards' && !!p[1] && p[1]!=='past' || p[0]==='sheet' || p[1]==='cards' || p[0]==='mock' && p[1]==='saq' && !!p[2] && p[2]!=='p1');   // one column: a readable width on a laptop
   const ab = document.getElementById('acctb'), me = window.GNTSync && GNTSync.user();   // on a laptop the account sits at the end of the bar, as on other sites
   if(ab){ ab.hidden = !window.GNTSync || !on; ab.innerHTML = me ? '<i aria-hidden="true">'+esc(me.charAt(0).toUpperCase())+'</i><span>'+esc(me)+'</span>' : '<span>Log in</span>'; ab.setAttribute('aria-label', me ? 'Your account: '+me : 'Log in or create an account'); if(on==='me') ab.setAttribute('aria-current','page'); else ab.removeAttribute('aria-current'); }
   el.querySelectorAll('a').forEach(a => { if(a.dataset.tab===on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1120,7 +1131,7 @@ async function mePage(){   // the account and everything about you, in one place
   app.innerHTML = '<div class="mepage"><h1>You</h1>'
     + (me ? '<div class="synccard"><div class="sctop">☁️ <span>Signed in as</span><span class="cd">'+esc(me)+'</span><button class="cp" id="acctout">Sign out</button></div><div class="muted">Your progress is backed up automatically. Log in with this username on any phone to get it back.</div><div class="muted" id="syncst"></div></div>'
       : window.GNTSync ? '<div class="synccard" id="acctask"><b>Save your progress</b><div class="muted">A free account keeps it on any phone and opens the lecture notes.</div>'+acctForm('bot')+'</div>' : '')
-    + '<div class="grp"><div role="heading" aria-level="2" class="sech">Your study</div><div class="golist">'+goRow('#/lectures','🗓','My lectures','What you studied, and your plan')+goRow('#/stats','📊','My progress','Every subject: studied, mocks, mistakes')+goRow('#/mock/stats','📝','My mock performance','Your past mocks, by subject')+goRow('#/claude','✨','Study with Claude','It teaches you from these notes')+'</div></div>'
+    + '<div class="grp"><div role="heading" aria-level="2" class="sech">Your study</div><div class="golist">'+goRow('#/lectures','🗓','My lectures','What you studied, your plan and track sheets')+GNTMore.sheetsHTML()+goRow('#/stats','📊','My progress','Every subject: studied, mocks, mistakes')+goRow('#/mock/stats','📝','My mock performance','Your past mocks, by subject')+goRow('#/claude','✨','Study with Claude','It teaches you from these notes')+'</div></div>'
     + '<div class="grp"><div role="heading" aria-level="2" class="sech">The site</div><div class="golist">'+widgetRow()+goRow('#/icon','📱','App icon','Pick its picture and colour')+goRow('#/settings','⚙️','Settings','Colours, text size, doctors’ focus')+'</div></div>'
     + (me ? '<div class="grp"><div role="heading" aria-level="2" class="sech">The widget’s quiz</div><section class="wqc" id="wq">'+wqHTML()+'</section></div>' : '')
     + '<div class="phx"><div id="inst"></div></div></div>';
@@ -1220,7 +1231,7 @@ async function home(only){
     + weakCard(L) + '<div class="phx">' + (isNew ? '' : claudeCard()) + widgetCard() + '<div id="inst"></div></div>';
   if(only) h = '';
   olderAll(L);
-  h += only ? '<h1 class="ptop">Lectures</h1>' : '<h2 class="hs">Practise a subject</h2><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" style="--h:'+(window.GNTTrk?GNTTrk.hue(s):'#14B8A6')+'" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><h2 class="hs">Lectures</h2>';
+  h += only ? '<h1 class="ptop">Lectures</h1>'+lecTabs(0) : '<h2 class="hs">Practise a subject</h2><div class="subjgrid">' + Object.keys(by).sort().map(s=>'<a class="sbtn" style="--h:'+(window.GNTTrk?GNTTrk.hue(s):'#14B8A6')+'" href="#/subject/'+GNTMock.subject.slugify(s)+'"><span class="se">'+(ICON[s]||'📘')+'</span><span class="tx"><b>'+esc(s)+'</b><span class="m">'+by[s].length+' lecture'+(by[s].length>1?'s':'')+'</span></span></a>').join('') + '</div><h2 class="hs">Lectures</h2>';
   if(L.length > 6) h += '<input class="search" id="q" type="search" placeholder="Search lectures, topics or doctors" aria-label="Search lectures, topics or doctors" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><div class="sfound" id="sfound" role="status" hidden></div>';
   if(!GNTWide.is()) h += CHIPS(1);
   h += '<div id="list">';
@@ -1291,7 +1302,7 @@ async function lecture(slug, tab){
   if(d.emph) h += '<div class="emnote"><span>'+esc(d.emphName)+'’s focus is off for you, so Priority 1 is his Gift questions. What he stressed is in The rest.</span><a href="#/settings">Change</a></div>';
   if(d.notes) h += '<a class="notesbtn" target="_blank" rel="noopener" href="'+esc(d.notes)+'">📖 Open the lecture notes ↗</a>';
   app.innerHTML = h + '<div id="fcbox"></div>';
-  fcBox(slug);
+  fcBox(slug); if(!(window.GNTSync && GNTSync.user())) GNTMore.lectureRows(slug).then(r => { const t = app.querySelector('.pz'); if(t && r) t.insertAdjacentHTML('afterend', r); }).catch(()=>{});
   if(window.GNTTrk) GNTTrk.lectureTick(document.getElementById('trkbox'), slug, await lectures());
 }
 
@@ -1409,7 +1420,7 @@ function leftoverBox(){
     lsSet('gntp_mock_leftok', at); el.innerHTML = '<div class="leftover">✓ Removed. Your weak spots no longer include that mock.</div>'; };
   document.getElementById('lfk').onclick = () => { lsSet('gntp_mock_leftok', at); el.innerHTML = ''; };
 }
-async function showSeen(){ try{ const m = mockModeNow(), s = await GNTMock.stats(m); if(m !== mockModeNow()) return; const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
+async function showSeen(){ if(window.GNTMore){ try{ return await GNTMore.coverage(mockModeNow()); }catch(e){} } try{ const m = mockModeNow(), s = await GNTMock.stats(m); if(m !== mockModeNow()) return; const p = Math.round(100*s.seen/Math.max(1,s.total)); const el=document.getElementById('seen'); if(!el) return;
     el.innerHTML = '<div class="seentop"><div><b>'+s.seen+' of '+s.total+'</b> '+({p1:'Priority 1 MCQs',gift:'Gift questions',focus:'doctors’ focus questions'}[m]||'questions')+' seen in your mocks</div>'+(s.seen ? '<button type="button" class="sover" id="seenover">↺ Start over</button>' : '')+'</div><div class="seenbar"><i style="width:'+p+'%"></i></div><div class="muted" id="seenmsg">'+(s.seen >= s.total ? 'You’ve seen them all, so they now come back.' : s.more ? 'About '+s.more+' more mock'+(s.more===1?'':'s')+' before questions repeat.' : 'Your next mock brings the new ones left, plus some you’ve seen.')+'</div>';
     const so = document.getElementById('seenover'); if(so) so.onclick = () => askReset(m); }catch(e){ const el=document.getElementById('seen'); if(el) el.remove(); } }
 async function mockRun(fresh, redoAt){
@@ -1701,14 +1712,16 @@ async function fcBox(slug){
   if(!info.added){
     box.innerHTML = '<div class="fcard"><div class="t"><span class="ic">🧠</span><span><b>Flashcards</b><span class="s">'+info.total+' cards · only the high-yield points</span></span></div>'
       + '<p>Add them once. The site shows you a few new cards a day and brings each one back right before you’d forget it.</p>'
-      + '<button class="add" id="fcadd">＋ Add to my daily review</button><div class="row">'+links+'<button type="button" id="fcanki">⬇ Download for Anki</button></div></div>';
+      + '<button class="add" id="fcadd">＋ Add to my daily review</button><button type="button" class="wide" id="fcdone">✓ Already reviewed somewhere else</button><div class="row">'+links+'<button type="button" id="fcanki">⬇ Download for Anki</button></div></div>';
     document.getElementById('fcadd').onclick = () => { GNTCards.setAdded(slug, true); fcBox(slug); };
+    document.getElementById('fcdone').onclick = async () => { if(await alreadyReviewed([slug], 'this lecture')) route(); };
   } else {
     const p = Math.round(100*info.learned/Math.max(1,info.total)), n = GNTCards.cfg().n;
     box.innerHTML = '<div class="fcard"><div class="t"><span class="ic">🧠</span><span><b>Flashcards</b><span class="s">'+info.total+' cards · in your daily review</span></span></div>'
-      + '<div class="done">✓ Added. '+(info.toCome ? n+' new cards come in each day.' : 'All its cards are in your review.')+'</div>'
+      + '<div class="done">'+(GNTCards.easyAt(slug) ? '✓ You marked it as already reviewed on '+dShort(GNTCards.easyAt(slug))+'. <button type="button" class="link" id="fcun">Undo</button>' : GNTCards.inPast(slug) ? 'Its first review is under way in Past. <a href="#/review/past/'+slug+'">Continue ›</a>' : '✓ Added. '+(info.toCome ? n+' new cards come in each day.' : 'All its cards are in your review.'))+'</div>'
       + '<div class="pb"><i style="width:'+p+'%"></i></div><div class="ps">'+info.learned+' of '+info.total+' learned'+(info.toCome?' · '+info.toCome+' still to come':'')+(info.hidden?' · '+info.hidden+' hidden':'')+'</div>'
       + '<div class="row">'+links+'<button type="button" id="fcanki">⬇ Anki</button><button type="button" class="rm" id="fcrm">Remove</button></div></div>';
+    const ud = document.getElementById('fcun'); if(ud) ud.onclick = async () => { await GNTCards.easyUndo([slug]); route(); };
     const rm = document.getElementById('fcrm');
     rm.onclick = async () => { if(await ask('Take these cards out of your review?', 'What you’ve learned is kept, so you can add them again and go on.', [['Take them out', 1, 'go'], ['Keep them', null, 'no']])){ GNTCards.setAdded(slug, false); fcBox(slug); } };
   }
@@ -1739,20 +1752,57 @@ function reviewHelp(){
     + '<div class="box"><div class="q">1. Add a lecture</div><div class="a">Open any lecture and tap “Add to my daily review”. Each lecture has only its high-yield cards: what the doctor stressed and the past-exam points.</div></div>'
     + '<div class="box"><div class="q">2. Do a few minutes a day</div><div class="a">You get a few new cards a day, plus the ones that are due. Read the card, answer in your head, tap “Show answer”, then say how it went.</div></div>'
     + '<div class="box"><div class="q">3. Be honest with the buttons</div><div class="a"><b>Forgot</b> brings it back soon. <b>Hard</b>, <b>Good</b> and <b>Easy</b> push it further away. The site works out the best day for each card (the same method as Anki).</div></div>'
+    + '<div class="box"><div class="q">Older lectures</div><div class="a">Lectures you studied before but never reviewed here wait under <b>Past</b>, with their own goal a day. If you reviewed one somewhere else, tap “Already reviewed”.</div></div>'
     + '<div class="box"><div class="q">Missed a few days?</div><div class="a">No pile-up. You have a daily limit, and no new cards come in until you’ve caught up.</div></div>'
     + '<a class="notesbtn" href="#/all">Pick a lecture to start ›</a></div>';
 }
-async function reviewRun(){
-  app.innerHTML = '<a class="back" href="'+(FROM==='cards' ? '#/cards">‹ Cards' : '#/">‹ Home')+'</a><div class="rv" id="rv"><div class="empty">Getting your cards…</div></div>';
+// Daily and Past: the two sides of the Cards tab, and of a review
+// the switch at the top of the Lectures tab, as on the Cards tab; the 445 files need an account
+const lecTabs = on => window.GNTMore && window.GNTSync && GNTSync.user() ? '<div class="dps" role="tablist" aria-label="What to open">'+[['#/all','Lectures'],['#/teamwork','445 teamwork']].map(([h,t],i) => '<a role="tab" href="'+h+'" aria-selected="'+(on===i)+'" onclick="location.replace(this.href);return false">'+t+'</a>').join('')+'</div>' : '';
+const dpTabs = (on, daily, past) => GNTCards.cfg().pf ? '' : '<div class="dps" role="tablist" aria-label="Which cards">'+[['#/cards','Daily',daily],['#/cards/past','Past',past]].map(([h,t,n],i) => '<a role="tab" href="'+h+'" aria-selected="'+(on===i)+'">'+t+(n ? '<i>'+n+'</i>' : '')+'</a>').join('')+'</div>';
+const lecTitle = l => l.lecture.replace(/^(Rev\.\d+ )?L\.\d+(\s*&\s*L\.\d+)?\s*/,'');
+const dShort = t => new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'long' });
+async function alreadyReviewed(slugs, name){   // reviewed somewhere else, in Anki for example: its cards come back later, spread out
+  let p; try{ p = await GNTCards.easyPlan(slugs); }catch(e){ await ask('That didn’t work', 'Check your connection and try again.', [['OK', null, 'no']]); return false; }
+  const n = p.cards.length; if(!n) return false;
+  const when = p.days===1 ? 'on '+dShort(p.from) : 'between '+dShort(p.from)+' and '+dShort(p.to)+', at most '+p.most+' a day';
+  if(!await ask('Already reviewed '+name+'?', (n===1 ? 'Its card counts' : 'All '+n+' unseen cards count')+' as answered Easy. They come back in Daily '+when+'. You can undo this.', [['Yes, I reviewed '+(slugs.length>1?'them':'it'), 1, 'go'], ['Not yet', null, 'no']])) return false;
+  GNTCards.easyDo(p); return true;
+}
+async function cardsPast(){
+  if(GNTCards.cfg().pf){ app.innerHTML = '<a class="back" href="#/cards">‹ Cards</a><div class="ss g2"><h1>Past lectures</h1><div class="box"><div class="q">Past is off</div><div class="a">Turn it on to catch up on older lectures you never reviewed here, a few a day.</div><button type="button" class="primary wide" style="margin-bottom:0" id="pon">Turn Past on</button></div></div>'; document.getElementById('pon').onclick = () => { GNTCards.setCfg({ pf: 0 }); cardsPast(); }; return; }
+  app.innerHTML = '<div class="ss g2"><h1>Flashcards</h1><div class="sub">Older lectures you studied but never reviewed here</div>'+dpTabs(1,'','')+'<div id="sst" class="muted">Loading…</div></div>';
+  const el = document.getElementById('sst'); let P, s; try{ [P, s] = await Promise.all([GNTCards.past(), GNTCards.summary()]); }catch(e){ el.textContent = 'Couldn’t load your lectures. Check your connection and try again.'; return; } if(!el.isConnected) return;
+  app.querySelector('.dps').outerHTML = dpTabs(1, s.n || 0, P.left.length);
+  const N = P.left.length, nx = P.left[0], met = P.done >= P.goal, dots = Array.from({length:Math.min(12,Math.max(P.goal,P.done))}, (_,i) => '<i class="'+(i<P.done?'y':'')+'"></i>').join('');
+  let h = !N ? '<div class="box"><div class="q">'+(P.done ? 'Past is empty ✅' : 'Nothing is waiting here')+'</div><div class="a">Lectures you tick in My lectures wait here until their cards get a first review. After that they come back in Daily.</div><button type="button" class="wide" style="margin-bottom:0" onclick="location.hash=\'#/lectures\'">Open My lectures</button></div>'
+    : '<div class="hello pst"><div class="big">'+(met ? 'Today’s goal is done ✅' : P.done ? 'One down, keep going 💪' : N+' lecture'+(N===1?'':'s')+' to catch up on')+'</div><div class="pdots" role="img" aria-label="'+P.done+' of '+P.goal+' lectures today">'+dots+'<span>'+P.done+' of '+P.goal+' today</span></div>'
+      + '<div class="sm">'+(nx.open ? 'You’re in the middle of <b>'+esc(lecTitle(nx))+'</b>: '+nx.left+' cards left.' : 'Next: <b>'+esc(lecTitle(nx))+'</b>, '+esc(nx.subject)+' · '+nx.left+' cards, about '+Math.max(1,Math.round(nx.left/4))+' min.')+'</div><button class="primary wide" style="margin-top:12px;margin-bottom:0" onclick="location.hash=\'#/review/past/'+nx.slug+'\'">'+(nx.open ? 'Continue' : met ? 'Do one more' : 'Start')+'</button></div>'
+      + '<div class="box"><div class="lim" style="margin-top:0"><span><b>My goal</b><br><span class="muted">Past lectures a day</span></span><span class="stp"><button type="button" data-g="-1" aria-label="Fewer">−</button><b id="pgn">'+P.goal+'</b><button type="button" data-g="1" aria-label="More">＋</button></span></div><div class="tip" id="pgt"></div><button type="button" class="link" id="poff">I don’t want past lectures</button></div>'
+      + '<div class="box pastl"><div class="q">Waiting for a first review</div><div class="a">After it, a lecture’s cards join Daily and come back right before you’d forget them.</div>'
+      + P.left.map((l,i) => '<div class="plr'+(i>=8?' mr':'')+'"><a href="#/review/past/'+l.slug+'"><b>'+esc(lecTitle(l))+'</b><span>'+esc(l.subject)+' · '+(l.open ? l.left+' of '+l.n+' cards left' : l.n+' cards')+'</span></a><button type="button" data-ar="'+l.slug+'">Already<br>reviewed</button></div>').join('')
+      + (N>8 ? '<button type="button" class="wide" id="plm">Show '+(N-8)+' more</button>' : '')+(N>1 ? '<button type="button" class="link" id="pla">I already reviewed all '+N+' somewhere else</button>' : '')+'</div>';
+  el.outerHTML = h+'<div id="midb"></div><div class="golist">'+goRow('#/review/help','💡','How flashcards work','Five short points')+'</div>';
+  GNTMore.midBox(document.getElementById('midb')); const $ = i => document.getElementById(i);
+  const tip = () => { const g = GNTCards.cfg().pg, t = $('pgt'); if(t) t.textContent = g+' a day: caught up in '+(d => d+' day'+(d===1?'':'s'))(Math.ceil(N/g))+'. It has its own count, so it never uses up Daily’s new cards.'; }; tip();
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GNTCards.setCfg({ pg: GNTCards.cfg().pg + (+b.dataset.g) }); $('pgn').textContent = GNTCards.cfg().pg; tip(); });
+  if($('poff')) $('poff').onclick = async () => { if(await ask('Turn Past off?', 'It disappears from your Cards page. Your reviews stay as they are, and you can turn it on again on the Cards page.', [['Turn it off', 1, 'go'], ['Keep it', null, 'no']])){ GNTCards.setCfg({ pf: 1 }); location.hash = '#/cards'; } };
+  if($('plm')) $('plm').onclick = () => { app.querySelectorAll('.plr.mr').forEach(x=>x.classList.remove('mr')); $('plm').remove(); };
+  const did = (sl, name) => { cardsPast().then(() => { app.insertAdjacentHTML('beforeend','<div class="tktoast" role="status"><span>'+esc(name)+': back in Daily later</span><button type="button" id="aru">Undo</button></div>'); const t = setTimeout(()=>{ const e = document.querySelector('.tktoast'); if(e) e.remove(); }, 8000); $('aru').onclick = async () => { clearTimeout(t); await GNTCards.easyUndo(sl); cardsPast(); }; }); };
+  app.querySelectorAll('[data-ar]').forEach(b => b.onclick = async () => { const l = P.left.find(x=>x.slug===b.dataset.ar), n = lecTitle(l); if(await alreadyReviewed([l.slug], '“'+esc(n)+'”')) did([l.slug], n); });
+  if($('pla')) $('pla').onclick = async () => { const S = P.left.map(l=>l.slug); if(await alreadyReviewed(S, 'all '+N+' lectures')) did(S, N+' lectures'); };
+}
+async function reviewRun(pastS){
+  app.innerHTML = '<a class="back" href="'+(pastS ? '#/cards/past">‹ Past' : FROM==='cards' ? '#/cards">‹ Cards' : '#/">‹ Home')+'</a><div class="rv" id="rv"><div class="empty">Getting your cards…</div></div>';
   const root = document.getElementById('rv');
-  if(!GNTCards.added().length){ location.replace('#/review/help'); return; }
-  let q; try{ q = await GNTCards.queue(); await GNTCards.fsrs(); }catch(e){ root.innerHTML = '<div class="empty">Couldn’t load your cards. Check your connection and try again.</div>'; return; }
+  if(!pastS && !GNTCards.added().length){ location.replace('#/review/help'); return; }
+  let q, TT = 'Today’s review'; try{ if(pastS){ const cs = await GNTCards.pastCards(pastS); if(!cs.length){ location.replace('#/cards/past'); return; } q = { learn: [], ordered: cs }; TT = 'Past · '+fcEsc(cs[0].subj)+' '+fcEsc(cs[0].lec.split(' ')[0]); } else q = await GNTCards.queue(); await GNTCards.fsrs(); }catch(e){ root.innerHTML = '<div class="empty">Couldn’t load your cards. Check your connection and try again.</div>'; return; }
   // a card you're still learning comes back when its time is up (10 min means 10 min), never early by itself;
   // when only those are left, the end screen offers to do them now anyway
   let early = false, shownAt = 0; const S1 = GNTCards.states(), t0 = Date.now(), pending = [], hist = [];
   const queue = q.learn.filter(c => S1[c.id].due <= t0).concat(q.ordered);
   q.learn.forEach(c => { if(S1[c.id].due > t0) pending.push({ c, due: S1[c.id].due }); });
-  let cur = null, done = 0;
+  let cur = null, done = 0; const cur0 = q.ordered[0] || {};
   const pick = () => {
     const now = Date.now(); pending.sort((a,b)=>a.due-b.due);
     if(pending.length && pending[0].due <= now) return { c: pending.shift().c, from: 'p' };
@@ -1761,10 +1811,17 @@ async function reviewRun(){
     return null;
   };
   const putBack = x => { if(!x) return; if(x.from === 'q') queue.unshift(x.c); else pending.push({ c: x.c, due: 0 }); };
+  const finishPast = async () => {   // the lecture had its first look: it is in Daily now
+    const P = await GNTCards.past(), nx = P.left.find(l=>l.slug!==pastS), nm = lecTitle({ lecture: q.ordered[0] ? q.ordered[0].lec : cur0.lec }), later = pending.length;
+    root.innerHTML = (hist.length ? '<div class="rbar"><b>'+TT+'</b><button class="undo" id="undob">↶ Undo</button></div>' : '')+'<div class="fin"><div class="big">'+(P.done>=P.goal?'🎉':'✅')+'</div><h2>'+esc(nm)+' is in Daily now</h2><div class="muted">'+P.done+' of '+P.goal+' Past lectures today. '+(later ? 'The '+later+' you’re still learning come'+(later===1?'s':'')+' back in today’s review.' : 'Its cards come back when they’re due.')+'</div>'
+      + (nx ? '<button class="primary wide" onclick="location.hash=\'#/review/past/'+nx.slug+'\'">'+(P.done>=P.goal ? 'One more: ' : 'Next: ')+esc(lecTitle(nx))+'</button>' : '')+'<button class="wide'+(nx?'':' primary')+'" onclick="location.hash=\'#/review\'">Go to Daily</button><button class="wide ghost" onclick="location.hash=\'#/cards/past\'">Back to Past</button></div>';
+    const ub = document.getElementById('undob'); if(ub) ub.onclick = doUndo;
+  };
   const finish = async () => {
+    if(pastS) return finishPast();
     const t = await GNTCards.tomorrow(), later = pending.length;
     pending.sort((a,b)=>a.due-b.due); const mins = later ? Math.max(1, Math.round((pending[0].due - Date.now())/60e3)) : 0;
-    root.innerHTML = (hist.length ? '<div class="rbar"><b>Today’s review</b><button class="undo" id="undob">↶ Undo</button></div>' : '')
+    root.innerHTML = (hist.length ? '<div class="rbar"><b>'+TT+'</b><button class="undo" id="undob">↶ Undo</button></div>' : '')
       + '<div class="fin"><div class="big">✅</div><h2>Done for now</h2><div class="muted">'+(done? 'You went through '+done+' card'+(done===1?'':'s')+'. ' : '')
       + (later ? later+' card'+(later===1?' you’re':'s you’re')+' still learning come'+(later===1?'s':'')+' back in about '+mins+' min. ' : '')+(t ? 'Tomorrow: about '+t+' card'+(t===1?'':'s')+'.' : 'None are due tomorrow.')+'</div>'
       + (later ? '<button class="wide" id="nowb">Do '+(later===1?'it':'them')+' now anyway</button>' : '')
@@ -1781,7 +1838,7 @@ async function reviewRun(){
   const next = () => { cur = pick(); if(!cur) return finish(); draw(false); };
   const draw = async (shown) => {
     const c = cur.c, isNew = !GNTCards.states()[c.id], left = queue.length + pending.length;
-    let h = '<div class="rbar"><b>Today’s review</b>'+(hist.length?'<button class="undo" id="undob">↶ Undo '+['','Forgot','Hard','Good','Easy'][hist[hist.length-1].g]+'</button>':'')+'<span class="cnt">'+left+' left</span></div>'
+    let h = '<div class="rbar"><b>'+TT+'</b>'+(hist.length?'<button class="undo" id="undob">↶ Undo '+['','Forgot','Hard','Good','Easy'][hist[hist.length-1].g]+'</button>':'')+(pastS || hist.length || GNTCards.cfg().pf ? '' : '<a class="tops" href="#/cards/past">Past ›</a>')+'<span class="cnt">'+left+' left</span></div>'
       + '<div class="prog"><i style="width:'+Math.round(100*done/Math.max(1,done+left+1))+'%"></i></div>'
       + '<div class="card"><span class="chip">'+fcEsc(c.subj)+' · '+fcEsc(c.lec.split(' ')[0])+'</span>'+(isNew?'<span class="chip new">New</span>':'')+(c.g?'<span class="chip g">🎁 Gift</span>':'')
       + '<div class="front">'+fcFront(c.f)+'</div>';
@@ -1800,7 +1857,7 @@ async function reviewRun(){
       root.querySelectorAll('.grades button').forEach(b => b.onclick = async () => {
         if(Date.now() - shownAt < 350) return;   // a double tap on Show answer must not rate the card
         root.querySelectorAll('.grades button').forEach(x=>x.disabled=true);
-        const r = await GNTCards.rate(c, +b.dataset.g); done++;
+        const r = await GNTCards.rate(c, +b.dataset.g, !!pastS); done++;
         const rec = { x: cur, token: r.undo, pend: null, g: +b.dataset.g };
         if(r.st.due - Date.now() < 30*60e3){ rec.pend = { c, due: r.st.due }; pending.push(rec.pend); }
         hist.push(rec); if(hist.length > 50) hist.shift();
@@ -1811,7 +1868,7 @@ async function reviewRun(){
         document.getElementById('peekb').onclick = () => GNTX.peek(c);
       }
       const hb = document.getElementById('hideb');
-      hb.onclick = async () => { if(await ask('Hide this card?', 'It won’t come back. You can bring hidden cards back on the Cards page.', [['Hide it', 1, 'go'], ['Keep it', null, 'no']])){ GNTCards.hide(c.id); next(); } };
+      hb.onclick = async () => { if(await ask('Hide this card?', 'It won’t come back. You can bring hidden cards back on the Cards page.', [['Hide it', 1, 'go'], ['Keep it', null, 'no']])){ GNTCards.hide(c.id); if(pastS && !(await GNTCards.pastCards(pastS)).length && GNTCards.inPast(pastS)) GNTCards.setAdded(pastS, true); next(); } };
       shownAt = Date.now();
     }
     window.scrollTo(0,0);
@@ -1856,10 +1913,10 @@ async function statsPage(){
   app.innerHTML = '<a class="back" href="#/">‹ Home</a><div class="ss st"><h1>My progress</h1><div class="sub">Lectures, questions and mocks in one place</div>'+progressTop(await lectures())+'<div class="golist">'+goRow('#/cards','🧠','My flashcards','What is due, and how much you remember')+'</div></div>';
 }
 async function cardsHome(){   // the Cards tab: what is due today, how it goes, and its settings
-  app.innerHTML = '<div class="ss g2"><h1>Flashcards</h1><div class="sub">A few a day, back right before you’d forget them</div><div id="sst" class="muted">Loading…</div></div>';
-  const el = document.getElementById('sst');
+  app.innerHTML = '<div class="ss g2"><h1>Flashcards</h1><div class="sub">A few a day, back right before you’d forget them</div>'+dpTabs(0,'','')+'<div id="sst" class="muted">Loading…</div></div>';
+  const el = document.getElementById('sst'); GNTCards.past().then(async P => { const t = document.querySelector('.dps'); if(!t || !location.hash.endsWith('/cards')) return; const s = GNTCards.added().length ? await GNTCards.summary() : { n: 0 }; t.outerHTML = dpTabs(0, s.n || 0, P.left.length); }).catch(()=>{});
   const ad = GNTCards.added();
-  if(!ad.length){ el.outerHTML = '<div class="box"><div class="q">No cards in your review yet</div><div class="a">Open a lecture you’ve studied and tap “Add to review” on its flashcards. A few of them then wait for you here every day.</div><button type="button" class="primary wide" style="margin-bottom:0" onclick="location.hash=\'#/all\'">Choose a lecture</button></div><div class="golist">'+goRow('#/review/help','💡','How flashcards work','Four short points')+'</div>'; return; }
+  if(!ad.length){ el.outerHTML = '<div class="box"><div class="q">No cards in your review yet</div><div class="a">Open a lecture you’ve studied and tap “Add to review” on its flashcards. A few of them then wait for you here every day.'+(GNTCards.cfg().pf ? '' : ' Lectures you ticked earlier are waiting in Past.')+'</div><button type="button" class="primary wide" style="margin-bottom:0" onclick="location.hash=\'#/all\'">Choose a lecture</button></div><div class="golist">'+goRow('#/review/help','💡','How flashcards work','Five short points')+'</div>'; return; }
   const [s, t] = await Promise.all([GNTCards.summary(), GNTCards.tomorrow()]), st = GNTCards.stats(), c = GNTCards.cfg();
   let h = '<div class="hello"><div class="big">'+(s.behind?'A bit behind, that’s fine 🙂':s.n?'You’re keeping up 👍':'All done for today ✅')+'</div><div class="sm">'
     + (s.n?'Today: '+s.n+' card'+(s.n===1?'':'s')+', about '+s.minutes+' minute'+(s.minutes===1?'':'s')+'.<br>':'Nothing left today.<br>')+(t ? 'Tomorrow: about '+t+' card'+(t===1?'':'s')+'.' : 'None are due tomorrow.')
@@ -1872,12 +1929,14 @@ async function cardsHome(){   // the Cards tab: what is due today, how it goes, 
     : 'You got <b>'+ten+' out of 10</b> cards right when they came back. '+(ten>=8?'That’s right where it should be.':'Lots of “Forgot”? That’s normal early on; it settles as cards sink in.'))+'</div></div>';
   const L = await lectures();
   let rows = '';
-  for(const slug of ad){ const l = L.find(x=>x.slug===slug); if(!l) continue; let inf; try{ inf = await GNTCards.lectureInfo(slug); }catch(e){ continue; }
+  const infs = await Promise.all(ad.map(s => GNTCards.lectureInfo(s).catch(() => null)));
+  for(const [k, slug] of ad.entries()){ const l = L.find(x=>x.slug===slug), inf = infs[k]; if(!l || !inf) continue;
     rows += '<a class="slx" href="#/'+slug+'"><div class="n">'+esc(l.subject)+' · '+esc(l.lecture.replace(/^L\.\d+(\s*&\s*L\.\d+)?\s*/,''))+'<span>'+inf.learned+' of '+inf.total+' learned</span></div><div class="pb"><i style="width:'+Math.round(100*inf.learned/Math.max(1,inf.total))+'%"></i></div></a>'; }
   h += '<div class="box"><div class="q">Your lectures</div>'+rows+'<div class="tip">“Learned” = you’ve seen the card and remembered it at least once.</div></div>';
   h += '<div class="box"><div class="q">Daily limits</div><div class="lim"><span>New cards a day</span><span class="stp"><button data-k="n" data-d="-5">−</button><b id="lim-n">'+c.n+'</b><button data-k="n" data-d="5">＋</button></span></div>'
     + '<div class="lim"><span>Most reviews a day</span><span class="stp"><button data-k="c" data-d="-10">−</button><b id="lim-c">'+c.c+'</b><button data-k="c" data-d="10">＋</button></span></div>'
     + '<div class="tip">No new cards come in on a day your reviews reach the limit, so you never fall far behind.</div>'
+    + '<div class="lim"><span>Past lectures<br><span class="muted">Older ones you never reviewed here</span></span><button type="button" class="emsw" id="pfsw" role="switch" aria-checked="'+!c.pf+'" aria-label="Past lectures"><span></span></button></div>'
     + (GNTCards.hiddenCount()?'<div class="lim"><span>'+GNTCards.hiddenCount()+' hidden card'+(GNTCards.hiddenCount()===1?'':'s')+'</span><button class="link" id="unhide">Bring them back</button></div>':'')+'</div>';
   const E = v => esc(String(v)), opt = (v, cur, lab) => '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+lab+'</option>';
   h += '<details class="box sched" id="sched"><summary><span class="q">Scheduling (optional)</span><span class="muted">Same settings and names as Anki’s deck options</span></summary>'
@@ -1892,12 +1951,13 @@ async function cardsHome(){   // the Cards tab: what is due today, how it goes, 
     + '<div class="smsg" id="smsg"></div><button class="primary wide" id="s-save">Save settings</button>'
     + '<div class="srow"><button type="button" class="link" id="s-copy">📋 Copy my settings (to compare with Anki or ask an AI)</button><button type="button" class="link" id="s-reset">Reset to defaults</button></div>'
     + '<div class="tip">Changes apply from your next rating; nothing you’ve done is lost.</div></details>';
-  h += '<div class="golist">'+goRow('#/review/help','💡','How flashcards work','Four short points')+'</div>';
+  h += '<div class="golist">'+goRow('#/review/help','💡','How flashcards work','Five short points')+'</div>';
   if(!el.isConnected) return;
   el.outerHTML = h;
   schedWire();
   document.querySelectorAll('.lim .stp button').forEach(b => b.onclick = () => { const c2 = GNTCards.cfg(), p = {}; p[b.dataset.k] = Math.max(b.dataset.k==='n'?0:10, c2[b.dataset.k] + (+b.dataset.d)); GNTCards.setCfg(p);
     const c3 = GNTCards.cfg(); document.getElementById('lim-n').textContent = c3.n; document.getElementById('lim-c').textContent = c3.c; });
+  document.getElementById('pfsw').onclick = () => { GNTCards.setCfg({ pf: GNTCards.cfg().pf ? 0 : 1 }); const y = scrollY; cardsHome().then(() => scrollTo(0, y)); };
   const u = document.getElementById('unhide'); if(u) u.onclick = () => { GNTCards.unhideAll(); cardsHome(); };
 }
 function schedWire(){
@@ -1923,36 +1983,39 @@ function schedWire(){
 // One lecture's cards, one at a time, any time: practice only, the daily review's dates don't change.
 // A card you didn't know comes back at the end until you know it. sessionStorage gnt_cr_<slug>: where you are, for this visit.
 async function cardsRun(slug){
-  app.innerHTML = '<a class="back" href="#/'+slug+'/cards">‹ All its cards</a><div class="rv cr" id="cr"><div class="empty">Getting the cards…</div></div>';
+  const mid = slug==='midterm';
+  app.innerHTML = '<a class="back" href="#/'+(mid?'cards">‹ Flashcards':slug+'/cards">‹ All its cards')+'</a><div class="rv cr" id="cr"><div class="empty">Getting the cards…</div></div>';
   const root = document.getElementById('cr'), K = 'gnt_cr_'+slug; let d;
-  try{ d = await GNTCards.load(slug); }catch(e){ root.innerHTML = '<div class="empty">Couldn’t load the cards. Check your connection and try again.</div>'; return; }
+  try{ d = mid ? await GNTMore.midSet() : await GNTCards.load(slug); }catch(e){ root.innerHTML = '<div class="empty">Couldn’t load the cards. Check your connection and try again.</div>'; return; }
   let cards = d.cards.slice(); for(const c of (d.cover || [])){ try{ const w = new Set(c.ids); cards = cards.concat((await GNTCards.load(c.s)).cards.filter(x=>w.has(x.id))); }catch(e){} }
   if(!root.isConnected) return; if(!cards.length){ root.innerHTML = '<div class="empty">No cards here yet.</div>'; return; }
   const by = {}; cards.forEach(c => by[c.id] = c); const fresh = ids => ({ all: ids, q: ids.slice(), miss: [] });
   let s = null, prev = null, shownAt = 0; try{ s = JSON.parse(sessionStorage.getItem(K)); }catch(e){}
-  if(!s || !s.q || !s.q.length || s.all.some(i => !by[i])) s = fresh(cards.map(c => c.id));
+  if(mid && s && s.c && s.q && s.q.length){ cards = s.c; cards.forEach(c => by[c.id] = c); }   // a set of the midterm cards goes on where it was
+  if(!s || !s.q || !s.q.length || s.all.some(i => !by[i])) s = fresh(cards.map(c => c.id)); if(mid) s.c = cards;
   const keep = () => { try{ sessionStorage.setItem(K, JSON.stringify(s)); }catch(e){} }, $ = id => document.getElementById(id);
-  const top = t => '<div class="rbar"><b>'+esc(d.lecture.split(' ')[0])+' cards</b>'+(prev?'<button class="undo" id="crun">↶ Undo</button>':'')+'<span class="cnt">'+t+'</span></div><div class="prog"><i style="width:'+Math.round(100*(s.all.length - s.q.length)/s.all.length)+'%"></i></div>';
+  const top = t => '<div class="rbar"><b>'+(mid ? 'Midterm cards' : esc(d.lecture.split(' ')[0])+' cards')+'</b>'+(prev?'<button class="undo" id="crun">↶ Undo</button>':'')+'<span class="cnt">'+t+'</span></div><div class="prog"><i style="width:'+Math.round(100*(s.all.length - s.q.length)/s.all.length)+'%"></i></div>';
   const wireUndo = () => { const u = $('crun'); if(u) u.onclick = () => { s = prev; prev = null; keep(); draw(false); }; };
   const end = () => {
-    try{ sessionStorage.removeItem(K); }catch(e){} const n = s.all.length, m = s.miss.slice(), add = !d.cover && !GNTCards.isAdded(slug);
+    try{ sessionStorage.removeItem(K); }catch(e){} const n = s.all.length, m = s.miss.slice(), add = !mid && !d.cover && !GNTCards.isAdded(slug);
     root.innerHTML = top('Done')+'<div class="fin"><div class="big">✅</div><h2>'+(m.length ? 'You knew '+(n-m.length)+' of '+n+' first time' : 'You knew '+(n===1?'it':'all '+n))+'</h2><div class="muted">This was practice. Your daily review hasn’t changed.</div>'
       + (m.length ? '<button class="primary wide" id="crm">Go over the '+m.length+' you missed</button>' : '')
       + (add ? '<button class="wide'+(m.length?'':' primary')+'" id="cra">Add them to my daily review</button>' : '')
-      + '<button class="wide" id="crl">Back to the lecture</button></div>';
-    wireUndo(); if(m.length) $('crm').onclick = () => { prev = null; s = fresh(m); keep(); draw(false); };
+      + (mid ? '<button class="wide'+(m.length?'':' primary')+'" id="crx">Next set</button>' : '')+'<button class="wide" id="crl">'+(mid ? 'Back to flashcards' : 'Back to the lecture')+'</button></div>';
+    if(mid) $('crx').onclick = () => cardsRun('midterm');
+    wireUndo(); if(m.length) $('crm').onclick = () => { prev = null; s = Object.assign(fresh(m), mid ? { c: cards } : {}); keep(); draw(false); };
     if(add) $('cra').onclick = () => { GNTCards.setAdded(slug, true); $('cra').textContent = '✓ In your daily review'; $('cra').disabled = true; };
-    $('crl').onclick = () => location.hash = '#/'+slug;
+    $('crl').onclick = () => location.hash = mid ? '#/cards' : '#/'+slug;
   };
   const draw = shown => {
     if(!s.q.length) return end(); const c = by[s.q[0]], again = s.miss.includes(c.id);
-    root.innerHTML = top(s.q.length+' left')+'<div class="card">'+(again?'<span class="chip new">Once more</span>':'')+(c.g?'<span class="chip g">🎁 Gift</span>':'')+'<div class="front">'+fcFront(c.f)+'</div>'
+    root.innerHTML = top(s.q.length+' left')+'<div class="card">'+(again?'<span class="chip new">Once more</span>':'')+(c.g?'<span class="chip g">🎁 Gift</span>':'')+(mid?'<span class="chip">'+esc(c.subj+' '+c.lec.split(' ')[0])+'</span>':'')+'<div class="front">'+fcFront(c.f)+'</div>'
       + (shown ? '<div class="ans"><div class="a">'+fcBack(c)+'</div>'+(c.w?'<div class="w">'+fcEsc(c.w)+'</div>':'')+(c.k?'<div class="k">'+fcEsc(c.k)+'</div>':'')+'</div>' : '')+'</div>'
       + '<div class="dock"><div>'+(shown ? '<button class="no" id="crn">Didn’t know</button><button class="yes" id="cry">Knew it</button>' : '<button class="primary" id="crs">Show answer</button>')+'</div></div>'
       + '<div class="keys">Keys: <b>Space</b> show answer, then Knew it · <b>1</b> Didn’t know · <b>2</b> Knew it</div>';
     wireUndo(); window.scrollTo(0,0);
     if(!shown) $('crs').onclick = () => draw(true);
-    else { shownAt = Date.now(); const go = ok => { if(Date.now() - shownAt < 350) return; prev = JSON.parse(JSON.stringify(s)); s.q.shift(); if(!ok){ s.q.push(c.id); if(!again) s.miss.push(c.id); } keep(); draw(false); };
+    else { shownAt = Date.now(); const go = ok => { if(Date.now() - shownAt < 350) return; prev = JSON.parse(JSON.stringify(s)); if(mid && !again) GNTMore.midSeen(c.id); s.q.shift(); if(!ok){ s.q.push(c.id); if(!again) s.miss.push(c.id); } keep(); draw(false); };
       $('crn').onclick = () => go(false); $('cry').onclick = () => go(true); }
   };
   const onKey = e => { if(!root.isConnected){ document.removeEventListener('keydown', onKey); return; } if(e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2114,9 +2177,10 @@ function route(){
     : parts[0]==='mock' && (parts[1]==='own' || parts[1]==='saq' && parts[2]==='own') ? parts[1]==='saq' ? Promise.resolve(location.replace('#/mock/own/saq')) : subjectHome(MIXS, parts[2])
     : parts[0]==='mock' && parts[1]==='saq' && window.GNTSaqx ? GNTSaqx.route(app, parts.slice(2))
     : parts[0]==='mock' ? (parts[1]==='run' ? mockRun(false) : parts[1]==='new' ? mockRun(!GNTMock.current()) : parts[1]==='last' ? Promise.resolve(mockLast()) : parts[1]==='h' ? mockPast(+parts[2]) : parts[1]==='stats' ? mockPerf() : parts[1]==='redo' ? mockRun(!GNTMock.current(), +parts[2]) : mockHome())
-    : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun())
+    : parts[0]==='review' ? (parts[1]==='help' ? Promise.resolve(reviewHelp()) : reviewRun(parts[1]==='past' ? parts[2] : ''))
     : parts[0]==='stats' ? settleAll().then(statsPage)
-    : parts[0]==='cards' ? cardsHome()
+    : parts[0]==='cards' ? parts[1]==='midterm' ? cardsRun('midterm') : parts[1]==='past' ? cardsPast() : cardsHome()
+    : (parts[0]==='teamwork' || parts[0]==='sheet') && window.GNTMore ? GNTMore.route(parts)
     : parts[0]==='all' ? settleAll().then(() => home('list'))
     : parts[0]==='me' ? mePage()
     : parts[0]==='claude' ? claudePage()

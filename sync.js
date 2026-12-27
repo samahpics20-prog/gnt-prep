@@ -60,13 +60,15 @@ window.GNTSync = (function () {
       const o = Object.assign({}, b); for (const i in a) if (!(i in b) || ((a[i] && a[i].at) || 0) > ((b[i] && b[i].at) || 0)) o[i] = a[i]; return o;
     }
     if (k === 'gntp_fc_log' && obj(a) && obj(b)) { // per study day, keep the larger counts
-      const o = Object.assign({}, b); for (const d in a) { const x = a[d] || {}, y = b[d] || {}; o[d] = { n: Math.max(x.n || 0, y.n || 0), r: Math.max(x.r || 0, y.r || 0), ok: Math.max(x.ok || 0, y.ok || 0) }; } return o;
+      const o = Object.assign({}, b); for (const d in a) { const x = a[d] || {}, y = b[d] || {}; o[d] = { n: Math.max(x.n || 0, y.n || 0), r: Math.max(x.r || 0, y.r || 0), ok: Math.max(x.ok || 0, y.ok || 0) }; ['p', 'pl'].forEach(q => { const m = Math.max(x[q] || 0, y[q] || 0); if (m) o[d][q] = m; }); } return o;
     }
     if (k === 'gntp_trk' && obj(a) && obj(b)) {   // My lectures: per lecture the newer tick wins; the settings go with the newer copy
       const n = (a.at || 0) >= (b.at || 0) ? a : b, x = Object.assign({}, b.x || {}), ax = a.x || {};
       for (const i in ax) if (!x[i] || (ax[i].at || 0) > (x[i].at || 0)) x[i] = ax[i];
       return Object.assign({}, n, { x });
     }
+    if (k === 'gntp_sheets' && obj(a) && obj(b) && window.GNTMore) return GNTMore.mergeSheets(a, b);   // people's own track sheets: per lecture the newer tick
+    if (/^gntp_hl_/.test(k) && obj(a) && obj(b) && window.GNTMore) return GNTMore.HL.merge(a, b);   // highlights: every one from both, the newer change of each
     if (k === 'gntp_out' && obj(a) && obj(b) && window.GNTOut) return GNTOut.merge(a, b);   // answers given on the widget or with Claude: keep every one
     if (k === 'gntp_qz_wx' && obj(a) && obj(b)) return Object.assign({}, b, a, { at: Math.max(a.at || 0, b.at || 0) });   // widget quiz answers already added
     if (k === 'gntp_fc_wx' && obj(a) && obj(b)) return Object.assign({}, b, a);   // widget ratings already added: keep every one
@@ -396,6 +398,13 @@ window.GNTSync = (function () {
     hidePrompt: () => set(K_HIDE, '1'),
     state: () => state,
     on: f => listeners.push(f),
+    // where the 445 teamwork pages are: next to the private copy; for everyone else on the connector, behind a link that only a signed-in account gets (good for two days, asked for once a day)
+    async pages() {
+      if (/^\/lab\//.test(location.pathname) || /^(127\.|localhost)/.test(location.hostname)) return 'tw/';
+      const a = acct(); if (!a) return null; const day = Math.floor(Date.now() / 864e5); let c = null; try { c = JSON.parse(localStorage.getItem('gnt_twt') || 'null'); } catch (e) { }
+      if (!(c && c.u === a.u && c.day === day && c.t)) { const r = await conn('tw'); if (r && r.t) { c = { u: a.u, day, t: r.t }; try { localStorage.setItem('gnt_twt', JSON.stringify(c)); } catch (e) { } } else if (!(c && c.u === a.u && day - c.day < 2)) return null; }
+      return CONN.replace('/w/site', '/t/') + c.t + '/';
+    },
     // Get the widget: on an iPhone the install page opens already signed in (the same sign-in this page has); Android signs in inside its app
     widget(ios) {
       const a = acct(), at = CONN.replace('/w/site', ios ? '/iphone' : '/app'); widgetOn(); dirtyAt = dirtyAt || Date.now(); pushNow();

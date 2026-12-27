@@ -50,10 +50,19 @@ function seed(t) {
     try { localStorage.setItem(K, JSON.stringify(plan({ at: t.at, x, sheet: 1 }))); } catch (e) { return false; } return true;
   }
 
-  const rows = D.rows, ICON = () => window.GNTIcons || {};
+  /* The study order of this block, by topic: Hamad's track sheet ("GNT Remaining 36") for what came after the midterm, and the topic groups of
+     his full study order for the midterm lectures. Next block gets two: the whole block by topic, and related lectures together along the
+     class schedule. ORDER picks between them ('topic' or 'class'); with two, it becomes the person's own choice (gntp_trk ord). */
+  const ORDER = 'topic', NOTE = { 'Spleen': 'With the spleen part of Anatomy and Histology “liver and spleen”, listed under Liver: structure.' };
+  const TOPICS = {"Introduction":[1,2,38],"Oral cavity and salivary glands":[3,4,5],"Oesophagus and stomach: structure":[6,7,8],"Stomach function and GERD":[9,10,11],"Peptic ulcers and antiemetics":[12,13,14,15],"Pancreas":[17,18,19,20],"Small intestine: structure":[16,29,30],"Small intestine: function and disease":[31,39,40],"Infectious diarrhoea: bacteria":[34,35,41],"Protozoa and viral gastroenteritis":[36,37],"Bile and fat digestion":[32,33,25],"Digestion and nutrition":[26,27,45,28],"Blood basics and clotting":[21,42,43,44],"Haemoglobin and anaemias":[22,23,24],"Small intestine: parasitic infection":[75,76],"Large intestine: structure and motility":[46,47,48,49],"Large intestine: polyps and tumours":[50,51],"Large intestine: IBD":[54,55,56],"Large intestine: IBS":[71,86],"Liver: structure":[89,88,52],"Liver: function":[90,65],"Bile and enterohepatic circulation":[63,59],"Liver: drug metabolism":[53,85],"Liver diseases":[91,66,64,78],"Liver infections":[87,58],"Spleen":[69],"Hemostasis":[73,57,83,80],"Bone marrow cancers":[62,70,67,68,60],"Hemolysis and blood parasites":[61,72,81,74,82,79,77,84]};
+  const TOF = {}, TIX = {}; Object.keys(TOPICS).forEach((t, i) => TOPICS[t].forEach((n, j) => { TOF[n] = t; TIX[n] = i * 100 + j; }));
+  const topic = r => TOF[r.n] || 'Other lectures', SCHED = D.rows.slice().sort((a, b) => a.n - b.n), BYTOPIC = SCHED.slice().sort((a, b) => (TIX[a.n] === undefined ? 1e6 + a.n : TIX[a.n]) - (TIX[b.n] === undefined ? 1e6 + b.n : TIX[b.n]));
+  const ordered = t => (t ? BYTOPIC : SCHED).slice(), byTopic = () => ORDER === 'topic';
+  const rows = SCHED.slice(), sortRows = () => { const w = byTopic() ? BYTOPIC : SCHED; if (rows[0] !== w[0] || rows[1] !== w[1] || rows[2] !== w[2] || rows[3] !== w[3]) w.forEach((r, i) => { rows[i] = r; }); };
+  const ICON = () => window.GNTIcons || {};
   const counts = () => { const x = read().x; const s = rows.filter(r => (x[r.id] || {}).s).length; return { studied: s, total: rows.length, left: rows.length - s }; };
-  const next = () => { const x = read().x, un = rows.filter(r => !(x[r.id] || {}).s); return un.find(r => !(x[r.id] || {}).l) || null; };   // what was set aside never comes back by itself
-  const rowOf = (slug, L) => { const M = window.GNTTrackMatch(rows, L); return rows.filter(r => (M[r.id] || []).includes(slug)); };
+  const next = () => { sortRows(); const x = read().x, un = rows.filter(r => !(x[r.id] || {}).s); return un.find(r => !(x[r.id] || {}).l) || null; };   // what was set aside never comes back by itself
+  const rowOf = (slug, L) => { const M = window.GNTTrackMatch(SCHED, L); return rows.filter(r => (M[r.id] || []).includes(slug)); };
   const date = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return +d; };
   /* The plan, as in the tracking sheet: days left, the pace that is needed, and when the lectures end at a pace.
@@ -145,7 +154,7 @@ function seed(t) {
     if (!c.studied && home) return '<section class="tknext none"><div class="tx"><b>What should you study next?</b><span>Tick what you’ve studied. The next lecture then waits for you here, and the widget’s quiz asks about those.</span></div><div class="bt"><button type="button" class="go" data-mid="1">I studied all ' + mid().length + ' midterm lectures</button></div><a class="pickl" href="#/lectures">Choose them myself ›</a></section>';
     if (ezOn() && td < P.goal) { const e = easyCard(M, L, P, cards); if (e) return e; }
     return '<section class="tknext" style="--h:' + hue(nx.s) + '"><div class="hd"><span>Study next</span>' + side + '</div><span class="ic">' + icon(nx.s) + '</span><div class="tx"><b>' + esc(nx.t) + '</b><span><em>' + esc(nx.s) + '</em>' + esc(nx.d) + '</span></div>'
-      + '<div class="bt">' + (M[nx.id] ? '<a class="go" href="#/' + M[nx.id][0] + '">Open lecture</a>' : '') + '<button type="button" data-nd="' + nx.id + '">✓ Studied</button></div>'
+      + '<div class="bt">' + (M[nx.id] ? '<a class="go" href="#/' + M[nx.id][0] + '">Open lecture</a>' : TW45[nx.id] ? '<a class="go" href="#/teamwork/' + TW45[nx.id] + '">445 teamwork</a>' : '') + '<button type="button" data-nd="' + nx.id + '">✓ Studied</button></div>'
       + '<div class="ft"><span>' + (td >= P.goal ? 'That’s today’s goal. Rest if you need to.' : un[1] ? 'Then: ' + esc(un[1].t) : 'The last one!') + '</span><span class="td">' + beads + td + ' of ' + P.goal + ' today</span></div>' + (td < P.goal && un.length > 1 ? '<button type="button" class="ezb" data-ez="1">😮‍💨 Tired? Show me the easiest lectures</button>' : '') + cards + '</section>';
   }
   function wireNext(el, keep, say) {
@@ -159,20 +168,22 @@ function seed(t) {
     q('data-eza', v => { ezAll = v === '1'; if (!ezAll) setTimeout(top, 0); });
     if (!SZ && !szT && el.querySelector('.ez')) { szT = 1; sizes().then(() => { if (SZ && el.isConnected && el.querySelector('.ez')) keep(() => { }); }); }
     el.querySelectorAll('[data-mid]').forEach(b => { b.onclick = () => keep(() => { const L = tickMid(); say(L.length + ' midterm lectures ticked', L); }); });
-    q('data-nf', v => { if (v === '1') (window.GNTTrackMatch(rows, el.L)[fresh] || []).forEach(k => { if (window.GNTCards && (el.L.find(l => l.slug === k) || {}).fc) GNTCards.setAdded(k, true); }); fresh = null; });
+    q('data-nf', v => { if (v === '1') (window.GNTTrackMatch(SCHED, el.L)[fresh] || []).forEach(k => { if (window.GNTCards && (el.L.find(l => l.slug === k) || {}).fc) GNTCards.setAdded(k, true); }); fresh = null; });
   }
   let toastT = 0;
   /* Everyone starts with the midterm behind them: one tap ticks all of its lectures, and one takes it back. */
   const mid = () => rows.filter(r => r.m), midLeft = () => { const x = read().x; return mid().filter(r => !(x[r.id] || {}).s); };
   function tickMid() { const L = midLeft().map(r => r.id), v = read(), at = Date.now(); L.forEach(i => { v.x[i] = Object.assign({}, v.x[i], { s: 1, l: 0, at }); }); save(v); fresh = null; offer = null; return L; }
   const untick = L => { const v = read(), at = Date.now(); L.forEach(i => { v.x[i] = Object.assign({}, v.x[i], { s: 0, at }); }); save(v); };
-  function card(L) { fresh = null; return '<div id="tkhome">' + nextCard(window.GNTTrackMatch(rows, L), L, true) + '</div>'; }
+  // lectures that are not on the site yet but have a 445 teamwork file: {row id: file} (more.js); the page is drawn again when they are known
+  let TW45 = {}; const load45 = (L, again) => { if (window.GNTMore && GNTMore.twRows) GNTMore.twRows(L).then(o => { if (JSON.stringify(o) !== JSON.stringify(TW45)) { TW45 = o; again(); } }).catch(() => { }); };
+  function card(L) { fresh = null; return '<div id="tkhome">' + nextCard(window.GNTTrackMatch(SCHED, L), L, true) + '</div>'; }
   function wireHome(L) {   // the card changes in place, so the page never jumps
     const el = document.getElementById('tkhome'); if (!el) return; el.L = L;
-    const redraw = () => { el.innerHTML = nextCard(window.GNTTrackMatch(rows, L), L, true); wire(); }, gone = () => document.querySelectorAll('.tktoast').forEach(e => e.remove());
+    const redraw = () => { el.innerHTML = nextCard(window.GNTTrackMatch(SCHED, L), L, true); wire(); }, gone = () => document.querySelectorAll('.tktoast').forEach(e => e.remove());
     const say = (t, id, before) => { gone(); const d = document.createElement('div'); d.className = 'tktoast'; d.setAttribute('role', 'status'); d.innerHTML = '<span>' + t + '</span><button type="button">Undo</button>'; el.after(d); d.querySelector('button').onclick = () => { if (Array.isArray(id)) untick(id); else set(id, before); fresh = null; gone(); redraw(); }; clearTimeout(toastT); toastT = setTimeout(gone, 6000); };
     const wire = () => wireNext(el, f => { f(); redraw(); }, say);
-    wire();
+    wire(); load45(L, () => { if (el.isConnected) redraw(); });
   }
   /* A line of beads for the top of the home page: how far through the block you are, in the colours of what you studied. */
   function wave() {
@@ -230,14 +241,14 @@ function seed(t) {
       else if (up <= 5) { h = up + ' a day covers every lecture'; t = some; if (P.goal < up) set = up; }
       else { h = 'Take them one at a time, in this order'; t = some + ' If you can’t do them all, do each lecture’s Priority 1 questions: they hold what the doctors stressed and the past exams.'; }
     }
-    else { h = 'At ' + a1(p) + ' a day you finish on ' + full(end); t = free >= P.buf ? 'On track, with ' + (free ? pl(free, 'free day') : 'no free day') + ' before the exam on ' + full(P.exam) + '.' : free ? 'Before the exam, but with ' + free + ' of the ' + P.buf + ' free days you wanted. ' + a1(nd) + ' a day keeps them all.' : 'Just before the exam. ' + a1(nd) + ' a day keeps your ' + P.buf + ' free days.'; }
+    else { h = 'At ' + a1(p) + ' a day you finish on ' + full(end); t = free >= P.buf ? 'On track, with ' + (free ? pl(free, 'free day') + ' in total' : 'no free day') + ' before the exam on ' + full(P.exam) + (P.buf && free > P.buf ? ': the ' + P.buf + ' you keep free, and ' + (free - P.buf) + ' more.' : P.buf && free ? ', the ones you keep free.' : '.') : free ? 'Before the exam, but with ' + free + ' of the ' + P.buf + ' free days you wanted. ' + a1(nd) + ' a day keeps them all.' : 'Just before the exam. ' + a1(nd) + ' a day keeps your ' + P.buf + ' free days.'; }
     if (line) return !P.left || end && end < P.exam ? h : 'Your calendar and your pace';
     const td = P.today.length, beads = P.left && P.goal <= 6 && td <= 6 ? '<span class="tkbd">' + Array.from({ length: Math.max(P.goal, td) }, (_, i) => '<i' + (i < td ? ' style="background:' + hue(P.today[i].s) + '"' : ' class="o"') + '></i>').join('') + '</span>' : '';
     return '<div class="tkpl"><h2>' + h + '</h2><p>' + t + '</p>' + (set ? '<button type="button" class="tkset" data-set="' + set + '">Make ' + set + ' a day my goal</button>' : '') + (P.days > 0 ? calendar(P, p, end) : '')
       + '<div class="tkfx"><div><b>' + Math.max(0, P.days) + '</b><span>days left</span></div><div><b>' + (P.left && isFinite(P.need) && P.days > 0 ? a1(nd) : '–') + '</b><span>a day needed</span></div><div><b>' + (P.left ? td + ' of ' + P.goal : td) + '</b>' + (beads || '') + '<span>today</span></div></div>'
       + (!P.left ? '' : '<div class="tkby"><button type="button" data-by="own" aria-pressed="' + useOwn + '"' + (own ? '' : ' disabled') + '>My pace<b>' + (own ? a1(P.real) + ' a day' : 'after 3 days') + '</b></button><div class="g' + (useOwn ? '' : ' on') + '"><button type="button" data-d="-1" aria-label="Fewer lectures a day">−</button><button type="button" data-by="goal" aria-pressed="' + !useOwn + '">My goal<b>' + P.goal + ' a day</b></button><button type="button" data-d="1" aria-label="More lectures a day">+</button></div></div>')
       + '<details class="tkch" id="tkd1"><summary>Want to finish some days before the exam?</summary><p class="tkhow">' + (P.left && isFinite(P.need) && P.days > 0 ? 'To finish <b>' + (P.buf ? pl(P.buf, 'day') + ' before the exam' : 'right before the exam') + '</b>, study <b>' + pl2(nd) + ' a day</b> from today.' : 'Choose how many days you want free for revision.') + '</p>'
-      + '<div class="tkp"><span>Finish this many days early</span><button type="button" data-f="-1" aria-label="Fewer days">−</button><b>' + P.buf + '</b><button type="button" data-f="1" aria-label="More days">+</button></div>'
+      + '<div class="tkp"><span>Days to keep free before the exam<small>They are part of the free days shown above, not added to them.</small></span><button type="button" data-f="-1" aria-label="Fewer days">−</button><b>' + P.buf + '</b><button type="button" data-f="1" aria-label="More days">+</button></div>'
       + (P.left && isFinite(P.need) && P.days > 0 && Math.ceil(P.need - 1e-6) !== P.goal && Math.ceil(P.need - 1e-6) <= 12 ? '<button type="button" class="tkset" data-set="' + Math.ceil(P.need - 1e-6) + '">Make ' + Math.ceil(P.need - 1e-6) + ' a day my goal</button>' : '')
       + '<label class="tkp"><span>My exam is on</span><input type="date" id="tkex" value="' + (read().exam || D.exam) + '"></label>'
       + '<label class="tkp"><span>A day off every week</span><select id="tkoff"><option value="">None</option>' + WD.map((d, i) => '<option value="' + i + '"' + (P.off === i ? ' selected' : '') + '>' + d + '</option>').join('') + '</select></label></details></div>';
@@ -255,9 +266,9 @@ function seed(t) {
   function row(r, M, L, x) {
     const s = x[r.id] || {}, g = (M[r.id] || []).map(k => L.find(l => l.slug === k)).filter(Boolean), l = g[0], C = window.GNTCards;
     const fc = g.filter(k => k.fc), added = C && fc.length && fc.every(k => C.isAdded(k.slug)), n = fc.reduce((a, k) => a + k.fc, 0);
-    const kn = s.s && view === 'done' ? know(r, M) : null, wr = kn && kn.w && l && window.weakRows ? (weakRows([l]) || [])[0] : null, tx = '<b>' + esc(r.t) + '</b><span><em style="--h:' + hue(r.s) + '">' + esc(r.s) + '</em>' + (kn ? '' : esc(r.d)) + '</span>' + (kn && kn.t ? '<span class="kn ' + kn.c + '">' + kn.t + '</span>' : kn ? '' : added ? '<span class="cd">Flashcards are in your review</span>' : !l ? '<span class="cd no">Not on the site yet</span>' : '');
+    const kn = s.s && view === 'done' ? know(r, M) : null, wr = kn && kn.w && l && window.weakRows ? (weakRows([l]) || [])[0] : null, tx = '<b>' + esc(r.t) + '</b><span><em style="--h:' + hue(r.s) + '">' + esc(r.s) + '</em>' + (kn ? '' : esc(r.d)) + '</span>' + (kn && kn.t ? '<span class="kn ' + kn.c + '">' + kn.t + '</span>' : kn ? '' : added ? '<span class="cd">Flashcards are in your review</span>' : !l ? TW45[r.id] ? '<span class="cd">Notes not here yet. Read the 445 teamwork ›</span>' : '<span class="cd no">Not on the site yet</span>' : '');
     return '<div class="tkr' + (s.s ? ' on' : '') + '" data-id="' + r.id + '" style="--h:' + hue(r.s) + '"><button type="button" class="tkc" role="checkbox" aria-checked="' + !!s.s + '" aria-label="Studied: ' + esc(r.t) + '"><i>' + (s.s ? '✓' : '') + '</i></button>'
-      + (l ? '<a class="tkt" href="#/' + l.slug + '">' + tx + '</a>' : '<span class="tkt">' + tx + '</span>')
+      + (l ? '<a class="tkt" href="#/' + l.slug + '">' + tx + '</a>' : TW45[r.id] ? '<a class="tkt" href="#/teamwork/' + TW45[r.id] + '">' + tx + '</a>' : '<span class="tkt">' + tx + '</span>')
       + (kn && l ? '<a class="tkpr" href="#/' + l.slug + (kn.w ? wr && !wr.mc && wr.sq ? '/s-mistakes' : '/mistakes' : '') + '" aria-label="' + (kn.w ? 'Fix' : 'Practise') + ': ' + esc(r.t) + '">' + (kn.w ? 'Fix' : 'Practise') + '</a>' : '') + (s.s ? '' : s.l ? '<button type="button" class="tkw back">Bring back</button>' : '<button type="button" class="tkw" title="Later" aria-label="Later: ' + esc(r.t) + '">' + CLOCK + '</button>')
       + (offer === r.id && n && !added ? '<div class="tko"><span>Add its ' + n + ' flashcards to your daily review?</span><button type="button" class="y">Add</button><button type="button" class="n">Not now</button></div>' : '') + '</div>';
   }
@@ -268,38 +279,40 @@ function seed(t) {
   }
   const PAGE = 8, wide = () => !!(window.GNTWide && GNTWide.is());
   function list(M, L) {
-    const x = read().x, on = r => (x[r.id] || {}).s, lt = r => (x[r.id] || {}).l;
+    sortRows(); const x = read().x, on = r => (x[r.id] || {}).s, lt = r => (x[r.id] || {}).l, tp = byTopic() && !subject && view === 'todo';
     const F = { todo: r => !on(r) && !lt(r) || on(r) && stay.has(r.id), done: on, later: r => lt(r) && !on(r) }[view], R0 = rows.filter(r => (!subject || r.s === subject) && F(r)), R = view === 'done' ? newest(R0) : R0;
     if (!R.length) return '<div class="tke">' + (view === 'todo' ? '<b>Nothing left here 🎉</b>' + (rows.some(r => (!subject || r.s === subject) && lt(r) && !on(r)) ? 'What you set aside is under Later.' : subject ? 'You’ve studied all of ' + esc(subject) + '.' : 'You’ve studied every lecture.') : view === 'later' ? '<b>Nothing set aside</b>Tap Later on a lecture to leave it for another day.' : '<b>Nothing ticked yet</b>Tap the circle next to a lecture once you’ve studied it.') + '</div>';
     const tip = view === 'done' && R.length > 1 ? '<p class="tktip">The last one you studied comes first.</p>' : '';
     const pg = wide() ? 2 * PAGE + 4 : PAGE, show = more || R.length <= pg + 2 ? R : R.slice(0, pg);
     const U = R.filter(r => !on(r)), ml = midLeft().length;   // several at once
     const many = view !== 'todo' ? '' : subject && U.length > 1 ? '<button type="button" class="tkmany" data-many="s">✓ Tick all ' + U.length + ' in ' + esc(subject) + '</button>' : !subject && ml && ml < mid().length ? '<button type="button" class="tkmany" data-many="m">✓ Tick the other ' + pl(ml, 'midterm lecture') + '</button>' : '';
-    return many + tip + '<div class="tkrows">' + show.map(r => row(r, M, L, x)).join('') + '</div>' + (show.length < R.length ? '<button type="button" id="tkm">Show ' + (R.length - show.length) + ' more</button>' : '');
+    let g = ''; const lines = show.map(r => { const G = tp ? topic(r) : '', A = G && G !== g ? rows.filter(y => topic(y) === G) : null; if (A) g = G; return (A ? '</div><h3 class="tkg">' + esc(G) + '<span>' + A.filter(on).length + ' of ' + A.length + '</span></h3>' + (NOTE[G] ? '<p class="tkgn">' + NOTE[G] + '</p>' : '') + '<div class="tkrows">' : '') + row(r, M, L, x); }).join('');
+    return many + tip + '<div class="tkrows">' + lines + '</div>' + (show.length < R.length ? '<button type="button" id="tkm">Show ' + (R.length - show.length) + ' more</button>' : '');
   }
   function small(items, x) {
     return items.map(r => { const s = x[r.id] || {}, n = r.id[0] === 'c' ? 2 : 1, have = n === 2 ? s.p || 0 : s.s ? 1 : 0;
       return '<div class="tkr sm' + (have >= n ? ' on' : '') + '"><span class="tkt"><b>' + esc(r.t) + '</b>' + (r.s ? '<span>' + esc(r.s) + '</span>' : '') + '</span>' + Array.from({ length: n }, (_, i) => '<button type="button" class="tks' + (have > i ? ' on' : '') + '" data-id="' + r.id + '" data-i="' + (i + 1) + '" role="checkbox" aria-checked="' + (have > i) + '" aria-label="' + esc(r.t) + (n === 2 ? ', practice ' + (i + 1) : '') + '">' + (have > i ? '✓' : n === 2 ? i + 1 : '') + '</button>').join('') + '</div>'; }).join('');
   }
-  function rings(x) {   // a subject: how much of it is studied, and a filter for the list
-    const by = {}; rows.forEach(r => { const o = by[r.s] = by[r.s] || [0, 0]; o[1]++; if ((x[r.id] || {}).s) o[0]++; });
+  function rings(x, on, R) { if (on === undefined) on = subject; R = R || rows;   // a subject: how much of it is studied, and a filter for the list
+    const by = {}; R.forEach(r => { const o = by[r.s] = by[r.s] || [0, 0]; o[1]++; if ((x[r.id] || {}).s) o[0]++; });
     return Object.keys(by).sort((a, b) => by[b][1] - by[a][1] || (a < b ? -1 : 1)).map(s => { const [h, n] = by[s];
-      return '<button type="button" class="tkq' + (subject === s ? ' on' : '') + '" data-s="' + esc(s) + '" aria-pressed="' + (subject === s) + '" aria-label="' + esc(s) + ', ' + h + ' of ' + n + ' studied" style="--h:' + hue(s) + '"><span class="o"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/>' + (h ? '<circle class="v" cx="30" cy="30" r="27" pathLength="100" stroke-dasharray="' + (h === n ? '100 0' : (100 * h / n).toFixed(1) + ' 100') + '"/>' : '') + '</svg><em>' + icon(s) + '</em></span><b>' + esc(s === 'Family Medicine' ? 'Family Med' : s) + '</b><span>' + (h === n ? 'All done' : h + ' of ' + n) + '</span></button>'; }).join('');
+      return '<button type="button" class="tkq' + (on === s ? ' on' : '') + '" data-s="' + esc(s) + '" aria-pressed="' + (on === s) + '" aria-label="' + esc(s) + ', ' + h + ' of ' + n + ' studied" style="--h:' + hue(s) + '"><span class="o"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/>' + (h ? '<circle class="v" cx="30" cy="30" r="27" pathLength="100" stroke-dasharray="' + (h === n ? '100 0' : (100 * h / n).toFixed(1) + ' 100') + '"/>' : '') + '</svg><em>' + icon(s) + '</em></span><b>' + esc(s === 'Family Medicine' ? 'Family Med' : s) + '</b><span>' + (h === n ? 'All done' : h + ' of ' + n) + '</span></button>'; }).join('');
   }
   async function page(app, L) {
     stay.clear(); stay.asked = ''; subject = ''; more = false; offer = null; view = counts().studied && !next() && !counts().left ? 'done' : 'todo'; by = ''; said = null; sel = null; all = false; fresh = null;
-    let pane = 'list'; const M = window.GNTTrackMatch(rows, L), draw = () => {
+    let pane = 'list'; const M = window.GNTTrackMatch(SCHED, L), draw = () => {
       const v = read(), x = v.x, c = counts(), nx = next(), old = app.querySelector('.tkqs'), slid = old ? old.scrollLeft : 0;
       const inS = r => !subject || r.s === subject, num = f => rows.filter(r => inS(r) && f(x[r.id] || {})).length;
       const tab = (k, t, n) => '<button type="button" role="tab" aria-selected="' + (view === k) + '" data-v="' + k + '">' + t + '<i>' + n + '</i></button>';
       const open = [...app.querySelectorAll('details[open]')].map(d => d.id);
       const head = !c.studied ? 'Tick what you’ve studied to see your plan' : !c.left ? 'You studied the whole block 🎉' : c.studied >= c.left ? c.studied + ' studied, ' + c.left + ' to go' : c.studied + ' studied, ' + c.left + ' to go';
       const plan1 = c.studied && pane === 'plan', sw = !c.studied ? '' : '<div class="tkpn" role="tablist">' + [['list', 'Lectures'], ['plan', 'My plan']].map(([k, t]) => '<button type="button" role="tab" data-pn="' + k + '" aria-selected="' + (pane === k) + '">' + t + '</button>').join('') + '</div>';
-      app.innerHTML = '<a class="back" href="#/">‹ Home</a>'
+      app.innerHTML = '<a class="back" href="#/">‹ Home</a>' + (window.GNTMore ? GNTMore.sheetTabs('') : '')
         + '<section class="tkcard"><h1>My lectures</h1><p>' + head + '</p>' + sw + (c.studied ? '' : '<div class="tkmid" id="tkmid"><button type="button" class="go" data-mid="1">I studied all ' + mid().length + ' midterm lectures</button><span>Or tick them one by one below.</span></div>') + '<div id="tknx">' + (c.studied && !plan1 ? nextCard(M, L, false) : '') + '</div>' + (plan1 || !c.studied ? gut(x, nx, app.clientWidth > 600) : '') + (plan1 ? paceHtml() : c.studied ? '<button type="button" class="tkgo" data-pn="plan"><span>' + paceHtml(true) + '</span><b>See my plan ›</b></button>' : '') + '</section>'
         + (v.sheet ? '<div class="tkn"><span>Your ticks came over from your tracking sheet. From now on, tick here.</span><button type="button" id="tkx" aria-label="Close">✕</button></div>' : '')
         + (plan1 ? '' : '<h2 class="tkh2">Subjects</h2><div class="tkqs">' + rings(x) + '</div>'
         + '<h2 class="tkh2">' + (subject ? esc(subject) + '<button type="button" id="tkall">Show all subjects</button>' : 'Lectures') + '</h2><div class="tkf" role="tablist">' + tab('todo', 'To study', num(s => !s.s && !s.l)) + tab('done', 'Studied', num(s => s.s)) + tab('later', 'Later', num(s => s.l && !s.s)) + '</div>'
+
         + '<div id="tkl">' + list(M, L) + '</div>'
         + '<div class="tkds"><details class="tkd" id="tkd2"><summary>Practicals<i>' + D.prac.filter(r => (x[r.id] || {}).s).length + ' of ' + D.prac.length + '</i></summary>' + small(D.prac, x) + '</details>'
         + '<details class="tkd" id="tkd3"><summary>Clinical sessions<i>' + D.clin.filter(r => (x[r.id] || {}).p >= 2).length + ' of ' + D.clin.length + '</i></summary><p>Practise each one twice.</p>' + small(D.clin, x) + '</details></div>')
@@ -307,7 +320,7 @@ function seed(t) {
         + (plan1 ? '' : addBar(M, L)) + (said ? '<div class="tktoast" role="status"><span>' + said.t + '</span><button type="button" id="tkun">Undo</button></div>' : '');
       if (wide()) {   // two columns: what to study and the plan at the right, the lectures at the left
         const w = document.createElement('div'), A = document.createElement('div'), B = document.createElement('div'), K = [...app.children].slice(1); w.className = 'wcols tkw2' + (plan1 ? ' pl1' : ''); A.className = 'wl'; B.className = 'wr';
-        K.filter(e => !e.matches('.tktoast,.tkadd')).forEach(e => ((plan1 ? e.matches('.tkfoot,.tkn') : e.matches('.tkcard,.tkds,.tkfoot,.tkn')) ? B : A).appendChild(e)); app.children[0].after(w); if (plan1) w.append(A, B); else w.append(B, A); }
+        K.filter(e => !e.matches('.tktoast,.tkadd,.shsw')).forEach(e => ((plan1 ? e.matches('.tkfoot,.tkn') : e.matches('.tkcard,.tkds,.tkfoot,.tkn')) ? B : A).appendChild(e)); (app.querySelector('.shsw') || app.children[0]).after(w); if (plan1) w.append(A, B); else w.append(B, A); }
       open.forEach(i => { const d = document.getElementById(i); if (d) d.open = true; });
       const qs = app.querySelector('.tkqs'); if (qs) qs.scrollLeft = slid; popped = null;
       wire();
@@ -346,7 +359,7 @@ q('[data-nl]', b => keep(() => later(b.dataset.nl)));
       q('#tkcw', () => keep(() => { all = true; }));
       const d = document.getElementById('tkex'); if (d) d.onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test(d.value)) keep(() => opt({ exam: d.value })); };
     };
-    draw();
+    draw(); load45(L, () => { if (document.getElementById('tknx')) keep(() => { }); });
   }
   function lectureTick(box, slug, L) {   // on a lecture's own page
     const R = rowOf(slug, L); if (!box || !R.length) return;
@@ -432,7 +445,7 @@ q('[data-nl]', b => keep(() => later(b.dataset.nl)));
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: cssKnow }));
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
   // the site's lectures that this person ticked as studied
-  const studied = L => { const M = window.GNTTrackMatch(rows, L), x = read().x, o = new Set(); rows.forEach(r => { if ((x[r.id] || {}).s) (M[r.id] || []).forEach(k => o.add(k)); }); return L.filter(l => o.has(l.slug)).map(l => l.slug); };
-  const doctors = L => { const M = window.GNTTrackMatch(rows, L), o = {}; rows.forEach(r => (M[r.id] || []).forEach(k => { if (!(o[k] || '').includes(r.d)) o[k] = (o[k] ? o[k] + ', ' : '') + r.d; })); return o; };   // {slug: who gave it}, for the search
-  return { rows, studied, doctors, page, card, wireHome, wave, hue, lectureTick, seed, counts, read };
+  const studied = L => { const M = window.GNTTrackMatch(SCHED, L), x = read().x, o = new Set(); rows.forEach(r => { if ((x[r.id] || {}).s) (M[r.id] || []).forEach(k => o.add(k)); }); return L.filter(l => o.has(l.slug)).map(l => l.slug); };
+  const doctors = L => { const M = window.GNTTrackMatch(SCHED, L), o = {}; rows.forEach(r => (M[r.id] || []).forEach(k => { if (!(o[k] || '').includes(r.d)) o[k] = (o[k] ? o[k] + ', ' : '') + r.d; })); return o; };   // {slug: who gave it}, for the search
+  return { rows, rings, ordered, topic, note: g => NOTE[g] || '', studied, doctors, page, card, wireHome, wave, hue, lectureTick, seed, counts, read };
 })();

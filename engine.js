@@ -298,8 +298,8 @@ window.runQuiz = function (D, root, hooks) {
         c.appendChild(h('div', { cls: 'muted', style: 'margin-top:4px' }, ['Answer it in your head or out loud, then check the model answer.']));
         c.appendChild(btn('Show model answer', () => { x.shown = true; draw(false); if (window.GNTMove) GNTMove.open([root.querySelector('.fb.plain')], 280); }, { cls: 'primary wide', style: 'margin-top:14px' }));
       } else {
-        const fb = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, ['Model answer'])]);
-        answerInto(fb, x.b);
+        const fb = h('div', { cls: 'fb plain' }, [h('div', { cls: 'fbt' }, [window.GNTGift && GNTGift.has(x.id) ? 'Full-mark answer' : 'Model answer'])]);
+        answerInto(fb, window.GNTGift ? GNTGift.full(x.id, x.b) : x.b); { const ga = window.GNTGift && GNTGift.node(x.id); if (ga) fb.appendChild(ga); }
         const nl = notesLink(x); if (nl) fb.appendChild(nl);
         c.appendChild(fb);
         if (x.rate) c.appendChild(h('div', { cls: 'rate' }, [h('div', { cls: 'muted' }, ['How did you do?']), rateButtons(x)]));

@@ -250,7 +250,7 @@ window.GNTMock = (function () {
     const cfg = await getJSON('mock.json'), F = await conf(), units = await loadPool(cfg, modeOf(mode)), seen = seenOf(modeOf(mode)), side = { mid: new Set(), fin: new Set() }, stems = new Set();
     Object.values(units).forEach(u => u.tiers.flat().forEach(x => { const t = norm(x.q); if (!stems.has(t) || side[u.part].has(x.id)) { stems.add(t); side[u.part].add(x.id); } }));
     const fresh = p => [...side[p]].filter(i => !seen[i]).length, total = side.mid.size + side.fin.size, a = fresh('mid'), b = fresh('fin');
-    return { total, seen: total - a - b, n: F.questions, minutes: F.minutes, more: Math.min(Math.floor(a / F.fromMidterm), Math.floor(b / (F.questions - F.fromMidterm))), mid: side.mid.size, fin: side.fin.size };
+    return { total, seen: total - a - b, n: F.questions, minutes: F.minutes, more: Math.min(Math.floor(a / F.fromMidterm), Math.floor(b / (F.questions - F.fromMidterm))), mid: side.mid.size, fin: side.fin.size, all: Math.max(Math.ceil(a / F.fromMidterm), Math.ceil(b / (F.questions - F.fromMidterm))), fresh: { mid: a, fin: b }, per: { mid: F.fromMidterm, fin: F.questions - F.fromMidterm } };
   }
 
   // ---- running ---------------------------------------------------------------------
