@@ -6,7 +6,8 @@
   "mcq": 58,
   "cards": 13,
   "gift": 18,
-  "fc": 39
+  "fc": 39,
+  "pq": [38, 9, 18, 0]
  },
  {
   "slug": "anatomy-l2",
@@ -15,7 +16,8 @@
   "mcq": 57,
   "cards": 13,
   "gift": 19,
-  "fc": 45
+  "fc": 45,
+  "pq": [36, 8, 18, 1]
  },
  {
   "slug": "anatomy-l3",
@@ -24,7 +26,8 @@
   "mcq": 60,
   "cards": 12,
   "gift": 12,
-  "fc": 30
+  "fc": 30,
+  "pq": [29, 3, 12, 0]
  },
  {
   "slug": "anatomy-l4",
@@ -33,7 +36,8 @@
   "mcq": 51,
   "cards": 19,
   "gift": 19,
-  "fc": 36
+  "fc": 36,
+  "pq": [25, 14, 14, 5]
  },
  {
   "slug": "anatomy-l5",
@@ -42,7 +46,8 @@
   "mcq": 48,
   "cards": 15,
   "gift": 20,
-  "fc": 38
+  "fc": 38,
+  "pq": [21, 7, 17, 3]
  },
  {
   "slug": "anatomy-l6",
@@ -51,7 +56,8 @@
   "mcq": 55,
   "cards": 14,
   "gift": 7,
-  "fc": 39
+  "fc": 39,
+  "pq": [20, 6, 7, 0]
  },
  {
   "slug": "anatomy-l7",
@@ -60,7 +66,8 @@
   "mcq": 53,
   "cards": 13,
   "gift": 14,
-  "fc": 32
+  "fc": 32,
+  "pq": [25, 6, 13, 1]
  },
  {
   "slug": "anatomy-l8",
@@ -69,7 +76,8 @@
   "mcq": 60,
   "cards": 16,
   "gift": 16,
-  "fc": 47
+  "fc": 47,
+  "pq": [29, 8, 13, 3]
  },
  {
   "slug": "biochemistry-l1",
@@ -78,7 +86,8 @@
   "mcq": 44,
   "cards": 12,
   "gift": 8,
-  "fc": 25
+  "fc": 25,
+  "pq": [27, 9, 8, 0]
  },
  {
   "slug": "biochemistry-l2",
@@ -87,7 +96,8 @@
   "mcq": 52,
   "cards": 11,
   "gift": 14,
-  "fc": 19
+  "fc": 19,
+  "pq": [33, 6, 14, 0]
  },
  {
   "slug": "biochemistry-l3",
@@ -96,7 +106,8 @@
   "mcq": 64,
   "cards": 13,
   "gift": 22,
-  "fc": 37
+  "fc": 37,
+  "pq": [37, 7, 19, 3]
  },
  {
   "slug": "biochemistry-l4",
@@ -105,7 +116,8 @@
   "mcq": 48,
   "cards": 13,
   "gift": 18,
-  "fc": 35
+  "fc": 35,
+  "pq": [25, 6, 18, 0]
  },
  {
   "slug": "biochemistry-l5",
@@ -114,7 +126,8 @@
   "mcq": 49,
   "cards": 12,
   "gift": 14,
-  "fc": 33
+  "fc": 33,
+  "pq": [28, 6, 14, 0]
  },
  {
   "slug": "biochemistry-l6",
@@ -123,7 +136,8 @@
   "mcq": 59,
   "cards": 18,
   "gift": 27,
-  "fc": 33
+  "fc": 33,
+  "pq": [35, 12, 19, 8]
  },
  {
   "slug": "biochemistry-l7",
@@ -132,7 +146,8 @@
   "mcq": 67,
   "cards": 12,
   "gift": 18,
-  "fc": 41
+  "fc": 41,
+  "pq": [48, 9, 17, 1]
  },
  {
   "slug": "biochemistry-l8",
@@ -141,7 +156,8 @@
   "mcq": 61,
   "cards": 15,
   "gift": 12,
-  "fc": 47
+  "fc": 47,
+  "pq": [35, 11, 10, 2]
  },
  {
   "slug": "biochemistry-l9",
@@ -150,7 +166,8 @@
   "mcq": 40,
   "cards": 9,
   "gift": 13,
-  "fc": 26
+  "fc": 26,
+  "pq": [27, 5, 12, 1]
  },
  {
   "slug": "biochemistry-l10",
@@ -159,7 +176,8 @@
   "mcq": 69,
   "cards": 13,
   "gift": 14,
-  "fc": 40
+  "fc": 40,
+  "pq": [25, 4, 13, 1]
  },
  {
   "slug": "biochemistry-l11",
@@ -168,7 +186,8 @@
   "mcq": 50,
   "cards": 20,
   "gift": 22,
-  "fc": 24
+  "fc": 24,
+  "pq": [13, 12, 13, 9]
  },
  {
   "slug": "biochemistry-l12",
@@ -178,7 +197,8 @@
   "cards": 14,
   "gift": 17,
   "fc": 39,
-  "h": 3.5
+  "h": 3.5,
+  "pq": [55, 8, 17, 0]
  },
  {
   "slug": "biochemistry-rev1-l2-l3-l7-l8",
@@ -193,7 +213,8 @@
    "biochemistry-l3",
    "biochemistry-l7",
    "biochemistry-l8"
-  ]
+  ],
+  "pq": [74, 21, 50, 6]
  },
  {
   "slug": "embryology-l1",
@@ -202,7 +223,8 @@
   "mcq": 56,
   "cards": 13,
   "gift": 15,
-  "fc": 31
+  "fc": 31,
+  "pq": [32, 7, 15, 0]
  },
  {
   "slug": "family-medicine-l1",
@@ -211,7 +233,8 @@
   "mcq": 58,
   "cards": 12,
   "gift": 10,
-  "fc": 38
+  "fc": 38,
+  "pq": [35, 4, 10, 0]
  },
  {
   "slug": "haematology-l1",
@@ -220,7 +243,8 @@
   "mcq": 74,
   "cards": 14,
   "gift": 25,
-  "fc": 48
+  "fc": 48,
+  "pq": [39, 7, 25, 0]
  },
  {
   "slug": "haematology-l2",
@@ -229,7 +253,8 @@
   "mcq": 60,
   "cards": 12,
   "gift": 13,
-  "fc": 36
+  "fc": 36,
+  "pq": [36, 7, 13, 0]
  },
  {
   "slug": "haematology-l3",
@@ -238,7 +263,8 @@
   "mcq": 60,
   "cards": 11,
   "gift": 10,
-  "fc": 35
+  "fc": 35,
+  "pq": [32, 7, 10, 0]
  },
  {
   "slug": "haematology-l4",
@@ -247,7 +273,8 @@
   "mcq": 69,
   "cards": 13,
   "gift": 20,
-  "fc": 47
+  "fc": 47,
+  "pq": [42, 8, 20, 0]
  },
  {
   "slug": "haematology-l5",
@@ -256,7 +283,8 @@
   "mcq": 63,
   "cards": 13,
   "gift": 19,
-  "fc": 30
+  "fc": 30,
+  "pq": [21, 1, 19, 0]
  },
  {
   "slug": "haematology-l6",
@@ -265,7 +293,8 @@
   "mcq": 54,
   "cards": 13,
   "gift": 13,
-  "fc": 30
+  "fc": 30,
+  "pq": [23, 4, 13, 0]
  },
  {
   "slug": "haematology-l7",
@@ -274,7 +303,8 @@
   "mcq": 69,
   "cards": 12,
   "gift": 20,
-  "fc": 44
+  "fc": 44,
+  "pq": [34, 7, 20, 0]
  },
  {
   "slug": "haematology-l8",
@@ -283,7 +313,8 @@
   "mcq": 45,
   "cards": 11,
   "gift": 5,
-  "fc": 24
+  "fc": 24,
+  "pq": [24, 7, 5, 0]
  },
  {
   "slug": "haematology-l9",
@@ -292,7 +323,8 @@
   "mcq": 79,
   "cards": 13,
   "gift": 25,
-  "fc": 38
+  "fc": 38,
+  "pq": [49, 8, 25, 0]
  },
  {
   "slug": "haematology-rev1-l2",
@@ -306,7 +338,8 @@
    "haematology-l2",
    "haematology-l4",
    "haematology-l8"
-  ]
+  ],
+  "pq": [39, 7, 13, 0]
  },
  {
   "slug": "histology-l1",
@@ -315,7 +348,8 @@
   "mcq": 46,
   "cards": 12,
   "gift": 8,
-  "fc": 26
+  "fc": 26,
+  "pq": [20, 5, 8, 0]
  },
  {
   "slug": "histology-l2",
@@ -324,7 +358,8 @@
   "mcq": 56,
   "cards": 13,
   "gift": 12,
-  "fc": 35
+  "fc": 35,
+  "pq": [27, 6, 12, 0]
  },
  {
   "slug": "histology-l3",
@@ -333,7 +368,8 @@
   "mcq": 62,
   "cards": 12,
   "gift": 8,
-  "fc": 29
+  "fc": 29,
+  "pq": [26, 5, 8, 0]
  },
  {
   "slug": "histology-l4",
@@ -342,7 +378,8 @@
   "mcq": 53,
   "cards": 12,
   "gift": 7,
-  "fc": 36
+  "fc": 36,
+  "pq": [27, 7, 7, 0]
  },
  {
   "slug": "histology-l5",
@@ -351,7 +388,8 @@
   "mcq": 42,
   "cards": 10,
   "gift": 3,
-  "fc": 24
+  "fc": 24,
+  "pq": [15, 5, 3, 0]
  },
  {
   "slug": "histology-l6",
@@ -360,7 +398,8 @@
   "mcq": 50,
   "cards": 12,
   "gift": 10,
-  "fc": 36
+  "fc": 36,
+  "pq": [21, 7, 10, 0]
  },
  {
   "slug": "medicine-l1",
@@ -369,7 +408,8 @@
   "mcq": 42,
   "cards": 11,
   "gift": 5,
-  "fc": 26
+  "fc": 26,
+  "pq": [19, 8, 5, 0]
  },
  {
   "slug": "medicine-l2",
@@ -378,7 +418,8 @@
   "mcq": 58,
   "cards": 13,
   "gift": 4,
-  "fc": 34
+  "fc": 34,
+  "pq": [21, 6, 4, 0]
  },
  {
   "slug": "microbiology-l1",
@@ -387,7 +428,8 @@
   "mcq": 63,
   "cards": 12,
   "gift": 16,
-  "fc": 32
+  "fc": 32,
+  "pq": [30, 5, 16, 0]
  },
  {
   "slug": "microbiology-l2",
@@ -396,7 +438,8 @@
   "mcq": 60,
   "cards": 19,
   "gift": 24,
-  "fc": 48
+  "fc": 48,
+  "pq": [36, 13, 18, 6]
  },
  {
   "slug": "microbiology-l3",
@@ -405,7 +448,8 @@
   "mcq": 64,
   "cards": 20,
   "gift": 28,
-  "fc": 30
+  "fc": 30,
+  "pq": [35, 14, 19, 9]
  },
  {
   "slug": "microbiology-l4",
@@ -414,7 +458,8 @@
   "mcq": 51,
   "cards": 12,
   "gift": 8,
-  "fc": 41
+  "fc": 41,
+  "pq": [21, 5, 8, 0]
  },
  {
   "slug": "microbiology-l5",
@@ -423,7 +468,8 @@
   "mcq": 52,
   "cards": 12,
   "gift": 10,
-  "fc": 24
+  "fc": 24,
+  "pq": [29, 5, 10, 0]
  },
  {
   "slug": "microbiology-l6",
@@ -432,7 +478,8 @@
   "mcq": 56,
   "cards": 12,
   "gift": 18,
-  "fc": 26
+  "fc": 26,
+  "pq": [37, 6, 18, 0]
  },
  {
   "slug": "microbiology-l7",
@@ -441,7 +488,8 @@
   "mcq": 75,
   "cards": 19,
   "gift": 23,
-  "fc": 45
+  "fc": 45,
+  "pq": [42, 12, 16, 7]
  },
  {
   "slug": "microbiology-l8",
@@ -450,7 +498,8 @@
   "mcq": 48,
   "cards": 15,
   "gift": 15,
-  "fc": 38
+  "fc": 38,
+  "pq": [21, 10, 10, 5]
  },
  {
   "slug": "microbiology-l9",
@@ -459,7 +508,8 @@
   "mcq": 38,
   "cards": 14,
   "gift": 16,
-  "fc": 23
+  "fc": 23,
+  "pq": [20, 10, 11, 5]
  },
  {
   "slug": "microbiology-l10",
@@ -468,7 +518,8 @@
   "mcq": 45,
   "cards": 14,
   "gift": 15,
-  "fc": 30
+  "fc": 30,
+  "pq": [29, 10, 11, 4]
  },
  {
   "slug": "microbiology-l11",
@@ -477,7 +528,8 @@
   "mcq": 68,
   "cards": 20,
   "gift": 21,
-  "fc": 48
+  "fc": 48,
+  "pq": [46, 16, 14, 7]
  },
  {
   "slug": "microbiology-l12",
@@ -486,7 +538,8 @@
   "mcq": 65,
   "cards": 12,
   "gift": 18,
-  "fc": 32
+  "fc": 32,
+  "pq": [44, 8, 18, 0]
  },
  {
   "slug": "microbiology-l13",
@@ -495,7 +548,8 @@
   "mcq": 48,
   "cards": 12,
   "gift": 9,
-  "fc": 44
+  "fc": 44,
+  "pq": [31, 9, 9, 0]
  },
  {
   "slug": "pathology-l1-l2",
@@ -504,7 +558,8 @@
   "mcq": 90,
   "cards": 15,
   "gift": 46,
-  "fc": 46
+  "fc": 46,
+  "pq": [59, 9, 44, 2]
  },
  {
   "slug": "pathology-l3",
@@ -513,7 +568,8 @@
   "mcq": 65,
   "cards": 12,
   "gift": 20,
-  "fc": 34
+  "fc": 34,
+  "pq": [35, 5, 20, 0]
  },
  {
   "slug": "pathology-l4-l5",
@@ -522,7 +578,8 @@
   "mcq": 70,
   "cards": 13,
   "gift": 27,
-  "fc": 43
+  "fc": 43,
+  "pq": [44, 6, 27, 0]
  },
  {
   "slug": "pathology-l6-l7",
@@ -531,7 +588,8 @@
   "mcq": 69,
   "cards": 11,
   "gift": 21,
-  "fc": 26
+  "fc": 26,
+  "pq": [45, 4, 21, 0]
  },
  {
   "slug": "pathology-l8-l9",
@@ -540,7 +598,8 @@
   "mcq": 70,
   "cards": 13,
   "gift": 21,
-  "fc": 38
+  "fc": 38,
+  "pq": [52, 10, 21, 0]
  },
  {
   "slug": "pathology-l10-l11",
@@ -549,7 +608,8 @@
   "mcq": 77,
   "cards": 11,
   "gift": 31,
-  "fc": 37
+  "fc": 37,
+  "pq": [56, 7, 30, 1]
  },
  {
   "slug": "pathology-l12",
@@ -558,7 +618,8 @@
   "mcq": 45,
   "cards": 7,
   "gift": 16,
-  "fc": 29
+  "fc": 29,
+  "pq": [21, 4, 16, 0]
  },
  {
   "slug": "pathology-l13",
@@ -567,7 +628,8 @@
   "mcq": 59,
   "cards": 11,
   "gift": 19,
-  "fc": 26
+  "fc": 26,
+  "pq": [39, 5, 19, 0]
  },
  {
   "slug": "pathology-midterm-revision",
@@ -583,7 +645,8 @@
    "pathology-l6-l7",
    "pathology-l8-l9"
   ],
-  "fc": 7
+  "fc": 7,
+  "pq": [146, 21, 100, 1]
  },
  {
   "slug": "pharmacology-l1-l2",
@@ -592,7 +655,8 @@
   "mcq": 64,
   "cards": 18,
   "gift": 38,
-  "fc": 47
+  "fc": 47,
+  "pq": [33, 7, 33, 5]
  },
  {
   "slug": "pharmacology-l3",
@@ -601,7 +665,8 @@
   "mcq": 56,
   "cards": 12,
   "gift": 19,
-  "fc": 45
+  "fc": 45,
+  "pq": [34, 7, 17, 2]
  },
  {
   "slug": "pharmacology-l4",
@@ -610,7 +675,8 @@
   "mcq": 63,
   "cards": 15,
   "gift": 17,
-  "fc": 41
+  "fc": 41,
+  "pq": [28, 9, 13, 4]
  },
  {
   "slug": "pharmacology-l5",
@@ -619,7 +685,8 @@
   "mcq": 54,
   "cards": 16,
   "gift": 17,
-  "fc": 26
+  "fc": 26,
+  "pq": [23, 8, 13, 4]
  },
  {
   "slug": "pharmacology-l6",
@@ -628,7 +695,8 @@
   "mcq": 61,
   "cards": 20,
   "gift": 26,
-  "fc": 42
+  "fc": 42,
+  "pq": [33, 13, 18, 8]
  },
  {
   "slug": "pharmacology-l7",
@@ -637,7 +705,8 @@
   "mcq": 61,
   "cards": 19,
   "gift": 23,
-  "fc": 47
+  "fc": 47,
+  "pq": [35, 14, 17, 6]
  },
  {
   "slug": "pharmacology-l8",
@@ -647,7 +716,8 @@
   "cards": 17,
   "gift": 17,
   "fc": 45,
-  "h": 3.1
+  "h": 3.1,
+  "pq": [26, 13, 11, 6]
  },
  {
   "slug": "pharmacology-l9",
@@ -657,7 +727,8 @@
   "cards": 14,
   "gift": 19,
   "fc": 45,
-  "h": 3.4
+  "h": 3.4,
+  "pq": [29, 11, 15, 4]
  },
  {
   "slug": "pharmacology-l10",
@@ -667,7 +738,8 @@
   "cards": 14,
   "gift": 16,
   "fc": 25,
-  "h": 1.7
+  "h": 1.7,
+  "pq": [26, 7, 12, 4]
  },
  {
   "slug": "pharmacology-rev1-l1-l2",
@@ -679,7 +751,8 @@
   "rv": [
    "pharmacology-l1-l2"
   ],
-  "fc": 7
+  "fc": 7,
+  "pq": [48, 8, 34, 5]
  },
  {
   "slug": "physiology-l1",
@@ -688,7 +761,8 @@
   "mcq": 55,
   "cards": 14,
   "gift": 0,
-  "fc": 28
+  "fc": 28,
+  "pq": [16, 5, 0, 0]
  },
  {
   "slug": "physiology-l2",
@@ -697,7 +771,8 @@
   "mcq": 72,
   "cards": 13,
   "gift": 25,
-  "fc": 49
+  "fc": 49,
+  "pq": [50, 7, 25, 0]
  },
  {
   "slug": "physiology-l3",
@@ -706,7 +781,8 @@
   "mcq": 56,
   "cards": 15,
   "gift": 14,
-  "fc": 32
+  "fc": 32,
+  "pq": [26, 7, 11, 3]
  },
  {
   "slug": "physiology-l4",
@@ -715,7 +791,8 @@
   "mcq": 72,
   "cards": 16,
   "gift": 35,
-  "fc": 34
+  "fc": 34,
+  "pq": [34, 8, 28, 7]
  },
  {
   "slug": "physiology-l5",
@@ -724,7 +801,8 @@
   "mcq": 59,
   "cards": 17,
   "gift": 27,
-  "fc": 40
+  "fc": 40,
+  "pq": [29, 12, 20, 7]
  },
  {
   "slug": "physiology-l6",
@@ -733,7 +811,8 @@
   "mcq": 65,
   "cards": 14,
   "gift": 17,
-  "fc": 38
+  "fc": 38,
+  "pq": [30, 6, 15, 2]
  },
  {
   "slug": "physiology-l7",
@@ -742,7 +821,8 @@
   "mcq": 57,
   "cards": 14,
   "gift": 21,
-  "fc": 37
+  "fc": 37,
+  "pq": [39, 9, 17, 4]
  },
  {
   "slug": "physiology-l8",
@@ -751,7 +831,8 @@
   "mcq": 65,
   "cards": 23,
   "gift": 23,
-  "fc": 42
+  "fc": 42,
+  "pq": [40, 19, 12, 11]
  },
  {
   "slug": "physiology-l8-cont",
@@ -760,7 +841,8 @@
   "mcq": 30,
   "cards": 11,
   "gift": 6,
-  "fc": 22
+  "fc": 22,
+  "pq": [15, 8, 3, 3]
  },
  {
   "slug": "physiology-l9",
@@ -769,7 +851,8 @@
   "mcq": 63,
   "cards": 22,
   "gift": 31,
-  "fc": 38
+  "fc": 38,
+  "pq": [30, 18, 19, 12]
  },
  {
   "slug": "physiology-l10",
@@ -778,7 +861,8 @@
   "mcq": 61,
   "cards": 15,
   "gift": 18,
-  "fc": 25
+  "fc": 25,
+  "pq": [28, 9, 14, 4]
  },
  {
   "slug": "physiology-l11",
@@ -788,7 +872,8 @@
   "cards": 16,
   "gift": 18,
   "fc": 43,
-  "doc": "L.11 Reticuloendothelial system and function of the spleen + MID Revision (questions)"
+  "doc": "L.11 Reticuloendothelial system and function of the spleen + MID Revision (questions)",
+  "pq": [25, 14, 12, 6]
  },
  {
   "slug": "physiology-l12",
@@ -797,7 +882,8 @@
   "mcq": 67,
   "cards": 14,
   "gift": 18,
-  "fc": 31
+  "fc": 31,
+  "pq": [47, 9, 16, 2]
  },
  {
   "slug": "radiology-l1",
@@ -806,7 +892,8 @@
   "mcq": 77,
   "cards": 12,
   "gift": 18,
-  "fc": 38
+  "fc": 38,
+  "pq": [37, 7, 18, 0]
  },
  {
   "slug": "radiology-l2",
@@ -815,6 +902,7 @@
   "mcq": 61,
   "cards": 13,
   "gift": 10,
-  "fc": 31
+  "fc": 31,
+  "pq": [32, 8, 10, 0]
  }
 ]
