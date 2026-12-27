@@ -1,0 +1,300 @@
+/* the styles of before the redesign, in a layer: any new rule wins over them */
+@layer old{
+:root{--text-primary:#0F172A;--text-secondary:#5B6B7F;--surface:#F3F7F6;--surface-2:#FFFFFF;--border:#E3E9EE;--border-strong:#CBD5E1;--bg-neutral:#EEF2F5;--track:#E2E8F0;
+--border-success:#10B981;--bg-success:#ECFDF5;--text-success:#047857;--border-danger:#EF4444;--bg-danger:#FEF2F2;--text-danger:#B91C1C;--part:#F59E0B;
+--accent:#0F766E;--brand:#0F766E;--brand-2:#14B8A6;--accent-soft:#E6F6F3;--b-50:#F0FDFA;--b-60:#E0F2FE;--b-100:#CCFBF1;--b-110:#CFF5EC;--b-200:#99F6E4;--b-300:#5EEAD4;--b-700:#0E5F59;--b-800:#0B4F4A;--b-900:#0F2E2B;--b-950:#0C2533;--b-ink:#134E4A;--b-alt:#0E7490;--gift-bg:#FEF3C7;--gift-fg:#92400E;--shadow:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.06)}
+@media (prefers-color-scheme:dark){:root{--text-primary:#E6EDF3;--text-secondary:#93A4B8;--surface:#0A1018;--surface-2:#121B27;--border:#1F2B3A;--border-strong:#334155;--bg-neutral:#1A2533;--track:#223044;
+--border-success:#10B981;--bg-success:#062A22;--text-success:#34D399;--border-danger:#F87171;--bg-danger:#33111A;--text-danger:#FCA5A5;
+--accent:#2DD4BF;--accent-soft:#0F2E2B;--gift-bg:#3A2A0A;--gift-fg:#FCD34D;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--surface);color:var(--text-primary);font:16px/1.55 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+main{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text-primary);padding:10px 16px;min-height:46px;font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.ghost{background:transparent}
+button.wide{display:block;width:100%;margin:10px 0}
+button.link{border:0;background:none;color:var(--accent);padding:4px 6px;min-height:0;font-size:14px}
+.muted{font-size:13.5px;color:var(--text-secondary)}
+/* home */
+/* the Home Screen widget: a small drawing of it, one line, one button */
+
+
+
+
+.hs{margin:26px 2px 10px;font-size:19px;font-weight:800;letter-spacing:-.2px}
+.stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.stats span{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:13px}
+.stats b{font-weight:800}
+
+
+.search{width:100%;margin:16px 0 2px;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center;font:inherit;color:var(--text-primary);outline:none}
+.search:focus{border-color:var(--accent)}
+.subj{display:flex;align-items:center;gap:10px;margin:24px 2px 8px}
+.subj .se{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--accent-soft)}
+.subj b{font-size:17px;font-weight:800}.subj .cn{margin-left:auto;font-size:12.5px;color:var(--text-secondary)}
+
+.chev{color:var(--text-secondary);font-size:22px;line-height:1}
+/* lecture page */
+.back{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;color:var(--accent);text-decoration:none;font-size:14.5px;font-weight:700}
+.nums{display:flex;gap:8px}.nums div{flex:1;background:var(--bg-neutral);border-radius:12px;padding:8px 10px}
+.nums b{display:block;font-size:18px;font-weight:800}.nums span{font-size:12px;color:var(--text-secondary)}
+.sech{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-secondary);margin:22px 2px 6px}
+
+
+
+
+
+
+
+
+.mode{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin:9px 0;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);box-shadow:var(--shadow);font-weight:400}
+.mode .mi{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--bg-neutral)}
+.mode .tx{flex:1;min-width:0}.mode .tx b{display:block;font-size:16px;font-weight:800}
+.mode .tx span{display:block;font-size:13px;color:var(--text-secondary);line-height:1.4}
+.mode .tx i{font-style:normal;display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:var(--accent)}
+.mode.gift{border-color:#F59E0B66;background:linear-gradient(135deg,var(--surface-2),var(--gift-bg))}
+.mode.gift .mi{background:#FDE68A}
+.mode .tx .rec{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gift-fg);background:#FDE68A;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+@media (prefers-color-scheme:dark){.mode.gift .mi,.mode .tx .rec{background:#78350F}}
+/* flashcards: home row, lecture box, review, stats */
+.blank{display:inline-block;min-width:60px;border-bottom:2.5px solid var(--brand-2);margin:0 2px}
+/* the review's buttons keep one place at the bottom of the screen, whatever the length of the card */
+
+
+@media (prefers-color-scheme:dark){.cl .b{color:var(--b-300)!important}}
+.sched summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.sched summary::-webkit-details-marker{display:none}
+.sched summary .q::after{content:' ▾';color:var(--text-secondary)}.sched[open] summary .q::after{content:' ▴'}.sched summary .muted{font-size:12.5px}
+.sched .sf{display:flex;flex-direction:column;gap:6px;margin-top:14px}.sched .sf span{display:flex;flex-direction:column;gap:2px}.sched .sf b{font-size:14px}
+.sched .sf i{font-style:normal;font-size:12.5px;color:var(--text-secondary);line-height:1.4}
+.sched input,.sched select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-primary);min-height:44px;width:100%;box-sizing:border-box}
+.cl .row{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:8px 0}
+.cl .f{font-weight:600;line-height:1.45}.cl .b{margin-top:6px;color:var(--brand);font-weight:700;line-height:1.45}.cl .b ul{margin:0;padding-left:18px}.cl .w{font-size:13px;color:var(--text-secondary);margin-top:4px}
+/* subject chips (home) */
+.schips{position:sticky;top:var(--toph,52px);z-index:4;display:flex;gap:7px;overflow-x:auto;margin:-16px -16px 14px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.schips::-webkit-scrollbar{display:none}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:13.5px;font-weight:700;white-space:nowrap}
+.schips button:active{background:var(--accent-soft)}
+.schips .sca{display:none;position:sticky;z-index:2;flex:none;width:38px;min-height:36px;padding:0;border-radius:999px;font-size:18px;font-weight:800;color:var(--accent);background:var(--surface-2);box-shadow:0 0 0 8px var(--surface)}
+.schips .sca.l{left:0;box-shadow:0 0 0 8px var(--surface),-20px 0 0 8px var(--surface)}.schips .sca.r{right:0;margin-left:auto;box-shadow:0 0 0 8px var(--surface),20px 0 0 8px var(--surface)}
+@media (hover:hover) and (pointer:fine){.schips.ov .sca{display:inline-grid;place-items:center}.schips.ov.st .sca.l,.schips.ov.en .sca.r{visibility:hidden}}
+.mouse .schips.ov .sca{display:inline-grid;place-items:center}.mouse .schips.ov.st .sca.l,.mouse .schips.ov.en .sca.r{visibility:hidden}
+/* laptops, desktops and tablets held sideways: two columns */
+@media (min-width:1000px){
+  main{max-width:1220px}
+  .wcols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+  .wcols>.wl{min-width:0}
+  .wcols>.wr{position:sticky;top:calc(var(--toph,52px) + 70px);display:flex;flex-direction:column;gap:14px}
+  .lecw>.wr{top:calc(var(--toph,52px) + 16px)}
+  .wr .duo{display:flex;flex-direction:column;gap:14px;margin:0}
+  .wr .duo,.wr .weak{margin:0}
+  .wr .synccard,.wr .how,.wr .rec,.wr .duo2{margin:0}
+  .wr .sech{margin-top:0}
+  .wr .duo2{grid-template-columns:1fr}
+  .wr .tile{min-height:0}
+}
+/* MCQ / SAQ tabs */
+.tabs{display:flex;gap:4px;padding:4px;margin:18px 0 2px;border-radius:14px;background:var(--bg-neutral)}
+.tabs button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--text-secondary);font-weight:800;padding:8px}
+.tabs button.on{background:var(--surface-2);color:var(--text-primary);box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.tabs button.on{background:#33445A}}
+
+.mode.off{opacity:.55;box-shadow:none;cursor:default}
+.notesbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;padding:13px;border-radius:14px;border:1.5px dashed var(--border-strong);color:var(--accent);text-decoration:none;font-weight:700}.sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* mistakes are saved as they happen */
+/* rating a written answer from the bottom bar */
+
+
+
+
+/* lecture page: practice */
+.duo2 .tile{min-height:0;display:grid;grid-template-columns:auto 1fr;grid-auto-rows:auto;align-content:start;gap:4px 9px;padding:12px}.duo2 .tile .ic{width:30px;height:30px;border-radius:9px;font-size:16px}.duo2 .tile b{align-self:center}
+.duo2 .tile>:not(.ic):not(b){grid-column:1/-1}.duo2 .tile .go{align-self:end;margin-top:4px}.duo2 .tile{grid-template-rows:auto auto 1fr}.duo2 .tile .opt{justify-self:start;text-align:left}.duo2{margin-bottom:0!important}.duo2+#fcbox+.tabs,.duo2+.tabs{margin-top:14px}@media (max-width:999px){.sech.sl{display:none}.duo2{margin-top:12px}}
+.duo2 .tile .pb:has(i[style="width:0%"]){display:none}
+.rbar .tops{margin-left:auto;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;padding:8px}.rbar .tops+.cnt{margin-left:0}.lh2{display:flex;gap:14px}
+/* an SAQ exam's result: the mark, the questions, where the marks went, what next */
+/* the start pages of the exams: which one, how, start */
+.xpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}.xpk a{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:9px 6px;border-radius:16px;text-align:center;text-decoration:none;color:var(--text-primary);background:var(--surface-2);border:1.5px solid var(--border)}.xpk b{font-size:15px;font-weight:800;line-height:1.25}.xpk span{margin-top:3px;font-size:12.5px;line-height:1.3;color:var(--text-secondary)}.xpk a[aria-current]{border-color:var(--accent);background:var(--accent-soft)}.xpk a[aria-current] b{color:var(--accent)}
+.hist{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:6px 14px;margin:10px 0}
+.hist div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}.hist div:last-child{border-bottom:0}
+
+
+
+
+
+
+
+.synccard .cd{text-transform:none;letter-spacing:0;font-family:inherit;font-size:17px}
+
+
+
+.hist .hl{flex:1;display:flex;flex-direction:column;gap:2px}.hist .hl .muted{font-size:12px}
+
+
+
+
+
+
+
+
+.synccard{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:22px 0 0;box-shadow:var(--shadow)}
+.synccard .cd{font-size:18px;font-weight:800;letter-spacing:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.synccard .muted{font-size:13px;margin-top:6px}
+.synccard .lnk{background:none;border:0;padding:0;margin-top:8px;color:var(--accent);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+
+
+
+.scope{background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.scope h2{margin:0 0 2px;font-size:18px;font-weight:800}.scope .muted{font-size:13px}
+.scope button{margin-top:8px}
+.empty{text-align:center;padding:40px 10px;color:var(--text-secondary)}
+/* weak spots card (home) */
+/* per-lecture progress bars (lecture list) */
+
+.hdel{flex:none;border:0;background:none;color:var(--text-secondary);font-size:14px;padding:6px;min-height:0;cursor:pointer}.hdel.sure{color:#B91C1C;font-weight:800;font-size:12.5px}
+
+
+
+.leftover{background:#FFFBEB;border:1.5px solid #FCD34D;color:#78350F;border-radius:14px;padding:12px 13px;margin:12px 0;font-size:13.5px;line-height:1.45}
+.leftover .hb{display:flex;gap:8px;margin-top:9px}.leftover button{flex:1;min-height:0;padding:9px 8px;font-weight:800;font-size:13px;border-radius:10px;border:1.5px solid #F59E0B;background:#fff;color:#B45309}.leftover button.dd{background:#B45309;border-color:#B45309;color:#fff}
+@media (prefers-color-scheme:dark){.leftover{background:#2A1F08;border-color:#78350F;color:#FDE68A}.leftover button{background:#1F1608;color:#FCD34D}}
+.perf .ph{display:flex;align-items:center;gap:10px;font-size:14.5px}.perf .ph .pn{flex:1;font-weight:800}.perf .ph .pv{font-weight:800;flex:none}.perf .ph .pc{font-size:12.5px;color:var(--text-secondary);flex:none}
+/* Study settings: doctors' emphasis */
+
+
+.emsw{width:48px;height:30px;min-height:0;border-radius:999px;border:0;padding:3px;display:flex;align-items:center;justify-content:flex-end;flex:none;background:var(--brand)}
+.emsw span{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3)}
+.emsw[aria-checked="false"]{justify-content:flex-start;background:var(--border-strong)}
+/* Settings: the colour choice */
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.looks button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 6px 9px;border-radius:14px;font-size:13.5px;font-weight:700;border:1.5px solid var(--border);background:none;box-shadow:none}
+.looks button i{width:100%;max-width:74px;height:30px;border-radius:9px;display:block}.looks button[aria-checked=true]{border:2.5px solid var(--accent);padding:10px 5px 8px}
+/* rows that lead to a part of the site */
+
+
+
+
+
+/* --menuh: how much of the bottom the menu takes (0 without it); --safeb: the phone's own bar, where no menu covers it */
+:root{--menuh:0px;--safeb:env(safe-area-inset-bottom)}
+/* the menu: at the bottom on phones, in the top bar on wide screens */
+@media (max-width:999px){
+  
+  html:has(:is(input,textarea):focus:not([type=checkbox]):not([type=radio]):not([type=date])){--menuh:0px;--safeb:env(safe-area-inset-bottom)}
+     /* back a moment after typing: at once, it would slide under the finger and swallow the tap on a button there (Create account) */
+}.sqs{margin:0;font-size:15.5px;font-weight:700;line-height:1.45}
+.sxlc{display:flex;align-items:center;gap:12px;min-height:56px;margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--surface-2)}.sxlc .tx{flex:1;min-width:0}.sxlc .tx b,.sxlc .tx span{display:block}.sxlc .tx b{font-size:15.5px}.sxlc .tx span{font-size:14px;line-height:1.4;color:var(--text-secondary)}
+.small{min-height:44px;font-weight:700}
+.wt{margin:2px 0 0;font-size:14px;font-weight:700;color:var(--text-secondary)}
+.pk{display:flex;flex-wrap:wrap;gap:7px}.pk button{min-height:40px;padding:7px 13px;border-radius:99px;font-size:14px;font-weight:700;background:none;border:1.5px solid var(--border);box-shadow:none}.pk button small{font-weight:600;opacity:.7;margin-left:3px;font-size:12.5px}.pk button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pl{margin-top:10px}
+.pl label{display:flex;gap:11px;align-items:center;min-height:46px;padding:7px 2px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.35;cursor:pointer}.pl input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}@media (prefers-color-scheme:dark){.pl input{color-scheme:dark}}.pl label small{display:block;font-size:12px;color:var(--text-secondary)}
+
+/* one colour for everything you can press: the site colour (solid = the main step, soft = the others). Gold stays for the Gift and Priority 1, red and green for wrong and right, and each subject keeps its own. */
+body main .shelf .hero2,body main .rdcont{background:linear-gradient(135deg,var(--brand),var(--b-700))}
+
+body main .shelfcard{background:var(--surface-2);border-color:var(--border);color:var(--text-primary)}body main .shelfcard .s{color:var(--text-secondary);opacity:1}body main .shelfcard .chev{color:var(--text-secondary)}body main .shelf .ring:not(.done){background:conic-gradient(var(--brand-2) calc(var(--p)*1%),var(--border) 0)}body main .shelf .hero2 .k{opacity:1}body main .shelf .lc .g{color:var(--gift-fg)}
+/* home: final practice, and the rows under it, all in one form */
+/* the widget's quiz, on the You page */
+@media (min-width:1000px){
+  .wcols>.wr.own{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;margin:-4px -14px 0;padding:4px 14px 18px;outline:0}.wr.own>*{flex:none}
+  }
+/* Site colours (Settings): each set only changes these variables. Without one, everything is the usual teal. */
+html[data-look=ocean]{--accent:#1D4ED8;--brand:#1D4ED8;--brand-2:#3B82F6;--accent-soft:#E7F0FE;--surface:#F3F6FB;--b-50:#F3F8FE;--b-60:#E4EEFE;--b-100:#D8E6FD;--b-110:#E0EBFE;--b-200:#B5D0FC;--b-300:#8DB6FA;--b-700:#1840B1;--b-800:#13338F;--b-900:#0F214E;--b-950:#0D1B3B;--b-ink:#112D7D;--b-alt:#2860E2}
+
+html[data-look=berry]{--accent:#9D174D;--brand:#9D174D;--brand-2:#DB2777;--accent-soft:#FBE5EF;--surface:#FBF4F7;--b-50:#FDF2F7;--b-60:#FAE1EC;--b-100:#F8D4E4;--b-110:#F9DCE9;--b-200:#F1ADCB;--b-300:#EA82B0;--b-700:#81133F;--b-800:#680F33;--b-900:#331227;--b-950:#241122;--b-ink:#5B0D2D;--b-alt:#B31D5C}
+
+html[data-look=sunset]{--accent:#B4430E;--brand:#B4430E;--brand-2:#F97316;--accent-soft:#FEEEE3;--surface:#FBF6F1;--b-50:#FFF7F1;--b-60:#FEEBDE;--b-100:#FEE3D0;--b-110:#FEE9DA;--b-200:#FDCAA6;--b-300:#FCAE78;--b-700:#94370B;--b-800:#772C09;--b-900:#3A1E15;--b-950:#291916;--b-ink:#682708;--b-alt:#BE4D0F}
+
+html[data-look=forest]{--accent:#3F6212;--brand:#3F6212;--brand-2:#65A30D;--accent-soft:#EDF4E2;--surface:#F6F8F1;--b-50:#F6F9F0;--b-60:#E9F2DD;--b-100:#E0EDCF;--b-110:#E6F0D8;--b-200:#C4DCA3;--b-300:#BEF264;--b-700:#34500F;--b-800:#2A410C;--b-900:#192716;--b-950:#141F17;--b-ink:#25390A;--b-alt:#4C7910}
+
+html[data-look=graphite]{--accent:#334155;--brand:#334155;--brand-2:#64748B;--accent-soft:#ECEEF1;--surface:#F4F5F7;--b-50:#F6F7F8;--b-60:#E9ECEF;--b-100:#E0E3E8;--b-110:#E6E9EC;--b-200:#C4CAD3;--b-300:#A5AEBC;--b-700:#2A3546;--b-800:#222B38;--b-900:#151E29;--b-950:#111923;--b-ink:#1E2631;--b-alt:#445368}
+
+@media (prefers-color-scheme:dark){html[data-look=ocean]{--accent:#93C5FD;--accent-soft:#102352;--surface:#0A1018;--b-200d:#93C5FD;--b-300:#93C5FD}
+html[data-look=berry]{--accent:#F9A8D4;--accent-soft:#361228;--surface:#0A1018;--b-200d:#F9A8D4;--b-300:#F9A8D4}
+html[data-look=sunset]{--accent:#FDBA74;--accent-soft:#3D1F15;--surface:#0A1018;--b-200d:#FDBA74;--b-300:#FDBA74}
+html[data-look=forest]{--accent:#BEF264;--accent-soft:#1A2916;--surface:#0A1018;--b-200d:#BEF264;--b-300:#BEF264}
+html[data-look=graphite]{--accent:#CBD5E1;--accent-soft:#161F2A;--surface:#0A1018;--b-200d:#CBD5E1;--b-300:#CBD5E1}
+}
+/* one kind of section heading on every page */
+main .sech,main .hs{font-size:18px;line-height:1.3;font-weight:800;letter-spacing:-.2px;text-transform:none;color:var(--text-primary);margin:24px 2px 10px}main .sech.sl{margin-top:20px}main .wr .sech{margin-top:0}main .ptop{font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.3px;margin:0 0 4px}
+/* the top of a page without a coloured block */
+.ptop+p{margin:0 2px 12px;font-size:14.5px;line-height:1.45;color:var(--text-secondary)}
+/* easy to read: nothing under 12.5px, and small or coloured text dark enough for its background */
+:root{--text-secondary:#526175}
+main .cl .chip,main .chips .chip,main .hist .hl .muted,main .shelf .lc .g,main .rd2 .kick,main .rd2 .scar-dots span,main .rd2 .pager small,main .rd2 .pager .next small{font-size:12.5px}
+main .pk button small{opacity:1}
+
+main .shelf .cont2{background:rgba(0,0,0,.22)}main .shelf .cont2 span,main .shelf .hero2 .k,main .shelf .hero2 .m{opacity:1}
+@media (prefers-color-scheme:dark){:root{--text-secondary:#9FB0C3}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.search:focus-visible{outline-width:2px;outline-offset:0}
+body .gx-sheet .g,body .gx-sheet a .gg,body .gx-sheet a .mn,body .gx-aa .l,body .gx-aa .seg button,body .gx-aa .seg.sl5 button,body .rd2 .tocw .g,body .gx-sv .svh,body .rd2 .tag,body .rd2 .spin .cap button{font-size:12.5px}body .gx-aa .seg.sl5 button{letter-spacing:-.2px}
+main .cal .cd em,body .gx-sheet a .no{font-size:12.5px}body .gx-aa button,body .gx-aa .seg.sl5 button{min-height:44px}main .cal .cd.past b,main .cal .cd.out b,main .cal .cd.off b{opacity:.78}body .gx-sheet a .mn{color:var(--text-primary);opacity:.8}
+body .gx-aa #gxdoc{min-height:44px;display:flex;align-items:center;justify-content:center;margin-top:6px}main .qbacklink{min-height:44px}main .scnav{width:44px;min-height:44px}
+/* easy to tap: 44px, also where the control looks smaller */
+main .back{min-height:44px;margin:-11px 0 1px}main .emsw,main .counter,main .sover,main .hdel,main .link,main .tst,main .slref,main .chip2.slc,main .bk,main #gxtoc,main #gxaa,main #gxall{position:relative}
+main .emsw::before,main .counter::before,main .sover::before,main .hdel::before,main .link::before,main .tst::before,main .slref::before,main .chip2.slc::before,main .bk::before,main #gxtoc::before,main #gxaa::before,main #gxall::before{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:46px;transform:translateY(-50%)}
+main .hdel{min-width:36px}main .tabs button,main .pk button{min-height:44px}
+/* laptops: what you do is on the left, what you look up on the right; pages with one column keep a readable width */
+@media (min-width:1000px){main.one{max-width:760px}
+  .wcols.pg{margin-top:14px}.wcols.pg>.wr{top:calc(var(--toph,52px) + 16px);gap:12px}.wcols.pg>.wr>*{margin:0}.wcols.pg>.wr>.sech{margin:8px 2px -4px}.wcols.pg>.wl>:first-child{margin-top:0}}
+/* a page on its way (grey blocks after a moment) and a page that didn't come */
+@media (prefers-reduced-motion:no-preference){@keyframes loadp{to{opacity:.4}}}
+/* Settings: text size (kept on this device). The reader has its own */
+:root{--tz:1}html[data-text=l]{--tz:1.12}html[data-text=xl]{--tz:1.24}
+html[data-text] main .duo2:not(.one){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:399px){html[data-text] main .duo2:not(.one) .tile{grid-template-columns:minmax(0,1fr)}html[data-text] main .duo2:not(.one) .tile .ic{display:none}}
+/* ---- one design for every choice, list and side bar (polish of 25 Dec) ---- */
+.ch{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.ch.c2,.ch.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:8px 8px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text-primary);text-align:center;box-shadow:none;font-weight:500}
+.ch b{font-size:14.5px;line-height:1.25;font-weight:800;text-wrap:balance}.ch span{font-size:12.5px;line-height:1.3;color:var(--text-secondary);text-wrap:balance}
+.ch button[aria-checked=true],main .pk button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.ch button[aria-checked=true] span{color:inherit}
+main .pk button{border-radius:14px;border-color:var(--border);background:var(--surface-2);min-height:44px}main .pk{gap:8px}
+@media (hover:hover){.ch button:hover,main .pk button:hover,.rail a:hover,.rail button:hover,.cs:hover:not(:disabled){border-color:var(--border-strong)}.ch button[aria-checked=true]:hover,main .pk button[aria-pressed=true]:hover{border-color:var(--accent)}}
+
+.xpk b i{font-style:normal}@media (max-width:699px){.xpk a{min-height:64px;padding:8px 4px}.xpk b{font-size:14px}.xpk b i{display:block;font-size:20px;line-height:1.3}.xpk span{display:none}}
+/* the subject bar at the left */
+.rail{position:sticky;top:calc(var(--toph,52px) + 16px);max-height:calc(100vh - var(--toph,52px) - 32px);overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border);box-shadow:var(--shadow)}
+.rail a,.rail button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:0 10px 0 9px;border-radius:13px;border:1.5px solid transparent;background:none;color:var(--text-primary);text-align:left;text-decoration:none;box-shadow:none;font-weight:500}.rail .e{flex:none;width:24px;text-align:center;font-size:18px}.rail b{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.2}.rail i{flex:none;font-style:normal;font-size:12.5px;font-weight:600;color:var(--text-secondary)}
+.rail [aria-current]{background:color-mix(in srgb,var(--h) 15%,var(--surface-2));border-color:color-mix(in srgb,var(--h) 45%,transparent)}
+/* a lecture has the colour of its subject */
+main .shelf .lc{background:color-mix(in srgb,var(--h,var(--accent)) 10%,var(--surface-2));border-color:color-mix(in srgb,var(--h,var(--accent)) 20%,transparent);box-shadow:none}main .shelf .lc:hover{border-color:color-mix(in srgb,var(--h,var(--accent)) 50%,transparent)}.lg{border-radius:14px;background:color-mix(in srgb,var(--h) 8%,var(--surface-2));border:1px solid color-mix(in srgb,var(--h) 20%,transparent)}.lg summary{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 13px;cursor:pointer;list-style:none;font-size:14.5px}.lg summary::-webkit-details-marker{display:none}.lg summary i{margin-left:auto;font-style:normal;font-size:13px;color:var(--text-secondary)}.lg summary::after{content:"▾";color:var(--text-secondary)}.lg[open] summary::after{content:"▴"}
+/* the cases of the SAQ exams */
+.csl{display:grid;gap:8px;margin-top:10px}
+/* past mocks */
+main .hist{padding:4px 12px;border-radius:18px;box-shadow:var(--shadow)}
+main .hist .hp{flex:none;width:50px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:800;background:var(--accent-soft);color:var(--accent)}main .hist .hp.mid{background:var(--gift-bg);color:var(--gift-fg)}main .hist .hp.low{background:#FEE2E2;color:#991B1B}
+main .hist .hl b{display:block;font-size:14.5px;line-height:1.3;font-weight:700}main .hist .hl>span{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:var(--text-secondary)}main .hist .tg{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px!important}
+main .hist .hdel{flex:none;width:40px;min-width:40px;min-height:44px;margin:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--text-secondary);font-size:19px;font-weight:700;display:grid;place-items:center}main .hist .hdel{width:32px;min-width:32px;font-size:15px}
+@media (prefers-color-scheme:dark){main .hist .hp.low{background:#3B0A0A;color:#FCA5A5}}
+@media (min-width:700px){.ch.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.csl{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){main{max-width:1380px}main.one{max-width:760px}
+  .wcols.r2{grid-template-columns:196px minmax(0,1fr)}.wcols.r3{grid-template-columns:190px minmax(0,1fr) 350px;gap:20px}.wcols.r3>.wr.own{top:calc(var(--toph,52px) + 12px)}.wcols.r2>.wl>.ptop{margin-top:2px}
+  .wcols.pg{grid-template-columns:minmax(0,1fr) 372px}
+  main .perf{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  main .shelf .lst{display:grid;grid-template-columns:1fr 1fr;gap:12px}main .shelf .hero2{padding:16px 20px}}
+@media (max-width:699px){html[data-text] .ch{grid-template-columns:1fr 1fr}}
+@media (min-width:1500px){main{max-width:1640px}main.one{max-width:760px}}
+@media (min-width:1500px){main .r2 .shelf .lst{grid-template-columns:repeat(3,1fr)!important}}
+/* ---- movement: short, and only to show what changed (none for people who asked their phone for less) ---- */
+:root{--ease:cubic-bezier(.22,.8,.26,1);interpolate-size:allow-keywords}
+@media (hover:hover){.back:hover{text-decoration:underline;text-underline-offset:4px}}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes askin{from{opacity:0;transform:translateY(26px) scale(.985)}}@keyframes askout{to{opacity:0;transform:translateY(16px)}}@keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+  details::details-content{height:0;overflow:clip;opacity:0;transition:height .26s var(--ease),opacity .2s ease-out,content-visibility .26s allow-discrete}details[open]::details-content{height:auto;opacity:1}
+  .ch button,main .pk button,.cs,.rail a,.rail button,.xpk a,.wide,.tile,.shelf .lc,.mode,.opt{transition:background-color .16s ease-out,border-color .16s ease-out,color .16s ease-out,transform .14s var(--ease),box-shadow .16s ease-out}
+  .ch button:active,main .pk button:active,.cs:active,.xpk a:active,.wide:active,.shelf .lc:active{transform:scale(.98)}
+  .prog>*,.pb i,.lb b{transition:width .45s var(--ease)}
+}
+/* Home on a laptop: the subjects as buttons across the top; the one in view is marked */
+.schips button{transition:background-color .16s ease-out,color .16s ease-out}@media (min-width:1280px) and (max-width:1560px){.schips:not(.low){gap:4px}.schips:not(.low) button[data-g]{padding:6px 7px;gap:3px;font-size:12.5px;letter-spacing:-.15px}}
+.schips button[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* a figure a past-paper question asks about */
+.qfig{margin:12px 0 4px;padding:12px 10px;border:1px solid var(--border);border-radius:16px;background:var(--surface-2)}.qfig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+/* a tired day: the easiest lectures */
+.ezr{display:flex;align-items:center;gap:8px;border-radius:16px;background:color-mix(in srgb,var(--h) 10%,var(--surface-2))}.ezr a{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 4px 11px 11px;color:inherit;text-decoration:none}.ezr .ic{flex:none}.ezr .tx{min-width:0}.ezr .tx b{display:block;font-size:15.5px;line-height:1.3}.ezr .tx span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--text-secondary)}main .tbrow+.rec{margin-top:12px}main .wr .tbrow,main .wr .tbrow+.rec{margin:0}@media (max-width:399px){.ezr{gap:4px}.ezr a{gap:9px;padding-left:9px}main .ezr .tx b{font-size:15px}}
+/* Study with Claude */
+/* the app icon */.icrop{display:block;width:min(100%,300px,46vh);height:auto;aspect-ratio:1;margin:16px auto 0;border-radius:23%;touch-action:none;cursor:grab;background:var(--surface-1)}.icz{display:block;width:min(100%,300px);min-height:44px;margin:8px auto 0;padding:0;accent-color:var(--accent)}
+@media (prefers-color-scheme:dark){main .schips button[aria-current]{background:var(--brand);border-color:var(--brand);color:#fff}}
+}
