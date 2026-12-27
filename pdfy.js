@@ -99,9 +99,11 @@ window.GNTPdf = (function () {
     const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-20000px;top:0;border:0;visibility:hidden;width:' + width + 'px;height:1000px'; document.body.appendChild(f);
     try {
       const d = f.contentDocument, css = [], links = [];
-      const keep = R => { let o = ''; for (const r of R) { if (r.type === 4) { const q = r.media.mediaText; if (/prefers-color-scheme:\s*dark/.test(q) || /print/.test(q)) continue; o += '@media ' + q + '{' + keep(r.cssRules) + '}'; } else o += r.cssText; } return o; };
-      for (const s of document.styleSheets) { try { css.push(keep(s.cssRules)); } catch (e) { if (s.href) links.push(s.href); } }
-      d.open(); d.write('<!doctype html><html><head></head><body></body></html>'); d.close(); for (const a of document.documentElement.attributes) if (a.name !== 'class') d.documentElement.setAttribute(a.name, a.value);
+      // dark rules are left out, also inside a layer, and also when dark was chosen by hand: then look.js has written them as "(min-width: 0px)" (always) and the light ones as "(max-width: 0px)" (never)
+      const hand = window.GNTDark ? GNTDark.now() : '', dark = q => /prefers-color-scheme:\s*dark/.test(q) || (hand === 'd' ? /min-width:\s*0px/ : /max-width:\s*0px/).test(q);
+      const keep = R => { let o = ''; for (const r of R) { if (r.type === 4) { let q = r.media.mediaText; if (dark(q) || /print/.test(q)) continue; if (hand === 'd') q = q.replace(/max-width:\s*0px/g, 'min-width: 0px'); o += '@media ' + q + '{' + keep(r.cssRules) + '}'; } else if (window.CSSLayerBlockRule && r instanceof CSSLayerBlockRule) o += '@layer ' + (r.name || '') + '{' + keep(r.cssRules) + '}'; else o += r.cssText; } return o; };
+      for (const s of document.styleSheets) { if (s.media && s.media.mediaText === 'not all') continue; try { css.push(keep(s.cssRules)); } catch (e) { if (s.href) links.push(s.href); } }
+      d.open(); d.write('<!doctype html><html><head></head><body></body></html>'); d.close(); for (const a of document.documentElement.attributes) if (a.name !== 'class' && a.name !== 'data-text') d.documentElement.setAttribute(a.name, a.value);
       d.documentElement.className = 'pdfing'; d.body.className = 'rt-light'; await Promise.all(links.map(h => new Promise(r => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = h; l.onload = l.onerror = r; d.head.appendChild(l); setTimeout(r, 4000); })));
       const st = d.createElement('style'); st.textContent = css.join('\n') + '\n.pdf,.pdf *{font-kerning:none!important;font-variant-ligatures:none!important;animation:none!important;transition:none!important}'; d.head.appendChild(st);
       const box = d.createElement('div'); box.innerHTML = html; const el = d.importNode(box.firstElementChild, true); d.body.appendChild(el);
