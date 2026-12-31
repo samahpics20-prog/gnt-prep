@@ -1,0 +1,5 @@
+/* #/all: every lecture, subject by subject */
+.found{padding:10px 2px 0;font-size:13.5px;color:var(--ink-2)}.found[hidden]{display:none}.found b{color:var(--ink)}.orb .m .y{color:var(--accent);font-weight:700}
+.ah .pt{margin-top:2px}.ah .pt,.ah .sub2{color:#fff}.ah .sub2{margin:3px 0 14px;font-size:14.5px;font-weight:600}
+@media (min-width:700px){.ah{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.ah .sub2{margin-bottom:0}.ah .find{width:min(400px,44vw);flex:none}html .leg{margin-top:34px}}
+@media (min-width:700px) and (max-width:999px){body[data-p=all]{--fh:196px}}@media (min-width:1000px){body[data-p=all]{--fh:228px}}

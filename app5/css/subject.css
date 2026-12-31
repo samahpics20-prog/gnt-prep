@@ -1,0 +1,39 @@
+/* A subject: what to practise in it, its mistakes, notes and tables (subjectHome in p-sets.js). My own set uses it too */
+@media (max-width:999px){.backl{margin-top:-8px}}
+.mt{display:flex;align-items:center;gap:13px;margin:2px 0 14px}.mt .pt{margin:0}.mt p{font-size:14px;line-height:1.35;color:var(--ink-2)}
+.go2{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;margin-bottom:10px}.go2 .tx{flex:1;min-width:0}.go2 b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.2px;line-height:1.3}.go2 .tx>span{display:block;font-size:13.5px;color:var(--ink-2)}.go2 .btn{min-height:44px}.go2 .bar{max-width:none}
+.set{padding:12px 16px 16px}.set>.seg{margin:0 -4px}.qn{margin-top:16px}.qn .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 1px 7px}.qn .l b{flex:none;font-size:15px;font-weight:700}.qn .l span{font-size:13px;line-height:1.35;color:var(--ink-2);text-align:right}
+.seg.au{display:flex}.seg.au button{flex:1 1 auto;padding:4px 7px;font-size:14px;white-space:nowrap}
+.pk{display:flex;flex-wrap:wrap;gap:7px}.pk button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:13px;background:var(--soft);font-size:14px;font-weight:600;transition:background .14s ease-out}.pk button.pl{padding-left:13px}.pk small{font-size:13px;font-weight:500;color:var(--ink-2)}.pk [aria-pressed=true]{background:color-mix(in srgb,var(--h,var(--accent)) 15%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--h,var(--accent)) 75%,var(--ink))}.pk .chev{color:var(--ink-2)}.pk [aria-expanded=true] .chev{transform:rotate(180deg)}
+.pick{margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.pick button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 12px 7px 14px;text-align:left;font-size:14px;font-weight:600;line-height:1.3;border-top:1px solid var(--line)}.pick button:first-child{border-top:0}.pick span{flex:1}.pick .bead{flex:none;width:24px;height:24px}.pick .al{color:var(--accent)}.pick .bx{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.6px var(--line-2);color:transparent;transition:background .14s ease-out}.pick [aria-checked=true] .bx{background:var(--accent);box-shadow:none;color:var(--card)}
+.add{min-height:44px;margin:4px 0 -6px;color:var(--accent)}.adds .pk{padding:8px 0 4px}
+.sum{margin:18px 1px 10px;font-size:14px;line-height:1.45;color:var(--ink-2)}.sum b{color:var(--ink);font-weight:600}.sum .bar{max-width:none;margin-top:8px}.set .btn.st{width:100%;min-height:52px;font-size:16px;border-radius:14px}.btn[aria-disabled=true]{background:var(--soft);color:var(--ink-2);box-shadow:none;pointer-events:none}
+.emn{display:flex;align-items:center;gap:10px;margin:10px 0 -8px;font-size:13px;line-height:1.4;color:var(--ink-2)}.emn .lnk{color:var(--accent);min-height:44px}.emn span{flex:1}
+.side{display:grid;gap:10px;margin-top:10px;align-content:start}.rows>.fb{display:block;padding:0}.fb>button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px 10px 16px;text-align:left}.fb .chev{color:var(--ink-2)}.nl a{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 14px 8px 16px;border-top:1px solid var(--line);font-size:14.5px;font-weight:600;line-height:1.3}.nl a span{flex:1}.nl small{flex:none;margin:0;white-space:nowrap}.nl small.ok{color:var(--ok);display:inline-flex;align-items:center;gap:4px}.nl small.now{color:var(--accent);font-weight:600}.nl a:active{background:var(--soft)}
+.hw ul{margin:0;padding:2px 18px 16px 34px;font-size:14px;line-height:1.5;color:var(--ink-2)}.hw li+li{margin-top:6px}
+@media (max-width:460px){.seg.au button{padding:4px 5px;gap:4px;font-size:13.5px}.seg.au .gi{width:16px;height:16px}}@media (max-width:384px){.seg.au .gi{display:none}}@media (max-width:350px){.seg.au button{font-size:13px}.pk button{font-size:13.5px}.qn .l span{font-size:12.5px}.go2 .tile{display:none}}
+@media (min-width:1000px){.page{padding-top:14px}.mt{gap:18px;margin-bottom:22px}.mt p{font-size:16px}.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.side{margin:0;gap:12px}.set{padding:16px 20px 20px}.qn{margin-top:20px}.go2{padding-left:20px;margin-bottom:12px}.rows a:hover,.fb>button:hover,.nl a:hover,.pick button:hover{background:color-mix(in srgb,var(--accent) 4%,var(--card))}.pk button:hover{filter:brightness(.97)}.fb>button,.nl a{padding-left:20px}.rows>a{padding-left:20px}}
+.lgs{display:grid;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:clip}
+.lg+.lg{border-top:1px solid var(--line)}
+.lgh{display:flex;align-items:center}
+.lgh>button:first-child{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:52px;padding:6px 6px 6px 12px;text-align:left}
+.lgh b{font-size:15px;font-weight:600}
+.lgh small{margin-left:auto;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.lgh .turn{color:var(--ink-2)}
+.bxb{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.bx{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.6px var(--line-2);color:transparent}
+[aria-checked=true]>.bx,[aria-checked=mixed]>.bx{background:var(--accent);box-shadow:none;color:var(--card)}
+.lgl{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 12px 7px 50px;text-align:left;font-size:14px;font-weight:500;line-height:1.35;border-top:1px solid var(--line)}
+.lgl span:first-child{flex:1}
+html .lgh b{font-weight:700}
+/* bold */
+html .go2 .ring{--d:56px;--w:11;--rc:var(--h)}html .go2 .ring .in3{font-size:20px;font-weight:800;letter-spacing:-.04em}html .go2 b{font-size:18px;font-weight:800;letter-spacing:-.035em}html .go2 .btn{min-height:48px;padding:6px 20px;font-weight:800}
+html .set{padding:14px 16px 18px}html .qn .l b{font-size:16.5px;font-weight:800;letter-spacing:-.03em}html .sum b{font-weight:800}html .set .btn.st{min-height:58px;font-size:17px}html .add{font-weight:700}html .rows b{font-weight:700}
+html .pk [aria-pressed=true] small{color:inherit}
+@media (max-width:350px){html .go2{gap:10px;padding-left:12px;padding-right:12px}html .go2 .ring{--d:48px}html .go2 b{font-size:16px;white-space:nowrap}html .go2 .btn{padding:6px 14px}}
+@media (min-width:1000px){html .set{padding:20px 22px 24px}}
+/* the real site */
+.sbar .btn.st:disabled{background:var(--soft);color:var(--ink-2);box-shadow:none;cursor:default}
+html .fb>button b{font-size:15px;line-height:1.32}.nl .alln{color:var(--accent)}.pick .bx{margin-left:auto}#olds .go2{margin-bottom:10px}
+.pk .pl,.pk small{margin:0}.lgs{gap:0}.lg{border-radius:0}.go2 .tx>span{white-space:nowrap}@media (max-width:350px){.go2 .tx>span{font-size:12.5px}}
+html .chev{font-size:inherit;line-height:0}

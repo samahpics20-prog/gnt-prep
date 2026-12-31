@@ -1,0 +1,20 @@
+/* My mistakes (mistakesHome in p-sets.js) */
+@media (max-width:999px){.backl{margin-top:-8px}}
+.mt{display:flex;align-items:center;gap:13px;margin:2px 0 14px}.mt .pt{margin:0}.mt .tile{width:48px;height:48px;border-radius:14px}.mt p{font-size:14px;line-height:1.35;color:var(--ink-2)}
+.fix{padding:12px 16px 16px}.fix .seg{margin:0 -4px}.fix .seg i{font-style:normal;font-weight:500;opacity:.85}
+.pk{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.pk button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:13px;background:var(--soft);font-size:14px;font-weight:600;transition:background .14s ease-out}.pk button.pl{padding-left:13px}.pk small{font-size:13px;font-weight:500;color:var(--ink-2)}.pk [aria-pressed=true]{background:color-mix(in srgb,var(--h,var(--accent)) 15%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--h,var(--accent)) 75%,var(--ink))}
+.fix .btn{width:100%;min-height:52px;font-size:16px;border-radius:14px;margin-top:16px}.fix .rule{margin-top:12px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.where{margin:22px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.2px}
+.rows .c{flex:none;min-width:36px;height:32px;padding:0 9px;border-radius:10px;display:grid;place-items:center;font-size:14.5px;font-weight:700;background:#FFE4E1;color:#B42318}.rows .c.f{background:#FFEFCB;color:#8A4B00}html.dark .rows .c{background:#4A1C1D;color:#FFB4AC}html.dark .rows .c.f{background:#43300F;color:#FCD489}.rows .gi{color:color-mix(in srgb,var(--ink-2) 55%,var(--card))}.rows .bead .gi{color:#fff!important}
+.emp{padding:30px 20px 24px;text-align:center}.emp .tile{margin:0 auto 14px;width:56px;height:56px;border-radius:18px;--t:#0FAE7D}.emp h2{font-size:19px;font-weight:700;letter-spacing:-.4px}.emp p{max-width:34ch;margin:6px auto 0;color:var(--ink-2)}.emp .btn{margin:18px auto 0;max-width:300px}
+@media (max-width:699px){.fix .pk{flex-wrap:nowrap;overflow-x:auto;margin:14px -16px 0;padding:1px 16px;scrollbar-width:none}.fix .pk::-webkit-scrollbar{display:none}.pk button{flex:none}}
+@media (max-width:350px){.fix .seg button{font-size:13.5px;padding:4px}.pk button{font-size:13.5px}}
+@media (min-width:1000px){.page{padding-top:14px}.mt{gap:18px;margin-bottom:22px}.mt p{font-size:16px}.lay{display:grid;grid-template-columns:420px minmax(0,1fr);gap:12px;align-items:start}.lay.none{display:block}.fix{padding:16px 20px 20px;position:sticky;top:84px}.where{display:none}.rows>a:hover{background:color-mix(in srgb,var(--accent) 4%,var(--card))}.rows>*{min-height:66px;padding-left:20px}.emp{padding:60px 20px}}
+/* bold: this page is red, its buttons too */
+html main{--brand:#CF2B2F;--accent:#C0262B}html.dark main{--accent:#FFA097}html .btn.main{background:linear-gradient(100deg,#C4242A,#DB3337)}
+html .fix{padding:14px 16px 18px}html .fix .btn{min-height:60px;font-size:18px}html .where{font-size:23px;font-weight:800;letter-spacing:-.04em}html .rows b{font-weight:700}
+html .rows .c,html.dark .rows .c{min-width:40px;height:40px;padding:0 10px;border-radius:99px;font-size:17px;font-weight:800;letter-spacing:-.02em;background:#D02B20;color:#fff}html .rows .c.f,html.dark .rows .c.f{background:#FFC233;color:#472B00}
+html .emp{padding:36px 22px 28px}html .emp .tile{width:88px;height:88px;border-radius:50%}html .emp .tile .gi{width:44px;height:44px}html .emp h2{font-size:26px;letter-spacing:-.045em}html .emp .btn{min-height:58px;font-size:17px}html .emp .btn.main{background:linear-gradient(100deg,#0A7F58,#0F8C66 120%);box-shadow:0 10px 20px -10px #0A7F58}
+@media (min-width:1000px){html .fix{padding:22px}}
+@media (max-width:999px){#mlist .emp{margin-top:12px}}
+.pk .pl,.pk small{margin:0}

@@ -1,0 +1,26 @@
+/* Home: study next, today’s review, my mistakes, final practice, the offers, subjects, every lecture. The list part is also in all.css */
+/* phone: study next, today's review, my mistakes, final practice. From a tablet on: two columns, my mistakes on the right */
+.stack>*{min-width:0}
+.mist{padding:0;overflow:hidden}.mist .mh{display:flex;align-items:center;gap:12px;padding:14px 14px 0 16px}.mist .mh .tx{flex:1;min-width:0}.mist h2{font-size:16.5px;line-height:1.25;font-weight:700;letter-spacing:-.2px}.mist .mh .tx span{display:block;font-size:13.5px;line-height:1.35;color:var(--ink-2)}.mist .mh>.gi{color:color-mix(in srgb,var(--ink-2) 55%,var(--card))}
+.mist .fx{display:flex;gap:8px;padding:12px 16px 14px}.mist .fx .btn{flex:1 1 auto;margin:0;min-height:46px;padding:6px 10px;font-size:14.5px;white-space:nowrap}.mist .fx .btn:first-child{flex-grow:2.2}
+.mist .fx .btn.w{background:#FFE4E1;color:#B42318}.mist .fx .btn.f{background:#FFEFCB;color:#8A4B00}html.dark .mist .fx .btn.w{background:#4A1C1D;color:#FFB4AC}html.dark .mist .fx .btn.f{background:#43300F;color:#FCD489}
+.mist .mi{padding:7px 16px}.mist .mi:active{background:var(--soft)}
+.lec .m .y{color:var(--accent)}.found{padding:10px 2px 0;font-size:13.5px;color:var(--ink-2)}.found b{color:var(--ink)}
+@media (max-width:350px){.mist .fx{gap:6px;padding-left:12px;padding-right:12px}.mist .fx .btn{padding:6px 7px;font-size:13.5px}}
+@media (min-width:700px){.stack{grid-template-areas:"rev mis" "fin mis" "off off";grid-template-rows:auto 1fr auto}.stack>.row{grid-area:rev}.stack>.mist{grid-area:mis}.stack>.final{grid-area:fin}.stack>.offers{grid-area:off}}
+@media (min-width:1000px){.mist{padding-bottom:0}.mist .mi{min-height:56px}.mist a.mh:hover h2{color:var(--accent)}.mist .mi:hover{background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+}
+/* bold */
+@media (max-width:699px){html .tract{margin-top:5px}}
+html .mist .fx .btn{min-height:50px;font-weight:800;letter-spacing:-.02em}html .mist .fx .btn.w,html.dark .mist .fx .btn.w{background:#D02B20;color:#fff}html .mist .fx .btn.f,html.dark .mist .fx .btn.f{background:#FFC233;color:#472B00}
+html .next .hd>span{font-weight:800}html .next .head b{font-weight:800;font-size:21px;letter-spacing:-.045em}html .next .two .btn{min-height:54px}html .next .bead{width:52px;height:52px}html .next .bead .gi{width:29px;height:29px}
+html .mi{font-weight:700}html .mi .n{font-weight:700;color:var(--no)}html .goal{font-weight:700}html .row b{font-size:20px;letter-spacing:-.04em}html .gh h3{font-weight:800;font-size:19px;letter-spacing:-.035em}html .lec b{font-weight:700}
+html .offer b{font-weight:800}html .offer .btn{border-radius:99px;font-weight:700}
+/* on the real page */
+.mist[hidden],.found[hidden]{display:none}.offers:empty{display:none}.mist h2,.final h2{overflow-wrap:break-word}
+.orb .m .y{color:var(--accent);font-weight:700}
+.hows{margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.5}.hows li+li{margin-top:6px}.hows+.btn{width:100%}
+@media (min-width:700px){.stack:not(:has(.mist:not([hidden]))){grid-template-areas:"rev fin" "off fin";grid-template-rows:auto 1fr}.stack:not(:has(.mist:not([hidden])))>.offers{grid-column:auto;grid-template-columns:minmax(0,1fr);align-content:start}.stack:not(:has(.mist:not([hidden]))):not(:has(.offer)){grid-template-areas:"rev rev" "fin fin"}.stack:not(:has(.mist:not([hidden]))):not(:has(.offer)) .final .two{grid-template-columns:1fr 1fr}}
+@media (min-width:700px) and (max-width:999px){.offer .tile{display:none}}
+@media (min-width:1000px){.stack>.mist,.stack:not(:has(.mist:not([hidden])))>.final{margin-top:var(--room,0px);transition:margin-top .2s ease-out}.stack:has(.mist:not([hidden]))>.final{align-self:start;height:100%;max-height:260px}}
+@media (min-width:1000px){.nextbox .next.long{max-height:max(430px,calc(100vh - 150px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}}

@@ -1,0 +1,14 @@
+/* the running mock: the check before finishing */
+.chk{max-width:680px;margin:0 auto;display:grid;gap:12px}.chk h1{font-size:25px;line-height:1.2;font-weight:700;letter-spacing:-.7px;text-wrap:balance}.chk .say{margin-top:6px;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.mets{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:1px solid var(--line)}.mets div{padding:12px 0 0 14px;border-left:1px solid var(--line)}.mets div:first-child{padding-left:0;border:0}.mets b{display:block;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.mets span{font-size:13px;color:var(--ink-2)}
+.cke{padding:18px 16px}.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.nums .sq{width:46px;height:44px}.cke h2{margin-top:18px;font-size:15px;font-weight:700}.chk .map{display:block;padding:16px}
+.foot2.end>div{max-width:680px}
+@media (max-width:460px){.foot2.end .btn{font-size:15px;padding:6px 8px}}
+@media (min-width:1000px){.foot2.end>div{justify-content:flex-end;max-width:736px}.cke,.chk .map{padding:24px}.chk h1{font-size:30px}.mets b{font-size:30px}}
+/* bold: before finishing, three solid blocks */
+html .chk h1{font-weight:800;font-size:28px;letter-spacing:-.045em;line-height:1.12}html .cke{padding:22px 18px 18px}html .cke h2{font-weight:800;font-size:17px}
+html .mets{gap:8px;margin-top:20px;border:0}html .mets div,html .mets div:first-child{padding:12px 6px 13px;border:0;border-radius:24px;text-align:center}html .mets b{font-size:34px;font-weight:800;letter-spacing:-.05em;line-height:1.05}html .mets span{font-size:13px;font-weight:600;color:inherit;letter-spacing:-.01em;white-space:nowrap}
+html .m1{background:var(--brand);color:#fff}html .m2{background:#D02B20;color:#fff}html .m3{background:#FFC233;color:#472B00}html .m0{background:var(--soft);color:var(--ink)}
+html .nums{gap:8px;margin-top:14px}html .nums .sq{width:46px;height:46px}
+@media (max-width:350px){html .mets{gap:6px}html .mets span{font-size:12px;letter-spacing:-.03em}html .cke{padding-left:14px;padding-right:14px}html .foot2.end .btn{font-size:14px}}
+@media (min-width:1000px){html .chk h1{font-size:36px}html .cke{padding:30px}html .mets b{font-size:44px}html .mets span{font-size:14.5px}}
