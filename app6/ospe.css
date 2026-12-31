@@ -7025,6 +7025,100 @@ html.ospe.dark #ospe [data-tone="yellow"] .b3 {
   max-height: none !important;
 }
 
+#ospe .panel > .pbk {
+  z-index: 3;
+  left: max(38px, 50% - 342px);
+  bottom: max(28px,env(safe-area-inset-bottom));
+  background: color-mix(in srgb,var(--os-ink) 9%,transparent);
+  width: 58px;
+  height: 58px;
+  color: var(--os-ink);
+  position: absolute;
+}
+
+#ospe .panel > .pbk:hover {
+  background: color-mix(in srgb,var(--os-ink) 16%,transparent);
+}
+
+#ospe .play.hasbk .pfoot {
+  box-sizing: content-box;
+  min-height: 58px;
+  padding-left: 106px;
+}
+
+#ospe .play.hasbk .pfoot:empty {
+  padding: 8px 38px max(28px,env(safe-area-inset-bottom)) 106px;
+}
+
+#ospe .panel.low > .pbk {
+  display: none;
+}
+
+#ospe .look .pt {
+  pointer-events: none;
+}
+
+#ospe .look .chg {
+  color: var(--os-ink);
+  text-decoration: none;
+}
+
+#ospe .look .chg u {
+  text-underline-offset: 3px;
+  font-weight: 800;
+}
+
+@container os ((width <= 899px) and (height >= 500px)) or (width <= 559px) {
+  #ospe .panel > .pbk {
+    left: max(40px, 50% - 340px);
+  }
+
+  #ospe .play.hasbk .pfoot, #ospe .play.hasbk .pfoot:empty {
+    padding-left: 108px;
+  }
+}
+
+@container os (width <= 559px) {
+  #ospe .panel > .pbk {
+    left: 20px;
+    bottom: max(14px,env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+  }
+
+  #ospe .play.hasbk .pfoot {
+    min-height: 56px;
+    padding-left: 84px;
+  }
+
+  #ospe .play.hasbk .pfoot:empty {
+    padding: 8px 20px max(14px,env(safe-area-inset-bottom)) 84px;
+  }
+
+  #ospe .play.hasbk .two {
+    gap: 8px;
+  }
+
+  #ospe .play.hasbk .two .btn {
+    gap: 6px;
+    padding: 6px 4px;
+  }
+}
+
+@container os (width >= 560px) and (height <= 499px) {
+  #ospe .panel > .pbk {
+    width: 48px;
+    height: 48px;
+    bottom: 12px;
+    left: 16px;
+  }
+
+  #ospe .play.hasbk .pfoot, #ospe .play.hasbk .pfoot:empty {
+    min-height: 48px;
+    padding: 4px 16px 12px 72px;
+  }
+}
+
 #ospe .rfig.seatw {
   background: none;
   border-radius: 34px;
