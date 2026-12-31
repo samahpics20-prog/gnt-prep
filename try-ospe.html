@@ -20,9 +20,9 @@
 <script>(m=>{const f=window.gntDark=()=>{let v="";try{v=localStorage.getItem("gnt_dark")||""}catch(e){}document.documentElement.classList.toggle("dark",v==="d"||v!=="l"&&m.matches)};f();m.addEventListener&&m.addEventListener("change",f)})(matchMedia("(prefers-color-scheme:dark)"))</script>
 <link rel="stylesheet" href="app1/old.css?v=1"><link rel="stylesheet" href="app6/ui.css?v=6">
 <script src="app5/ui.js?v=5"></script><script src="app1/lecicons.js?v=1"></script><script src="app1/target.js?v=1"></script><script src="app5/look.js?v=5"></script><script src="app5/day.js?v=5"></script>
-</head>
+<style>.osp{position:relative}.osp .beta{position:absolute;top:-7px;right:-3px;padding:2px 6px 3px;border-radius:99px;background:#FFC629;color:#0B2F2B;box-shadow:0 0 0 2px #0B2F2B;font:800 10px/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:.01em;pointer-events:none}</style></head>
 <body>
-<header class="top" id="top"><div class="wrap"><a class="logo" href="#/"><span id="mk"></span><span><b id="brand">GNT Prep</b><span>by Hamad Almuzaini 446</span></span></a><nav class="menu" id="menu" aria-label="Main menu"></nav><a class="osp" id="osp" href="#/ospe" aria-label="OSPE mode, the practical exam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16M5.5 17a6.5 6.5 0 0 1 13 0M12 10.500V8M9.500 7h5M3 20h18"/></svg>OSPE</a><a class="pill" href="#/stats" id="prog"></a><button type="button" class="pill" id="li"><svg width="18" height="18"></svg><span>Log in</span></button><a class="acct" id="acctb" href="#/me" hidden></a></div></header>
+<header class="top" id="top"><div class="wrap"><a class="logo" href="#/"><span id="mk"></span><span><b id="brand">GNT Prep</b><span>by Hamad Almuzaini 446</span></span></a><nav class="menu" id="menu" aria-label="Main menu"></nav><a class="osp" id="osp" href="#/ospe" aria-label="OSPE mode (beta), the practical exam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16M5.5 17a6.5 6.5 0 0 1 13 0M12 10.500V8M9.500 7h5M3 20h18"/></svg>OSPE<i class="beta">beta</i></a><a class="pill" href="#/stats" id="prog"></a><button type="button" class="pill" id="li"><svg width="18" height="18"></svg><span>Log in</span></button><a class="acct" id="acctb" href="#/me" hidden></a></div></header>
 <main id="app" class="wrap page"></main>
 <nav class="dock" id="dock" aria-label="Main menu"></nav>
 <script src="app1/current.js?v=1"></script>
@@ -53,6 +53,6 @@ document.getElementById('brand').textContent = BRAND; GNTIcon.apply(); document.
 <script src="app5/rounds.js?v=5"></script>
 <script src="app1/p-cards.js?v=1"></script>
 <script src="app5/p-you.js?v=5"></script>
-<script src="app6/osdoor.js?v=14"></script><script src="app6/p-boot.js?v=6"></script>
+<script src="app6/osdoor.js?v=15"></script><script src="app6/p-boot.js?v=6"></script>
 </body>
 </html>
