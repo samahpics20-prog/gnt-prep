@@ -6798,6 +6798,233 @@ html.ospe.dark #ospe [data-tone="yellow"] .b3 {
   clip-path: circle(50%);
 }
 
+#ospe .lead {
+  color: var(--os-ink);
+}
+
+#ospe .hint.lft {
+  color: var(--os-ink);
+  font-size: var(--os-t3);
+}
+
+#ospe .task {
+  font-weight: 700;
+  font-size: var(--os-t3);
+  color: var(--os-ink);
+  margin: 6px 0 2px;
+  line-height: 1.4;
+}
+
+#ospe details.yrs + .task {
+  margin-top: 0;
+}
+
+#ospe .mrow {
+  min-height: 36px;
+  font-weight: 700;
+  font-size: var(--os-t2);
+  color: var(--os-ink2);
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: -4px 0 2px;
+  display: flex;
+}
+
+#ospe .mrow .chg {
+  margin: 0;
+  flex: none;
+  min-height: 44px;
+  margin-block: -4px;
+  padding: 8px 0;
+}
+
+#ospe .know {
+  background: var(--os-card);
+  border-radius: 20px;
+  margin-top: 10px;
+  padding: 12px 18px 14px;
+}
+
+#ospe .know h2 {
+  font-size: var(--os-t3);
+  letter-spacing: 0;
+  color: var(--os-ink);
+  margin: 0 0 3px;
+  font-weight: 800;
+}
+
+#ospe .know .lead {
+  font-size: var(--os-t4);
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#ospe details.yrs + .know {
+  margin-top: 4px;
+}
+
+#ospe .rest1 {
+  font-size: var(--os-t3);
+  margin-top: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+#ospe .from1 {
+  font-size: var(--os-t2);
+  color: var(--os-ink2);
+  align-items: flex-start;
+  gap: 7px;
+  margin: 12px 0 2px;
+  font-weight: 500;
+  line-height: 1.4;
+  display: flex;
+}
+
+#ospe .from1 b {
+  color: inherit;
+  font-weight: 700;
+}
+
+#ospe .from1 .ic {
+  color: var(--os-ink2);
+  flex: none;
+  margin-top: 1px;
+}
+
+#ospe .from1.ok .ic {
+  color: var(--os-ink);
+}
+
+#ospe .from1 button {
+  font: inherit;
+  color: var(--os-ink);
+  text-align: left;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  margin: -6px 0;
+  padding: 6px 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  display: inline;
+}
+
+#ospe .pgsheet {
+  max-width: 860px;
+}
+
+#ospe .pgs {
+  gap: 12px;
+  margin: 12px 0 16px;
+  display: grid;
+}
+
+#ospe .pgs img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 1px color-mix(in srgb,var(--os-ink) 14%,transparent);
+  background: #fff;
+  border-radius: 12px;
+  display: block;
+}
+
+#ospe .q .from1, #ospe section > .from1 {
+  margin-top: 8px;
+}
+
+#ospe .qa1 {
+  gap: 12px;
+  margin-top: 12px;
+  display: grid;
+}
+
+#ospe .qa1 section {
+  background: var(--os-card);
+  border-radius: 20px;
+  padding: 14px 18px;
+}
+
+#ospe .qa1 h2 {
+  font-size: var(--os-t4);
+  letter-spacing: -.01em;
+  margin: 0 0 6px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+#ospe .qa1 .an {
+  font-size: var(--os-t4);
+  box-shadow: inset 4px 0 0 var(--os-ink);
+  margin: 4px 0;
+  padding-left: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#ospe .qa1 .tag {
+  font-weight: 500;
+}
+
+#ospe .qa1 .be {
+  font-size: var(--os-t3);
+  margin-top: 8px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+#ospe .qa1 small {
+  font-size: var(--os-t2);
+  font-weight: 500;
+}
+
+#ospe .qa1.n1 {
+  margin-top: 2px;
+}
+
+#ospe .qa1.n1 section {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+#ospe .qa1.n1 h2 {
+  font-size: var(--os-t6);
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+#ospe .qa1.n1 .an {
+  margin-top: 10px;
+}
+
+#ospe .lrnp h1.lq {
+  font-size: var(--os-t6);
+}
+
+@container os (width <= 559px) {
+  #ospe .play.fixd.meet .panel:not(.low) {
+    --h0: calc(62cqh/var(--cz,1));
+    min-height: 0;
+    max-height: calc(62cqh/var(--cz,1));
+  }
+
+  #ospe .meet h1 {
+    font-size: var(--os-t7);
+  }
+
+  #ospe .meet h1.long {
+    font-size: var(--os-t6);
+  }
+}
+
+#ospe .play.wordy.lrnp .panel {
+  bottom: 0;
+  max-height: none !important;
+}
+
 #ospe .rfig.seatw {
   background: none;
   border-radius: 34px;
@@ -14049,4 +14276,29 @@ html.ospe.dark #ospe .train.two0 .dr.t i {
 html.ospe.dark #ospe .tch .kp {
   background: var(--os-card);
   box-shadow: inset 0 0 0 2.5px #ffc629;
+}
+
+#ospe .tch .from1 {
+  margin-top: 14px;
+}
+
+#ospe .exm {
+  font-size: var(--os-t3);
+  color: var(--os-ink);
+  align-items: center;
+  gap: 8px;
+  display: flex;
+  margin: 14px 0 6px !important;
+}
+
+#ospe .exm b {
+  font-weight: 800;
+}
+
+#ospe .onl {
+  font-weight: 700;
+}
+
+#ospe .pgsheet .sin {
+  padding: 22px 20px 20px;
 }
