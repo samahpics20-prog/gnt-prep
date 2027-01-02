@@ -432,9 +432,9 @@ stage.addEventListener('wheel',e=>{e.preventDefault();rect=stage.getBoundingClie
 const byId=(a,b)=>a.id-b.id;
 function step(from,to,f){const o=from.pop();if(!o)return;to.push(o);const gone=new Set(f?o.a:o.r),add=f?o.r:o.a;unpick();strokes=strokes.filter(s=>!gone.has(s)).concat(add).sort(byId);render();later();ui()}
 const undo=()=>!S&&!E&&!M&&step(ops,back,true), redo=()=>!S&&!E&&!M&&step(back,ops,false);
-let timer=0;function later(){clearTimeout(timer);timer=setTimeout(()=>{if(S||E||M)return later();ui();save()},350)}
+let timer=0,due=0;function later(){const n=performance.now();if(!due)due=n+1000+Math.min(2000,strokes.length/3);clearTimeout(timer);timer=setTimeout(()=>{if(S||E||M){timer=setTimeout(()=>{timer=0;if(due)later()},140);return}timer=due=0;ui();save()},clamp(due-n,0,350))} // after a pause, and every second or two in writing that never pauses
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify({set,pen,cols,ci,sz,O,air,fing:fingerSet??undefined,pen1:penSeen||undefined}))}catch{}if(PG){PG.strokes=strokes;PG.changed&&PG.changed()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({set,pen,cols,ci,sz,O,air,fing:fingerSet??undefined,pen1:penSeen||undefined}))}catch{}if(PG){PG.strokes=strokes;if(PG.late){PG.late=0;lay();render();ui()}PG.changed&&PG.changed()}}
 
 
 /* ---------- tools on top, colours and thickness on the left; tap a chosen one again for its menu ---------- */
@@ -535,7 +535,7 @@ addEventListener('keydown',e=>{if(host.hidden)return;if(e.key==='Escape'){if(pop
 let BOOK=[],AT=0,PG=null,CFG={},sure=0,HS=0,skip=0;
 function onBack(){if(skip){skip=0;return true}if(HS){HS=0;close();return true}return false} // asked by inkdoor.js: the tablet's own Back closes the page you write on, nothing else
 const shownN=()=>!host.hidden;
-const settle=()=>{if(S){end()}if(E)rubEnd();if(M){M=null;TIP.c.style.transform='';layer(false)}unpick();ring(null);hush();clearTimeout(timer);if(PG){PG.strokes=strokes;PG.ops=ops;PG.back=back;if(PG.changed)PG.changed()}};
+const settle=()=>{if(S){end()}if(E)rubEnd();if(M){M=null;TIP.c.style.transform='';layer(false)}unpick();ring(null);hush();clearTimeout(timer);timer=due=0;if(PG){PG.strokes=strokes;PG.ops=ops;PG.back=back;if(PG.changed)PG.changed()}};
 function picture(p){if(!p.src||p.im||p.wait)return;p.wait=1;const im=new Image();im.decoding='async';im.onload=()=>{p.im=im;p.r=im.naturalHeight/im.naturalWidth;if(PG===p)seat(p);if(p.hd){const h=new Image();h.onload=()=>{p.im=h;if(PG===p){own=h;if(!S)render()}};h.src=p.hd}};im.onerror=()=>{p.wait=0;if(PG===p)say(navigator.onLine===false?'You’re offline, so the picture isn’t here. You can still write.':'The picture didn’t load. Close and open it again.')};im.src=p.src}
 function seat(p){const was=ph;own=p.im||null;ph=p.src?1000*(p.r||.5625):0;paper=p.paper||'lined';PAGE.w=p.src?1000:p.w||1000;lay();if(!p.v||was!==ph)fitView();if(p.v&&p.r)Object.assign(view,p.v);limit();render()}
 function show1(i){if(PG){settle();PG.v={...view}}AT=clamp(i,0,BOOK.length-1);const p=PG=BOOK[AT];strokes=p.strokes||(p.strokes=p.get?p.get():[]);ops=p.ops||[];back=p.back||[];if(W)seat(p);picture(p);[AT+1,AT-1].forEach(k=>BOOK[k]&&picture(BOOK[k]));BOOK.forEach((q,k)=>{if(Math.abs(k-AT)>2&&q.im){q.im=null;q.wait=0}});ui();CFG.onPage&&CFG.onPage(p,AT)}
@@ -551,7 +551,10 @@ $('cover').onclick=()=>{const on=$('cover').getAttribute('aria-pressed')!=='true
 function open(pages,at,cfg){ // cfg: {side, add, remove, keep, cover, onPage, onClose}
   if(shownN())close(true,1);CFG=cfg||{};if(!CFG.side&&!HS){HS=1;history.pushState({ikst:1},'',location.href)}BOOK=pages;PG=null;AT=0;host.hidden=false;host.toggleAttribute('data-theme',false);if(document.documentElement.classList.contains('dark'))host.setAttribute('data-theme','dark');$('side').hidden=true;$('gear').setAttribute('aria-pressed',false);$('cover').setAttribute('aria-pressed',false);tool='pen';
   if(!CFG.side){document.documentElement.style.overflow='hidden';host.style.inset='0'}W=0;size();show1(at||0)}
-function close(quiet,stay){if(!shownN())return;settle();if(HS&&!stay){HS=0;skip=1;setTimeout(()=>{skip=0},900);history.back()}const c=CFG;PG=null;BOOK=[];host.hidden=true;CFG={};if(!c.side)document.documentElement.style.overflow=c.hold?'hidden':'';c.onClose&&c.onClose(quiet)}
+function close(quiet,stay){if(!shownN())return;settle();if(HS&&!stay){HS=0;skip=1;setTimeout(()=>{skip=0},900);history.back()}const c=CFG;PG=null;BOOK=[];host.hidden=true;CFG={};if(!c.side)document.documentElement.style.overflow=c.hold?'hidden':'';c.onClose&&c.onClose(quiet);setTimeout(()=>{if(Store.waiting)Store.soon(900)},400)}
+/* the app is left, the page closed or reloaded: everything written goes to this device now */
+const leaveNow=()=>{if(!shownN()||!PG)return;if(S)end();if(E)rubEnd();if(PG){PG.strokes=strokes;PG.ops=ops;PG.back=back;PG.hurry?PG.hurry():Store.hurry(PG);BOOK.forEach(p=>{if(p!==PG&&p.changed)p.changed()})}};
+addEventListener('pagehide',leaveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveNow()});
 const ro=new ResizeObserver(()=>shownN()&&size());ro.observe(stage);
 new MutationObserver(()=>{if(document.documentElement.classList.contains('dark'))host.setAttribute('data-theme','dark');else host.removeAttribute('data-theme');if(shownN())render()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 /* paints a page's ink anywhere: w is the width in real pixels of 1000 units */
@@ -571,48 +574,118 @@ const Pack=(()=>{
     for(let i=0;i<g.length;i+=3){const X=Math.round(g[i]*Q),Y=Math.round(g[i+1]*Q),V=Math.round(g[i+2]*Q);zig(o,X-x);zig(o,Y-y);zig(o,V-w);x=X;y=Y;w=V}bytes.set(s,o);return o};
   const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},unb=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
   const pipe=async(u,T)=>{const c=new T('deflate-raw'),w=c.writable.getWriter(),out=new Response(c.readable).arrayBuffer();w.write(u).catch(()=>{});w.close().catch(()=>{});return new Uint8Array(await out)};
+  /* opens squeezed pages on iPads from before 16.4, which have no DecompressionStream (RFC 1951) */
+  const puff=u=>{let p=0,bb=0,bn=0,out=new Uint8Array(u.length*6+1024),n=0;const need=k=>{if(n+k>out.length){const o=new Uint8Array(Math.max(out.length*2,n+k));o.set(out.subarray(0,n));out=o}},bits=k=>{while(bn<k){bb|=(u[p++]||0)<<bn;bn+=8}const v=bb&(1<<k)-1;bb>>>=k;bn-=k;return v};
+    const tree=L=>{const c=new Uint16Array(16),o=new Uint16Array(16),s=new Uint16Array(L.length);for(const l of L)c[l]++;c[0]=0;for(let i=1;i<16;i++)o[i]=o[i-1]+c[i-1];L.forEach((l,i)=>{if(l)s[o[l]++]=i});return{c,s}},read=t=>{let code=0,first=0,at=0;for(let l=1;l<16;l++){code|=bits(1);const c=t.c[l];if(code-c<first)return t.s[at+code-first];at+=c;first=first+c<<1;code<<=1}throw Error('ink: bad page')};
+    const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=DB.map((_,i)=>i<2?0:(i>>1)-1);let last;
+    do{last=bits(1);const k=bits(2);if(k===0){bb=bn=0;const l=u[p]|u[p+1]<<8;p+=4;need(l);out.set(u.subarray(p,p+l),n);n+=l;p+=l;continue}if(k===3)throw Error('ink: bad page');let lt,dt;
+      if(k===1){lt=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));dt=tree(Array(30).fill(5))}else{const a=bits(5)+257,b=bits(5)+1,c=bits(4)+4,cl=Array(19).fill(0);for(let i=0;i<c;i++)cl[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bits(3);const ct=tree(cl),L=[];while(L.length<a+b){const s=read(ct);if(s<16)L.push(s);else{const v=s===16?L[L.length-1]:0;let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(r--)L.push(v)}}lt=tree(L.slice(0,a));dt=tree(L.slice(a,a+b))}
+      for(;;){const s=read(lt);if(s<256){need(1);out[n++]=s;continue}if(s===256)break;const l=LB[s-257]+bits(LX[s-257]),d=read(dt),o=DB[d]+bits(DX[d]);need(l);for(let i=0;i<l;i++,n++)out[n]=out[n-o]}}while(!last);return out.slice(0,n)};
   async function pack(l){const o=[1];num(o,l.length);let id=0;for(const s of l){zig(o,s.id-id);id=s.id;const b=one(s);for(let i=0;i<b.length;i++)o.push(b[i])}const u=Uint8Array.from(o);if(window.CompressionStream)try{return'z'+b64(await pipe(u,CompressionStream))}catch(e){}return'r'+b64(u)}
-  async function unpack(t){if(!t)return[];let u=unb(t.slice(1));if(t[0]==='z')u=await pipe(u,DecompressionStream);let p=1;const num=()=>{let v=0,k=1,b;do{b=u[p++];v+=(b&127)*k;k*=128}while(b>127);return v},zig=()=>{const v=num();return v%2?-(v+1)/2:v/2};const n=num(),l=[];let id=0;
-    for(let i=0;i<n;i++){id+=zig();const f=u[p++],c='#'+[u[p++],u[p++],u[p++]].map(v=>v.toString(16).padStart(2,'0')).join(''),m=num(),g=[];let x=0,y=0,w=0;for(let j=0;j<m;j++){x+=zig();y+=zig();w+=zig();g.push(x/Q,y/Q,w/Q)}const s={id,c,g};if(f&1)s.h=1;if(f>>1&3)s.d=f>>1&3;if(f&8)s.k=1;if(f&16)s.f=1;l.push(s)}return l}
-  return{pack,unpack}})();
+  async function unpack(t){if(!t)return[];let u=unb(t.slice(1));if(t[0]==='z')u=window.DecompressionStream?await pipe(u,DecompressionStream):puff(u);let p=1;const num=()=>{let v=0,k=1,b;do{b=u[p++];v+=(b&127)*k;k*=128}while(b>127);return v},zig=()=>{const v=num();return v%2?-(v+1)/2:v/2};const n=num(),l=[];let id=0;
+    for(let i=0;i<n;i++){id+=zig();const p0=p,f=u[p++],c='#'+[u[p++],u[p++],u[p++]].map(v=>v.toString(16).padStart(2,'0')).join(''),m=num(),g=[];let x=0,y=0,w=0;for(let j=0;j<m;j++){x+=zig();y+=zig();w+=zig();g.push(x/Q,y/Q,w/Q)}const s={id,c,g};bytes.set(s,u.slice(p0,p));if(f&1)s.h=1;if(f>>1&3)s.d=f>>1&3;if(f&8)s.k=1;if(f&16)s.f=1;l.push(s)}return l}
+  const keys=new WeakMap(),key=s=>{let k=keys.get(s);if(k===undefined){const b=one(s);k='';for(let i=0;i<b.length;i+=4096)k+=String.fromCharCode.apply(null,Array.prototype.slice.call(b,i,i+4096));keys.set(s,k)}return k};   // what a stroke looks like, as one word
+  const quick=l=>{const o=[1];num(o,l.length);let id=0;for(const s of l){zig(o,s.id-id);id=s.id;const b=one(s);for(let i=0;i<b.length;i++)o.push(b[i])}return'r'+b64(Uint8Array.from(o))};   // at once, for a page that is being closed
+  return{pack,unpack,key,quick}})();
 
-/* ---------- where handwriting is kept: on this device at once, then in the account, apart from the site's own progress ---------- */
+/* ---------- where handwriting is kept: on this device at once, then in the account, apart from the site's own progress ----------
+   A page record: {k,u,id, kind,lec,t,paper,w,..looks.., n,d (strokes), at (changes with every change), made, gone, dirty, base (the `at` the account last had)}.
+   Only on this device: _ut (the account record's own stamp), _bd (the strokes as both last agreed on them, while this device has newer ones).
+   With that, two devices, two tabs or a page that is open can change the same page: what one added, erased or moved is added, erased or moved for all. */
 const Store=(()=>{
-  const who=()=>window.GNTSync&&GNTSync.user()||'';let db=null,U='',P=new Map(),boot=null,state='',MAN={m:{},ut:''};const ears=new Set(),tell=id=>ears.forEach(f=>{try{f(id)}catch(e){console.error(e)}});
-  const idb=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open('gnt-ink',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{db=null;no(r.error)}}));
-  const tx=(m,f)=>idb().then(d=>new Promise((ok,no)=>{const t=d.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
-  const write=r=>tx('readwrite',s=>s.put(r));
-  function start(){const u=who();if(boot&&U===u)return boot;U=u;P=new Map();MAN={m:{},ut:''};if(!u)return boot=Promise.resolve();
-    return boot=tx('readonly',s=>s.getAll(IDBKeyRange.bound(u+'|',u+'|\uffff'))).then(l=>{l.forEach(r=>P.set(r.id,r));navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}).catch(e=>console.warn('ink',e)).then(()=>{tell();sync(50)})}
-  const live=r=>!!r&&!r.gone&&r.n>0,get=id=>P.get(id),has=id=>{const r=who()===U&&P.get(id);return!!r&&!r.gone&&r.n>0};
+  const who=()=>window.GNTSync&&GNTSync.user()||'',enc=encodeURIComponent,S1=v=>({stringValue:v}),wait=ms=>new Promise(r=>setTimeout(r,ms)),SOS='gnt_ink_sos';
+  let dbp=null,dbh=null,U='',P=new Map(),boot=null,booted=false,state='',MAN={m:{},ut:''};const ears=new Set(),tell=id=>ears.forEach(f=>{try{f(id)}catch(e){console.error(e)}});
+  /* -- the device -- */
+  let down=0;const lame=()=>{dbp=dbh=null;down=Date.now()+30000;return Error('this browser’s storage didn’t answer')};   // not asked again for half a minute
+  const idb=()=>Date.now()<down?Promise.reject(Error('this browser’s storage didn’t answer')):dbp||(dbp=new Promise((ok,no)=>{let r,t=setTimeout(()=>no(lame()),4000);try{r=indexedDB.open('gnt-ink',1)}catch(e){clearTimeout(t);dbp=null;return no(e)}
+    r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'k'});r.onsuccess=()=>{clearTimeout(t);const d=dbh=r.result;d.onclose=()=>{dbp=dbh=null};d.onversionchange=()=>{d.close();dbp=dbh=null};ok(d)};r.onerror=()=>{clearTimeout(t);dbp=null;no(r.error)}}));
+  const once=(m,f)=>idb().then(d=>new Promise((ok,no)=>{let t;const w=setTimeout(()=>no(lame()),8000);try{t=d.transaction('p',m)}catch(e){clearTimeout(w);dbp=dbh=null;return no(e)}const q=f(t.objectStore('p'));t.oncomplete=()=>{clearTimeout(w);ok(q&&q.result)};t.onerror=t.onabort=()=>{clearTimeout(w);no(t.error||Error('stopped'))}}));
+  const tx=(m,f)=>once(m,f).catch(e=>{if(Date.now()<down||e&&e.name==='QuotaExceededError')throw e;dbp=dbh=null;return once(m,f)});   // Safari sometimes drops its connection while the page sleeps: ask for a new one
+  const read=k=>tx('readonly',s=>s.get(k));
+  /* writes r only if the device still has what this was made from; otherwise nothing is written and what is there comes back */
+  const swap1=(r,was)=>tx('readwrite',s=>{const o={result:null},g=s.get(r.k);g.onsuccess=()=>{const c=g.result;if(c&&c.at!==was)o.result=c;else s.put(r)};return o});
+  let noDisk=null;const swap=async(r,was)=>{try{const o=await swap1(r,was);noDisk=null;return o}catch(e){if(r.u!==U)throw e;if(!noDisk)console.warn('ink: not on this device',e);noDisk=e;return null}};   // a browser that can't keep anything: the page lives in memory and goes to the account at once
+  const chain=new Map(),turn1=(k,f)=>{const p=(chain.get(k)||Promise.resolve()).catch(()=>{}).then(f);chain.set(k,p);const z=()=>{if(chain.get(k)===p)chain.delete(k)};p.then(z,z);return p};   // one change of a page at a time
+  /* -- other tabs -- */
+  let bc=null;try{bc=new BroadcastChannel('gnt-ink')}catch(e){}const shout=(u,id)=>{if(bc)try{bc.postMessage({u,id})}catch(e){}};
+  const again=id=>{const u=U;return turn1(u+'|'+id,async()=>{const r=await read(u+'|'+id).catch(()=>null);if(!r||u!==U)return;const c=P.get(id);if(c&&c.at===r.at&&!c.dirty===!r.dirty&&c._ut===r._ut)return;P.set(id,r);await show(id);tell(id)})};
+  if(bc)bc.onmessage=e=>{const m=e.data;if(m&&m.u===U&&m.id)again(m.id)};
+  /* -- three ways together: O what both had, A theirs, B ours. Ours keep their own objects, so Undo still finds them -- */
+  const group=l=>{const m=new Map();for(const s of l){const a=m.get(s.id);if(a)a.push(s);else m.set(s.id,[s])}return m},sig=a=>a?a.length===1?Pack.key(a[0]):a.map(Pack.key).sort().join('\u0100'):'';
+  function merge3(O,A,B){const a=group(A),b=group(B),o=O&&group(O),out=[];for(const id of new Set([...a.keys(),...b.keys()])){const x=a.get(id),y=b.get(id),sx=sig(x),sy=sig(y);if(sx===sy){out.push(...y);continue}const so=o?sig(o.get(id)):'';
+      if(!so){const has=new Set((y||[]).map(Pack.key));out.push(...(x||[]).filter(s=>!has.has(Pack.key(s))),...(y||[]))}   // new on one or both sides, or nobody knows what was there before: all of it stays
+      else if(sx===so)out.push(...(y||[]));else if(sy===so)out.push(...(x||[]));else out.push(...(y||x))}
+    return out.sort((p,q)=>p.id-q.id)}
+  const same=(x,y)=>{if(x.length!==y.length)return false;const s=new Set(x.map(z=>z.id+':'+Pack.key(z)));return y.every(z=>s.has(z.id+':'+Pack.key(z)))};
+  function start(){const u=who();if(boot&&U===u)return boot;U=u;P=new Map();MAN={m:{},ut:''};bad.clear();miss.clear();unread.clear();state='';booted=false;if(!u){booted=true;return boot=Promise.resolve()}
+    return boot=tx('readonly',s=>s.getAll(IDBKeyRange.bound(u+'|',u+'|\uffff'))).then(l=>{if(u!==U)return;l.forEach(r=>{if(!P.has(r.id))P.set(r.id,r)});navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}).catch(e=>console.warn('ink',e)).then(()=>{if(u!==U)return;booted=true;return rescue(u).catch(e=>console.warn('ink',e))}).then(()=>{if(u===U){tell();sync(50)}})}
+  const live=r=>!!r&&!r.gone&&r.n>0,get=id=>P.get(id),has=id=>who()===U&&live(P.get(id));
   const list=f=>who()!==U?[]:[...P.values()].filter(r=>live(r)&&(!f||f(r)));
-  const strokesOf=async id=>{const r=P.get(id);if(!r||r.gone||!r.d)return[];try{return await Pack.unpack(r.d)}catch(e){console.error('ink page',id,e);throw e}};
-  // a page of the book that keeps itself: {id, kind: s slide | t teamwork | b blank, lec, t: title, src, hd}
-  function page(o){const r=P.get(o.id);const p={paper:r&&r.paper||'lined',w:r&&r.w||0,...o,strokes:[],ops:[],back:[]};let ref=null,len=0,ver=0;
-    p.load=async()=>{p.strokes=await strokesOf(p.id);ref=p.strokes;len=ref.length;return p};
-    p.changed=()=>{if(p.strokes===ref&&p.strokes.length===len)return;ref=p.strokes;len=ref.length;save(p,++ver,()=>ver)};p.touched=()=>save(p,++ver,()=>ver);
-    p.took=l=>{p.strokes=l;ref=l;len=l.length;p.ops=[];p.back=[]};return p}
-  async function save(p,v,now){const l=p.strokes,u=U,old=P.get(p.id)||{},d=l.length?await Pack.pack(l):'';if(v!==now()||u!==U)return;const r={k:U+'|'+p.id,u:U,id:p.id,kind:p.kind,lec:p.lec||'',t:p.t||'',paper:p.paper,w:p.w||0,n:l.length,d,at:Math.max(Date.now(),(old.at||0)+1,Math.abs(MAN.m[p.id]||0)+1),made:old.made||Date.now(),base:old.base||0,dirty:1};if(!r.n){r.gone=1;r.d=''}P.set(p.id,r);
-    try{await write(r)}catch(e){console.error(e);say('This device has no room left to save. Delete something, then write again.')}tell(p.id);sync(5000)}
-  async function remove(id){const r=P.get(id);if(!r)return;const g={...r,gone:1,n:0,d:'',dirty:1,at:Math.max(Date.now(),r.at+1)};P.set(id,g);await write(g).catch(()=>{});tell(id);sync(1500)}
-  /* the account: one small list of pages with their times, and one record for each page. Only what changed travels */
-  let t=0,busy=false,more=false,last=0;const api=(p,o)=>GNTSync.api('ink/'+encodeURIComponent(U)+p,o),enc=encodeURIComponent,S1=v=>({stringValue:v});
-  function sync(ms){clearTimeout(t);t=setTimeout(run,ms||0)}
-  async function manifest(){const r=await api('');if(r.status===404){MAN={m:{},ut:''};return}if(!r.ok)throw Error('ink '+r.status);const j=await r.json();MAN={m:JSON.parse(j.fields&&j.fields.m&&j.fields.m.stringValue||'{}'),ut:j.updateTime}}
-  async function pull(u){await manifest();for(const[id,a]of Object.entries(MAN.m)){const r=P.get(id),at=Math.abs(a);if(r&&(r.base||0)>=at)continue; // base: what the account held when this device last saw it
-      if(a<0){if(r&&r.dirty&&!r.gone){const w={...r,base:at};P.set(id,w);await write(w);continue}const g={k:u+'|'+id,u,id,kind:id[0],lec:'',n:0,d:'',at,base:at,gone:1};P.set(id,g);await write(g);tell(id);continue}
-      const q=await api('/p/'+enc(id));if(q.status===404)continue;if(!q.ok)throw Error('ink page '+q.status);const j=await q.json(),n=JSON.parse(j.fields.j.stringValue);if(u!==U)return;n.k=u+'|'+id;n.u=u;n.id=id;n.base=at;
-      const c=P.get(id);if(c&&c.dirty&&!c.gone){ // written on two devices: both writings stay
-        const A=await Pack.unpack(n.d),B=await Pack.unpack(c.d),key=s=>s.id+':'+s.g[0]+':'+s.g[1]+':'+s.g.length,seen=new Set(A.map(key)),all=A.concat(B.filter(s=>!seen.has(key(s)))).sort((x,y)=>x.id-y.id);n.d=await Pack.pack(all);n.n=all.length;n.at=Math.max(n.at,c.at)+1;n.dirty=1}
-      P.set(id,n);await write(n);if(PG&&PG.id===id&&PG.took&&!S&&!E&&!M){const l=await Pack.unpack(n.d);PG.took(l);strokes=l;ops=PG.ops;back=PG.back;lay();render();ui()}tell(id)}}
-  async function push(u){const d=[...P.values()].filter(r=>r.dirty);if(!d.length)return;const done=[];
-    for(const r of d){if(r.gone){const q=await api('/p/'+enc(r.id),{method:'DELETE'});if(!q.ok&&q.status!==404)throw Error('ink del '+q.status)}else{const{k,u:_,dirty,id,base,...j}=r,q=await api('/p/'+enc(r.id),{method:'PATCH',body:JSON.stringify({fields:{j:S1(JSON.stringify(j)),at:{integerValue:String(r.at)}}})});if(!q.ok)throw Error('ink put '+q.status)}done.push(r)}
-    for(let i=0;;i++){const m={...MAN.m};done.forEach(r=>{if(Math.abs(m[r.id]||0)<r.at)m[r.id]=r.gone?-r.at:r.at});const q=await api('?'+(MAN.ut?'currentDocument.updateTime='+enc(MAN.ut):'currentDocument.exists=false'),{method:'PATCH',body:JSON.stringify({fields:{m:S1(JSON.stringify(m)),at:{integerValue:String(Date.now())}}})});if(q.ok){const j=await q.json();MAN={m,ut:j.updateTime};break}if(i>3||q.status===403)throw Error('ink list '+q.status);await manifest()}
-    for(const r of done){if(u!==U)continue;if(P.get(r.id)!==r){const c=P.get(r.id);if(c){const w={...c,base:Math.max(c.base||0,r.at)};P.set(r.id,w);await write(w)}continue}const c={...r,base:r.at};delete c.dirty;P.set(r.id,c);await write(c)}}
-  async function run(){if(!U||who()!==U)return;if(busy){more=true;return}busy=true;const u=U;try{await pull(u);if(u===U)await push(u);state='ok';last=Date.now()}catch(e){state=navigator.onLine===false?'off':'no';console.warn('ink sync',String(e));if(u===U&&[...P.values()].some(r=>r.dirty))sync(60000)}busy=false;tell('');if(more){more=false;sync(800)}}
-  document.addEventListener('visibilitychange',()=>{if(!U)return;if(document.hidden){if([...P.values()].some(r=>r.dirty))sync(0)}else if(Date.now()-last>45000)sync(300)});addEventListener('online',()=>U&&sync(500));
-  return{start,get,has,list,page,remove,strokesOf,sync:run,on:f=>(ears.add(f),()=>ears.delete(f)),get state(){return state},get waiting(){return[...P.values()].filter(r=>r.dirty).length},who}})();
-
+  const open1=async r=>!r||r.gone||!r.d?[]:Pack.unpack(r.d),strokesOf=async id=>{try{return await open1(P.get(id))}catch(e){console.error('ink page',id,e);throw e}};
+  /* -- a page of the book that keeps itself: {id, kind: s slide | t teamwork | b blank, lec, t: title, src, hd} -- */
+  const LOOKS=['paper','w'],kills=new Map();let toldAt=0;
+  function page(o){const r=P.get(o.id),p={paper:'lined',w:0};if(r)for(const k of LOOKS)if(r[k]!==undefined)p[k]=r[k];Object.assign(p,o,{strokes:[],ops:[],back:[]});let ref=p.strokes,len=0,due=false;
+    p.u=U;p.had=booted?[]:null;p.at0=booted?r?r.at:0:-1;p.life=kills.get(o.id)||0;   // had, at0: the strokes and the record this page was last equal to
+    const go=()=>{if(due)return;due=true;turn1(p.u+'|'+p.id,()=>{due=false;return save(p)}).catch(e=>{console.error('ink',e);setTimeout(go,4000)})};
+    p.load=async()=>{const r=P.get(p.id);if(r)for(const k of LOOKS)if(r[k]!==undefined)p[k]=r[k];p.strokes=await open1(r);p.had=p.strokes.slice();p.at0=r?r.at:0;p.mark();return p};
+    p.mark=()=>{ref=p.strokes;len=ref.length};p.changed=()=>{if(p.strokes===ref&&p.strokes.length===len)return;p.mark();go()};p.touched=()=>{p.look=1;go()};return p}
+  const cur=p=>PG===p?strokes:p.strokes;
+  /* puts what came from elsewhere into a page that is open, under whatever was written since */
+  async function take(p,list,base){for(let i=0;PG===p&&(E||M)&&i<200;i++)await wait(60);const now=cur(p),n=merge3(base,list,now);if(!same(n,now)){if(PG===p){if(sel&&sel.some(s=>!n.includes(s)))unpick();strokes=PG.strokes=n;lay();if(S)p.late=1;else render();ui()}else p.strokes=n}p.had=list.slice();if(same(n,list))p.mark();else p.changed()}
+  async function save(p){const u=p.u,mine=()=>u===U,k=u+'|'+p.id;if((kills.get(p.id)||0)!==p.life)return;
+    for(let i=0;i<9;i++){const l=cur(p).slice(),old=mine()?P.get(p.id):await read(k);let all=l;
+      if((old?old.at:0)!==p.at0&&old&&!old.gone)all=merge3(p.had,await open1(old),l);   // another tab or device changed it since
+      else if(old&&!p.look&&!old.gone&&same(all,p.had||[])&&p.at0===old.at)return;
+      const d=all.length?await Pack.pack(all):'',r={};for(const q in old||{})if(q!=='gone')r[q]=old[q];for(const q of LOOKS)if(p[q]!==undefined)r[q]=p[q];   // fields of a newer version stay
+      Object.assign(r,{k,u,id:p.id,kind:p.kind,lec:p.lec||'',t:p.t||'',n:all.length,d,at:Math.max(Date.now(),(old&&old.at||0)+1,mine()?Math.abs(MAN.m[p.id]||0)+1:0),made:old&&old.made||Date.now(),base:old&&old.base||0,dirty:1});
+      if(!r.n){if(!old)return;r.gone=1;r.d=''}if(old&&!old.dirty)r._bd=old.gone?'':old.d;
+      const other=await swap(r,old?old.at:0);if(other){if(mine())P.set(p.id,other);else if(!old||other.at!==old.at)continue;continue}
+      p.look=0;p.at0=r.at;if(all===l)p.had=l;else await take(p,all,l);if(mine()){P.set(p.id,r);tell(p.id);if(noDisk){sync(600);if(Date.now()-toldAt>60000){toldAt=Date.now();say(/Quota/.test(noDisk.name)?'This device has no room left. Your writing goes to your account only, so stay online.':'This browser can’t keep your writing. It goes to your account only, so stay online.',6000)}}else soon()}shout(u,p.id);calm(k,r.at);return}
+    throw Error('ink: this page keeps changing')}
+  /* after something came from the account or another tab: the same page, if it is open */
+  async function show(id){const r=P.get(id);for(const p of BOOK.slice())if(p.id===id&&p.u===U&&p.at0!==undefined&&p.at0!==r.at){if(r.gone){p.at0=r.at;continue}for(const q of LOOKS)if(r[q]!==undefined)p[q]=r[q];const l=await open1(r);p.at0=r.at;const had=p.had;await take(p,l,had);if(PG===p){paper=p.paper||'lined';if(!S)render()}}}
+  function remove(id){kills.set(id,(kills.get(id)||0)+1);const u=U;return turn1(u+'|'+id,async()=>{for(let i=0;i<9;i++){const r=P.get(id);if(!r)return;const g={...r,gone:1,n:0,d:'',dirty:1,at:Math.max(Date.now(),r.at+1)};const o=await swap(g,r.at);if(o){P.set(id,o);continue}P.set(id,g);tell(id);shout(u,id);sync(1500);return}}).catch(e=>console.warn('ink',e))}
+  /* -- the page is being closed or the app left: what isn't on the device yet goes there without waiting for anything -- */
+  function hurry(p){if(!p||!p.u||p.at0===undefined||(kills.get(p.id)||0)!==p.life)return;const l=cur(p);if(p.had&&same(l,p.had)&&!p.look)return;try{const d=Pack.quick(l),r={};for(const q of LOOKS)r[q]=p[q];const j=JSON.stringify({...r,k:p.u+'|'+p.id,u:p.u,id:p.id,kind:p.kind,lec:p.lec||'',t:p.t||'',n:l.length,d,at:Date.now(),at0:p.at0,hd:p.had?Pack.quick(p.had):''});if(j.length<2e6)localStorage.setItem(SOS,j)}catch(e){console.warn('ink',e)}p.changed()}
+  const calm=(k,at)=>{try{const j=localStorage.getItem(SOS);if(j){const o=JSON.parse(j);if(o.k===k&&at>=o.at)localStorage.removeItem(SOS)}}catch(e){}};
+  async function rescue(u){let o=null;try{o=JSON.parse(localStorage.getItem(SOS)||'null')}catch(e){}if(!o||o.u!==u||!o.k)return;const r=P.get(o.id),p=page(o);p.strokes=await Pack.unpack(o.d);p.had=o.hd?await Pack.unpack(o.hd):[];p.at0=o.at0;if(r&&r.at>=o.at&&same(await open1(r),p.strokes)){localStorage.removeItem(SOS);return}p.look=1;await turn1(u+'|'+o.id,()=>save(p));localStorage.removeItem(SOS)}
+  /* -- the account: one small list of pages with their times, and one record for each page. Only what changed travels -- */
+  let t=0,tAt=0,busy=false,more=false,last=0,fails=0;const bad=new Map(),miss=new Set(),unread=new Map(),net=e=>/ (401|403|429|5\d\d)$|fetch|network|load failed|abort/i.test(String(e&&e.message)),api=(p,o)=>GNTSync.api('ink/'+enc(U)+p,o);
+  function sync(ms){const at=Date.now()+(ms||0);if(t&&tAt<=at)return;clearTimeout(t);tAt=at;t=setTimeout(()=>{t=0;run()},ms||0)}
+  const soon=()=>sync(shownN()?20000:3000);   // while you write, at most three times a minute
+  const why=async q=>{try{const j=await q.json();return j&&(j.error||j[0]&&j[0].error||{}).status||''}catch(e){return''}},Stop=(w,q)=>Error(w+' '+q.status);
+  const pool=async(l,n,f)=>{const a=l.slice();await Promise.all(Array.from({length:Math.min(n,a.length)},async()=>{while(a.length)await f(a.shift())}))};
+  async function manifest(){const r=await api('');if(r.status===404){MAN={m:{},ut:''};return}if(!r.ok)throw Stop('ink list',r);const j=await r.json();let m={};try{m=JSON.parse(j.fields&&j.fields.m&&j.fields.m.stringValue||'{}')}catch(e){}MAN={m,ut:j.updateTime}}
+  async function remote(id){const q=await api('/p/'+enc(id));if(q.status===404)return null;if(!q.ok)throw Stop('ink page',q);const j=await q.json();return{n:JSON.parse(j.fields.j.stringValue),ut:j.updateTime}}
+  const mine1=r=>{const o={};for(const k in r)if(k[0]==='_')o[k]=r[k];return o};
+  /* what the account has of a page, put together with what this device has */
+  const absorb=(u,id,R,at)=>turn1(u+'|'+id,async()=>{for(let i=0;i<9;i++){if(u!==U)return;const c=P.get(id);if(R.n.d)await Pack.unpack(R.n.d);   // one that can't be read never takes the place of one that can
+      const n={...R.n,k:u+'|'+id,u,id,base:at,_ut:R.ut};delete n.dirty;delete n.gone;
+      if(c&&c.dirty&&!c.gone){const A=await open1(n),B=await open1(c),O=c._sa&&c._sa===R.n.at?await open1({d:c._sd}):c._bd!==undefined?await open1({d:c._bd}):c.base?null:[],all=merge3(O,A,B);n._bd=n.d;if(!same(all,A)||LOOKS.some(k=>c[k]!==n[k])){for(const k of LOOKS)if(c[k]!==undefined)n[k]=c[k];n.d=all.length?await Pack.pack(all):'';n.n=all.length;n.at=Math.max(n.at,c.at,at)+1;n.dirty=1;if(!n.n)n.gone=1}else delete n._bd}
+      if(c&&n.at<=c.at&&!(n.at===c.at&&n.d===c.d))n.at=c.at+1;const o=await swap(n,c?c.at:0);if(o){P.set(id,o);continue}P.set(id,n);await show(id);tell(id);shout(u,id);return}});
+  const meta=(u,id,f)=>turn1(u+'|'+id,async()=>{for(let i=0;i<9;i++){if(u!==U)return;const c=P.get(id);if(!c)return;const w=f({...c});if(!w)return;const o=await swap(w,c.at);if(o){P.set(id,o);continue}P.set(id,w);shout(u,id);return}});
+  async function pull(u){await manifest();const L=Object.entries(MAN.m).filter(([id,a])=>{const r=P.get(id);return!(r&&(r.base||0)>=Math.abs(a))&&!miss.has(id+a)}).sort((x,y)=>(PG&&PG.id===y[0])-(PG&&PG.id===x[0])||Math.abs(y[1])-Math.abs(x[1]));let odd=null;
+    await pool(L,6,async([id,a])=>{if(u!==U)return;const at=Math.abs(a);try{
+        if(a<0)return await turn1(u+'|'+id,async()=>{if(u!==U)return;const r=P.get(id),g=r&&r.dirty&&!r.gone?{...r,base:at,_ut:''}:{k:u+'|'+id,u,id,kind:id[0],lec:'',n:0,d:'',at:Math.max(at,r?r.at:0),base:at,gone:1};const o=await swap(g,r?r.at:0);if(o)return void P.set(id,o);P.set(id,g);if(g.gone)await show(id);tell(id)});
+        const R=await remote(id);if(u!==U)return;if(!R)return void miss.add(id+a);await absorb(u,id,R,at)}catch(e){if(net(e))odd=odd||e;else{miss.add(id+a);unread.set(id,at);console.warn('ink page',id,e)}}});
+    if(odd)throw odd}
+  async function put1(u,r){for(let i=0;i<5;i++){if(u!==U)return null;
+      let ut=r._ut;if(ut===undefined&&r.base){const R=await remote(r.id);if(R&&R.n.at>r.base){await absorb(u,r.id,R,Math.max(R.n.at,r.base));r=P.get(r.id);if(!r||!r.dirty)return r?{r,ut:r._ut}:null;continue}ut=R?R.ut:''}
+      const pre=ut?'?currentDocument.updateTime='+enc(ut):'?currentDocument.exists=false';let q;
+      if(r.gone){if(ut==='')return{r,ut:''};q=await api('/p/'+enc(r.id)+(ut?pre:''),{method:'DELETE'});if(q.ok||q.status===404)return{r,ut:''}}
+      else{const o={};for(const k in r)if(!/^(_.*|k|u|id|dirty|base)$/.test(k))o[k]=r[k];const j=JSON.stringify(o);if(j.length>895000)throw Object.assign(Error('big'),{one:1});q=await api('/p/'+enc(r.id)+pre,{method:'PATCH',body:JSON.stringify({fields:{j:S1(j),at:{integerValue:String(r.at)}}})});if(q.ok)return{r,ut:(await q.json()).updateTime}}
+      const s=q.status,w=s===400||s===404||s===409||s===412?await why(q):'';
+      if(s===404||s===409||s===412||s===400&&w==='FAILED_PRECONDITION'){const R=await remote(r.id);if(R)await absorb(u,r.id,R,Math.max(R.n.at,r.base||0));else await meta(u,r.id,c=>({...c,_ut:''}));r=P.get(r.id);if(!r)return null;if(!r.dirty)return{r,ut:r._ut};continue}   // someone was quicker: theirs and ours together, then again
+      if(s===400||s===403||s===413)throw Object.assign(Stop('ink put',q),{one:1});throw Stop('ink put',q)}
+    throw Object.assign(Error('ink put: busy'),{one:1})}
+  async function push(u){const now=Date.now(),d=[...P.values()].filter(r=>r.dirty&&!(bad.has(r.id)&&bad.get(r.id).at===r.at&&bad.get(r.id).next>now)).sort((a,b)=>b.at-a.at);if(!d.length)return;const done=[];let odd=null;
+    await pool(d,3,async r=>{if(odd)return;try{if(unread.has(r.id)&&unread.get(r.id)===Math.abs(MAN.m[r.id]||0))throw Error('the account’s copy can’t be read');const o=await put1(u,r);if(!o)return;bad.delete(r.id);done.push(o.r);await meta(u,r.id,c=>({...c,_ut:o.ut}))}catch(e){if(net(e)&&!e.one)await meta(u,r.id,c=>c._sa===r.at?null:{...c,_sa:r.at,_sd:r.d});   // it may have arrived all the same: remembered, so the two aren't taken for two people's writing
+      if(e&&e.one||!net(e)){const b=bad.get(r.id),c=P.get(r.id)||r;bad.set(r.id,{at:c.at,n:(b?b.n:0)+1,big:e.message==='big',next:now+Math.min(36e5,6e4*2**(b?b.n:0))});console.warn('ink page not taken',r.id,String(e))}else odd=e}});   // one page the account doesn't take never holds up the others
+    if(u!==U)return;if(done.length)for(let i=0;;i++){const m={...MAN.m};done.forEach(r=>{if(Math.abs(m[r.id]||0)<r.at)m[r.id]=r.gone?-r.at:r.at});const q=await api('?'+(MAN.ut?'currentDocument.updateTime='+enc(MAN.ut):'currentDocument.exists=false'),{method:'PATCH',body:JSON.stringify({fields:{m:S1(JSON.stringify(m)),at:{integerValue:String(Date.now())}}})});if(q.ok){const j=await q.json();MAN={m,ut:j.updateTime};break}if(i>6||q.status===403||q.status===401||q.status===429||q.status>=500)throw Stop('ink list',q);if(i>1)await wait(150*i*Math.random()+50);await manifest()}
+    for(const r of done)await meta(u,r.id,c=>{const w={...c,base:Math.max(c.base||0,r.at)};delete w._sa;delete w._sd;if(c.at===r.at){delete w.dirty;delete w._bd}else if(c.dirty&&!r.gone)w._bd=r.d;return w});if(odd)throw odd}
+  async function run(){if(!U||who()!==U)return;if(busy){more=true;return}busy=true;const u=U;try{await boot;await pull(u);if(u===U)await push(u);state=[...P.values()].some(r=>r.dirty&&bad.has(r.id))?'part':'ok';last=Date.now();fails=0}catch(e){state=navigator.onLine===false?'off':'no';console.warn('ink sync',String(e));if(u===U&&[...P.values()].some(r=>r.dirty))sync(Math.min(9e5,6e4*2**fails++))}busy=false;tell('');if(more){more=false;sync(800)}}
+  document.addEventListener('visibilitychange',()=>{if(!U)return;if(document.hidden){if([...P.values()].some(r=>r.dirty))sync(0);setTimeout(()=>document.hidden&&[...P.values()].some(r=>r.dirty)&&sync(0),900)}else{if(Date.now()-last>45000)sync(300);if(!bc&&PG&&PG.id)again(PG.id)}});addEventListener('online',()=>{fails=0;if(U)sync(500)});
+  return{start,get,has,list,page,remove,strokesOf,sync:run,soon:sync,hurry,merge3,on:f=>(ears.add(f),()=>ears.delete(f)),get state(){return state},get waiting(){return[...P.values()].filter(r=>r.dirty).length},get tooBig(){return[...bad.values()].some(b=>b.big)},who}})();
 /* ---------- writing in the covered boxes of a table. Nothing is saved: it is for testing yourself ---------- */
 const Cells=(()=>{
   let on=false,zone=null,hist=[],col='',rub=false,C=null,bar=null;const pads=new Map(),SZ=2.2;
@@ -665,8 +738,8 @@ const Site=(()=>{
   const teamP=(id,l,b)=>{const m=/^t\.(.+)\.(\d+)$/.exec(id);return Store.page({id,kind:'t',lec:l||'',t:'Page '+(+m[2]),src:b?b+m[1]+'/'+m[2]+'.webp':'',hd:b?b+m[1]+'-hd/'+m[2]+'.webp':''})};
   const blankP=(l,t)=>Store.page({id:'b.'+(l||'x')+'.'+Date.now().toString(36),kind:'b',lec:l||'',t:t||''});
   const fromRec=(r,b)=>r.kind==='s'?slideP(r.id,r.lec):r.kind==='t'?teamP(r.id,r.lec,b):Store.page({id:r.id,kind:'b',lec:r.lec,t:r.t});
-  const ready=P=>Promise.all(P.map(p=>Store.has(p.id)?p.load():p));
-  async function go(P,at,cfg){try{await ready(P)}catch(e){toast1('Your writing on one of these pages didn’t open, so nothing was changed. Try again.');return}open(P,at,cfg)}
+  const ready=P=>Promise.all(P.map(p=>p.load()));
+  async function go(P,at,cfg){try{await Store.start();await ready(P)}catch(e){toast1('Your writing on one of these pages didn’t open, so nothing was changed. Try again.');return}open(P,at,cfg)}
   const toast1=t=>{if(typeof toast==='function')toast(t);else console.warn(t)};
 
   /* slides and teamwork: write on the page that is open */
@@ -679,16 +752,23 @@ const Site=(()=>{
   let side=null;const SK='gnt_ink_side',land=()=>innerWidth>innerHeight*1.05;
   function place1(){if(!side)return;const r=land();let k=.5;try{k=+localStorage.getItem(SK)||.5}catch(e){}k=Math.max(.3,Math.min(.72,k));const h=document.documentElement;host.dataset.side=r?'right':'bottom';const px=Math.round((r?innerWidth:innerHeight)*k);h.style.setProperty('--ir',r?px+'px':'0px');h.style.setProperty('--ib',r?'0px':px+'px');h.classList.add('iks');h.classList.toggle('iks-r',r);host.style.inset=r?'0 0 0 auto':'auto 0 0 0';host.style.width=r?px+'px':'auto';host.style.height=r?'auto':px+'px';window.dispatchEvent(new Event('ik-resize'))}
   const topic=()=>{const s=q('#app h1.stem');if(s)return s.textContent.trim();const n=q('.n-read .n-art h1,.n-read h1,.n-read .n-hd h2');return n?n.textContent.trim():q('#app h1')?q('#app h1').textContent.trim():'Practice'};
+  /* a sheet that wasn't kept isn't thrown away: it stays on this device for a week, one page back, next to the same lecture */
+  const Drafts=(()=>{let db=null,n0=0;const D=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open('gnt-ink-side',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'k'});r.onsuccess=()=>{r.result.onclose=()=>{db=null};ok(r.result)};r.onerror=()=>{db=null;no(r.error)}})),tx=(m,f)=>D().then(d=>new Promise((ok,no)=>{let t;try{t=d.transaction('d',m)}catch(e){db=null;return no(e)}const x=f(t.objectStore('d'));t.oncomplete=()=>ok(x&&x.result);t.onerror=t.onabort=()=>no(t.error)})),WEEK=7*864e5,T=new Map(),SOS='gnt_ink_side_sos';
+    async function write(p){const u=p.who+'|',l=(PG===p?strokes:p.strokes).slice();if(p.kept||!l.length){await tx('readwrite',s=>s.delete(u+p.did));return}const d=await Pack.pack(l);if(p.kept)return;await tx('readwrite',s=>s.put({paper:p.paper,w:p.w,k:u+p.did,id:p.did,lec:p.lec||'',q:p.q,t:p.t,d,n:l.length,made:p.made,at:Date.now()}));try{const o=JSON.parse(localStorage.getItem(SOS)||'null');if(o&&o.id===p.did&&o.n<=l.length)localStorage.removeItem(SOS)}catch(e){}}
+    const put=(p,now)=>{clearTimeout(T.get(p));T.delete(p);const go=()=>{T.delete(p);write(p).catch(e=>console.warn('ink sheet',e))};if(now)go();else T.set(p,setTimeout(go,300))};
+    async function list(l){const u=Store.who()+'|';try{const o=JSON.parse(localStorage.getItem(SOS)||'null');if(o&&o.k.startsWith(u)){await tx('readwrite',s=>s.put(o));localStorage.removeItem(SOS)}}catch(e){}const a=await tx('readonly',s=>s.getAll(IDBKeyRange.bound(u,u+'\uffff'))),old=a.filter(r=>Date.now()-r.at>WEEK),now=a.filter(r=>Date.now()-r.at<=WEEK&&r.lec===l).sort((x,y)=>x.made-y.made);if(old.length)tx('readwrite',s=>{old.forEach(r=>s.delete(r.k))}).catch(()=>{});return now.slice(-20)}
+    const hurry=p=>{const l=PG===p?strokes:p.strokes;if(!p.kept&&l.length)try{const j=JSON.stringify({paper:p.paper,w:p.w,k:p.who+'|'+p.did,id:p.did,lec:p.lec||'',q:p.q,t:p.t,d:Pack.quick(l),n:l.length,made:p.made,at:Date.now()});if(j.length<15e5)localStorage.setItem(SOS,j)}catch(e){}put(p,true)};
+    return{put,list,hurry,make:p=>{p.did=p.did||Date.now().toString(36)+(n0++);p.who=Store.who();p.made=p.made||Date.now();let a=p.strokes,n=a.length;p.changed=()=>{const l=p.strokes;if(l===a&&l.length===n)return;a=l;n=l.length;p.used=true;put(p)};p.touched=()=>{if(p.strokes.length)put(p)};p.hurry=()=>hurry(p);return p}}})();
   const sheet=t=>({id:'',kind:'p',paper:'lined',w:Math.max(460,Math.min(1000,Math.round(((land()?parseFloat(host.style.width)||innerWidth/2:innerWidth)-72)/1.02))),strokes:[],ops:[],back:[],t});
-  function onSide(){if(side)return close();const l=hereLec();let veil=null;side={q:topic(),l};const mk=()=>sheet(topic());
+  function onSide(){if(side)return close();const l=hereLec();let veil=null;side={q:topic(),l};const mk=()=>{const t=topic();return Drafts.make({...sheet(t),lec:hereLec()||l,q:q('#app article.q .ansr')?'q:'+t:'l:'+(hereLec()||l)})};side.mk=mk;
     const cover=on=>{if(!on){if(veil)veil.remove();veil=null;return}veil=document.createElement('button');veil.type='button';veil.className='ik-veil';const say1=()=>{veil.innerHTML='Covered<small>Write what you remember, then tap here to check</small>'};say1();veil.onclick=()=>{veil.classList.add('off');setTimeout(()=>{$('cover').setAttribute('aria-pressed','false')});veil.remove();veil=null};document.body.append(veil)};
-    place1();open([mk()],0,{side:true,add:mk,cover:q('.n-read')?cover:null,
-      keep:p=>{const t=String(p.t||'').slice(0,90),b=blankP(l,t);b.paper=p.paper;b.w=p.w;b.strokes=p.strokes.slice();b.changed();say(l?'Kept in My notes of this lecture':'Kept in My notes',2200);return true},
-      onClose:()=>{if(veil)veil.remove();side=null;const h=document.documentElement;h.classList.remove('iks','iks-r');h.style.removeProperty('--ir');h.style.removeProperty('--ib');delete host.dataset.side;host.style.cssText='position:fixed;inset:0;z-index:70';fab()}});place1();size();fab()}
+    const book=[mk()];place1();open(book,0,{side:true,add:mk,cover:q('.n-read')?cover:null,
+      keep:p=>{const t=String(p.t||'').slice(0,90),b=blankP(l,t);b.paper=p.paper;b.w=p.w;b.strokes=p.strokes.slice();b.changed();p.kept=true;Drafts.put(p,true);say(l?'Kept in My notes of this lecture':'Kept in My notes',2200);return true},
+      onClose:()=>{if(veil)veil.remove();const n=book.filter(p=>!p.kept&&p.used&&p.strokes.length);n.forEach(p=>Drafts.put(p,true));if(n.length)toast1(n.length===1?'Your sheet isn’t in My notes. It waits here for a week: tap Write to see it again.':'Your sheets aren’t in My notes. They wait here for a week: tap Write to see them again.');side=null;const h=document.documentElement;h.classList.remove('iks','iks-r');h.style.removeProperty('--ir');h.style.removeProperty('--ib');delete host.dataset.side;host.style.cssText='position:fixed;inset:0;z-index:70';fab()}});place1();size();fab();const me=side;Drafts.list(l).then(async L=>{const old=[];for(const r of L){if(book.some(p=>p.did===r.id))continue;const s=await Pack.unpack(r.d).catch(()=>null);if(s)old.push(Drafts.make({...sheet(r.t),did:r.id,lec:r.lec,q:r.q,made:r.made,paper:r.paper||'lined',w:r.w,strokes:s}))}for(let i=0;(S||E||M)&&i<100;i++)await new Promise(r=>setTimeout(r,60));if(side!==me||BOOK!==book||!old.length)return;book.unshift(...old);AT+=old.length;frame()}).catch(e=>console.warn('ink sheet',e))}
   addEventListener('resize',()=>{place1()});
   {const g=root.getElementById('grip');let on=false;g.addEventListener('pointerdown',e=>{on=true;g.setPointerCapture(e.pointerId);e.preventDefault()});g.addEventListener('pointermove',e=>{if(!on)return;const k=land()?1-e.clientX/innerWidth:1-e.clientY/innerHeight;try{localStorage.setItem(SK,String(Math.max(.3,Math.min(.72,k))))}catch(x){}place1()});for(const t of['pointerup','pointercancel'])g.addEventListener(t,()=>{on=false})}
   function nextQuestion(){ // another question came: a clean sheet, the written one stays one page back
-    if(!side)return;const t=topic();if(t===side.q)return;side.q=t;if(!PG)return;if(!strokes.length){PG.t=t;return}BOOK.push(sheet(t));show1(BOOK.length-1)}
+    if(!side)return;const t=topic();if(t===side.q)return;side.q=t;if(!PG)return;if(!strokes.length){PG.t=t;return}BOOK.push(side.mk());show1(BOOK.length-1)}
 
   /* the yellow button */
   let btn=null;const BETA='<i class="ik-b">beta</i>',PEN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19 4 20ZM14.500 6l3.500 3.500"/></svg>';
@@ -717,7 +797,7 @@ const Site=(()=>{
   const openRecs=async(R,r)=>{const b=R.some(x=>x.kind==='t')?await base():'';const l=r.lec;go(R.map(x=>fromRec(x,b)),R.indexOf(r),{add:()=>blankP(l),remove:p=>Store.remove(p.id),onClose:()=>window.route()})};
   const fresh1=l=>go([(p=>{return p})(blankP(l))],0,{add:()=>blankP(l),remove:p=>Store.remove(p.id),onClose:()=>window.route()});
   const newTile=l=>{const e=document.createElement('button');e.type='button';e.className='ik-t new';e.innerHTML='<span class="p">'+PEN.replace(/22/g,'34')+'</span><b>New page</b><small>A blank sheet</small>';e.onclick=()=>fresh1(l);return e};
-  const keepWord=()=>{const s=Store.state,w=Store.waiting;return w?s==='no'?'Saved on this device. Your account didn’t take it yet; it tries again by itself.':s==='off'?'Saved on this device. It goes to your account when you’re online.':'Saving to your account…':'Saved on this device and in your account.'};
+  const keepWord=()=>{const s=Store.state,w=Store.waiting;return w?s==='part'?(Store.tooBig?'One page is too full for your account. It is saved on this device only: start a new page.':'Saved on this device. Your account didn’t take one page yet; it tries again by itself.'):s==='no'?'Saved on this device. Your account didn’t take it yet; it tries again by itself.':s==='off'?'Saved on this device. It goes to your account when you’re online.':'Saving to your account…':'Saved on this device and in your account.'};
   let P0=0;
   async function page1(h){const me=++P0,p=h.replace(/^#\/ink\/?/,'').split('/').filter(Boolean);await Store.start();await lecs();if(me!==P0)return;const A=app(),hue=x=>typeof hueS==='function'?hueS(x):'#0F766E',ic=x=>typeof iconS==='function'?iconS(x):'notes';
     const sub=p[0]==='s'?p[1]:'',one=!sub&&p[0]?lec(p[0]):null,S=sub?L.filter(l=>subjKey(l)===sub):[];if(p.length&&p[0]!=='other'&&!one&&!S.length){location.replace('#/');return}
