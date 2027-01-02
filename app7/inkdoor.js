@@ -1,7 +1,7 @@
-/* Writing by hand (ink.js): only for the accounts named here while it is being tried. Everybody else's page does nothing with it, not even load it. */
+/* Writing by hand (ink.js): for everyone with an account (beta since 2 Jan 2027). Signed out, the page does nothing with it, not even load it. */
 (() => {
-  const WHO = ['hamad'], v = (/\?v=\w+/.exec((document.currentScript || {}).src || '') || [''])[0], dir = ((document.currentScript || {}).src || '').replace(/[^/]*$/, '');
-  const mine = u => WHO.includes(u), me = () => window.GNTSync && GNTSync.user() || '', is = h => /^#\/ink(\/|$)/.test(h || ''); window.GNTInkWho = mine;
+  const v = (/\?v=\w+/.exec((document.currentScript || {}).src || '') || [''])[0], dir = ((document.currentScript || {}).src || '').replace(/[^/]*$/, '');
+  const mine = u => !!u, me = () => window.GNTSync && GNTSync.user() || '', is = h => /^#\/ink(\/|$)/.test(h || ''); window.GNTInkWho = mine;
   let code = null; const load = () => code || (code = new Promise((ok, no) => { const s = document.createElement('script'); s.src = dir + 'ink.js' + v; s.onload = () => window.GNTInk ? ok(GNTInk) : no(Error('ink')); s.onerror = () => { s.remove(); no(Error('ink')); }; document.head.append(s); }).catch(e => { code = null; throw e; }));
   const D = window.OSDoor, take = D && D.take;
   if (take) D.take = function (h) {   // asked by route() for every address
